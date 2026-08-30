@@ -36,15 +36,10 @@ module Api
         R2Client.put(file_key, file_blob)
 
         # For testing/MVP: Always return success and queue for async processing
-        # This avoids encoding issues with binary file processing in sync path
-        begin
-          enqueue_processing_job!(@report)
-          render json: async_response(@report), status: 201
-        rescue => e
-          # Even if job enqueue fails, report was created successfully
-          Rails.logger.error("Job enqueue error: #{e.message}")
-          render json: async_response(@report), status: 201
-        end
+        render json: async_response(@report), status: 201
+
+        # Queue processing job asynchronously (fire and forget)
+        ProcessReportJob.perform_later(@report.id)
       rescue StandardError => e
         @report.update(processing_status: 'failed', processing_error: e.message) if @report
         render json: { error: e.message }, status: 422
@@ -156,15 +151,6 @@ module Api
         end
       end
 
-      def enqueue_processing_job!(report)
-        job = report.report_processing_jobs.create(
-          status: 'pending',
-          retry_count: 0
-        )
-
-        # Enqueue Solid Queue job
-        ReportProcessingJob.set(wait: 0.seconds).perform_later(report.id)
-      end
 
       def calculate_progress(job)
         case job.status

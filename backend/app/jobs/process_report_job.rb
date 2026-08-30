@@ -1,4 +1,4 @@
-class ReportProcessingJob < ApplicationJob
+class ProcessReportJob < ApplicationJob
   queue_as :default
 
   # 30-minute timeout
