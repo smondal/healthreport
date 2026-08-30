@@ -86,11 +86,22 @@ class ProcessReportJob < ApplicationJob
     begin
       # Handle both ThinkingBlock and TextBlock responses
       text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
-      response_text = text_block&.text || response.content.last.text
+
+      unless text_block
+        Rails.logger.warn("No TextBlock found in response, types: #{response.content.map(&:class)}")
+        return {
+          summary: 'Unable to generate analysis at this time.',
+          conditions: [],
+          urgency: 'routine'
+        }
+      end
+
+      response_text = text_block.text
+      Rails.logger.info("Analysis response text: #{response_text[0..200]}")
 
       JSON.parse(response_text)
     rescue JSON::ParserError => e
-      Rails.logger.error("Failed to parse analysis response: #{e.message}")
+      Rails.logger.error("Failed to parse analysis response: #{e.message}\nResponse: #{response_text}")
       {
         summary: 'Unable to generate analysis at this time.',
         conditions: [],
@@ -98,7 +109,7 @@ class ProcessReportJob < ApplicationJob
       }
     end
   rescue StandardError => e
-    Rails.logger.error("Error generating analysis: #{e.message}")
+    Rails.logger.error("Error generating analysis: #{e.message}\n#{e.backtrace.join("\n")}")
     {
       summary: 'Unable to generate analysis at this time.',
       conditions: [],
