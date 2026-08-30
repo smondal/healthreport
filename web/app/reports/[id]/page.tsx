@@ -356,6 +356,12 @@ export default function ReportDetailPage() {
                 ← Back to Reports
               </Link>
               <Link
+                href={`/reports/${params.id}/diet`}
+                className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition"
+              >
+                🥗 View Diet Plan
+              </Link>
+              <Link
                 href="/reports/upload"
                 className="px-6 py-3 bg-slate-600 hover:bg-slate-700 text-white font-semibold rounded-lg transition"
               >
