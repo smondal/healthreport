@@ -43,7 +43,7 @@ class R2Client
   # Development storage (local filesystem)
   def self.store_locally(file_key, file_content)
     local_path = local_storage_path(file_key)
-    Dir.makedirs(File.dirname(local_path)) unless File.exist?(File.dirname(local_path))
+    FileUtils.mkdir_p(File.dirname(local_path))
     File.write(local_path, file_content)
   end
 

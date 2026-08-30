@@ -29,7 +29,8 @@ class ApplicationController < ActionController::API
   end
 
   def decode_token(token)
-    JWT.decode(token, Rails.application.secrets.jwt_secret_key, true, { algorithm: 'HS256' }).first
+    secret = ENV['JWT_SECRET_KEY'] || 'development-secret-key-change-in-production'
+    JWT.decode(token, secret, true, { algorithm: 'HS256' }).first
   end
 
   def user_not_authorized
