@@ -26,6 +26,10 @@ Rails.application.routes.draw do
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'
+
+      # Recommendations routes (auth required)
+      get 'recommendations', to: 'recommendations#index'
+      get 'reports/:report_id/recommendations', to: 'recommendations#by_report'
     end
   end
 end

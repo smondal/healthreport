@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_070729) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_30_070840) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,6 +43,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_070729) do
     t.decimal "weight_kg", precision: 5, scale: 2
     t.index ["deleted_at"], name: "index_health_profiles_on_deleted_at"
     t.index ["user_id"], name: "index_health_profiles_on_user_id", unique: true
+  end
+
+  create_table "health_recommendations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.string "recommendation_type"
+    t.text "text"
+    t.datetime "updated_at", null: false
+    t.integer "urgency"
+    t.uuid "user_id", null: false
   end
 
   create_table "medical_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -134,6 +144,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_070729) do
 
   add_foreign_key "audit_logs", "users"
   add_foreign_key "health_profiles", "users"
+  add_foreign_key "health_recommendations", "users"
   add_foreign_key "medical_reports", "users"
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"

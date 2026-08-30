@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_one :health_profile, dependent: :destroy
   has_many :medical_reports, dependent: :destroy
   has_many :report_trends, dependent: :destroy
+  has_many :health_recommendations, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true

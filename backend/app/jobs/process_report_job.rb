@@ -40,6 +40,9 @@ class ProcessReportJob < ApplicationJob
         risk_level: map_urgency_to_risk(analysis[:urgency])
       )
 
+      # Generate health recommendations
+      RecommendationGenerator.generate(report.id)
+
       # Mark report as completed
       report.update(processing_status: 'completed', processed_at: Time.current)
       job_record.mark_completed!
