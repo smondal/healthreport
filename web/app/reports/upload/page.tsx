@@ -1,21 +1,75 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { api } from '@/lib/api-client';
+
+interface UploadStatus {
+  state: 'idle' | 'uploading' | 'processing' | 'completed' | 'error';
+  progress?: number;
+  reportId?: string;
+  error?: string;
+}
 
 export default function ReportUploadPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, token } = useAuth();
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<UploadStatus>({ state: 'idle' });
+  const [findings, setFindings] = useState<any>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isAuthenticated) {
       router.push('/login');
     }
   }, [isAuthenticated, router]);
+
+  // Poll for async processing status
+  useEffect(() => {
+    if (status.state !== 'processing' || !status.reportId) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${status.reportId}/status`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        if (!response.ok) throw new Error('Failed to fetch status');
+
+        const data = await response.json();
+        setStatus(prev => ({
+          ...prev,
+          progress: data.progress_percent
+        }));
+
+        if (data.status === 'completed') {
+          setStatus({ state: 'completed', reportId: status.reportId });
+          // Fetch full dashboard data
+          const dashboardRes = await fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${status.reportId}/dashboard`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (dashboardRes.ok) {
+            setFindings(await dashboardRes.json());
+          }
+          // Redirect after 2 seconds
+          setTimeout(() => router.push(`/reports/${status.reportId}`), 2000);
+        } else if (data.status === 'failed') {
+          setStatus({ state: 'error', error: data.error || 'Processing failed' });
+        }
+      } catch (err) {
+        console.error('Status polling error:', err);
+      }
+    }, 3000); // Poll every 3 seconds
+
+    return () => clearInterval(interval);
+  }, [status.state, status.reportId, token]);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -45,9 +99,45 @@ export default function ReportUploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile) return;
+    if (!selectedFile || !token) return;
 
-    alert('Report upload functionality will be implemented in Phase 2');
+    try {
+      setStatus({ state: 'uploading' });
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
+      const data = await response.json();
+
+      if (data.status === 'completed') {
+        // Sync processing complete
+        setStatus({ state: 'completed', reportId: data.id });
+        setFindings(data);
+        setTimeout(() => router.push(`/reports/${data.id}`), 2000);
+      } else if (data.status === 'processing') {
+        // Async processing started
+        setStatus({ state: 'processing', reportId: data.id, progress: 10 });
+      }
+    } catch (err: any) {
+      setStatus({
+        state: 'error',
+        error: err.message || 'An error occurred during upload'
+      });
+    }
   };
 
   if (!isAuthenticated) return null;
@@ -66,88 +156,166 @@ export default function ReportUploadPage() {
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Upload Medical Report</h1>
 
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Drag and drop area */}
-            <div
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-              className={`relative rounded-lg border-2 border-dashed p-8 text-center transition ${
-                dragActive
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                  : 'border-slate-300 dark:border-slate-600'
-              }`}
-            >
-              <div className="text-4xl mb-3">📤</div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Drop your file here
-              </h2>
-              <p className="text-slate-600 dark:text-slate-400 mb-4">
-                or click to select a file
-              </p>
-
-              <input
-                type="file"
-                onChange={handleChange}
-                accept=".pdf,.jpg,.jpeg,.png"
-                className="absolute inset-0 w-full h-full cursor-pointer opacity-0"
-              />
-
-              <button
-                type="button"
-                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
+          {/* Upload form */}
+          {status.state === 'idle' || status.state === 'uploading' ? (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Drag and drop area */}
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                className={`relative rounded-lg border-2 border-dashed p-8 text-center transition ${
+                  dragActive
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
+                    : 'border-slate-300 dark:border-slate-600'
+                }`}
               >
-                Select File
-              </button>
-            </div>
+                <div className="text-4xl mb-3">📤</div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                  Drop your file here
+                </h2>
+                <p className="text-slate-600 dark:text-slate-400 mb-4">
+                  or click to select a file
+                </p>
 
-            {/* Selected file display */}
-            {selectedFile && (
-              <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                <p className="text-sm text-slate-600 dark:text-slate-400">Selected File:</p>
-                <p className="font-semibold text-green-700 dark:text-green-400">{selectedFile.name}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                <input
+                  type="file"
+                  onChange={handleChange}
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  disabled={status.state === 'uploading'}
+                  className="absolute inset-0 w-full h-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                />
+
+                <button
+                  type="button"
+                  disabled={status.state === 'uploading'}
+                  className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-lg font-semibold transition"
+                >
+                  {status.state === 'uploading' ? 'Uploading...' : 'Select File'}
+                </button>
+              </div>
+
+              {/* Selected file display */}
+              {selectedFile && status.state === 'idle' && (
+                <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Selected File:</p>
+                  <p className="font-semibold text-green-700 dark:text-green-400">{selectedFile.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                </div>
+              )}
+
+              {/* Upload progress */}
+              {status.state === 'uploading' && (
+                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <p className="text-sm font-semibold text-blue-900 dark:text-blue-400 mb-2">Uploading...</p>
+                  <div className="w-full bg-blue-200 dark:bg-blue-900 rounded-full h-2">
+                    <div className="bg-blue-600 h-2 rounded-full animate-pulse w-1/3"></div>
+                  </div>
+                </div>
+              )}
+
+              {/* File requirements */}
+              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <p className="font-semibold text-blue-900 dark:text-blue-400 mb-2">Supported Formats:</p>
+                <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
+                  <li>✓ PDF (.pdf)</li>
+                  <li>✓ JPEG (.jpg, .jpeg)</li>
+                  <li>✓ PNG (.png)</li>
+                  <li>✓ Maximum file size: 50 MB</li>
+                </ul>
+              </div>
+
+              {/* Medical disclaimer */}
+              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                <p className="text-sm text-amber-800 dark:text-amber-300">
+                  ⚠️ By uploading, you confirm this is your medical report and you consent to AI analysis.
+                  This analysis is not a diagnosis.
                 </p>
               </div>
-            )}
 
-            {/* File requirements */}
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <p className="font-semibold text-blue-900 dark:text-blue-400 mb-2">Supported Formats:</p>
-              <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
-                <li>✓ PDF (.pdf)</li>
-                <li>✓ JPEG (.jpg, .jpeg)</li>
-                <li>✓ PNG (.png)</li>
-                <li>✓ Maximum file size: 50 MB</li>
-              </ul>
+              {/* Submit button */}
+              <button
+                type="submit"
+                disabled={!selectedFile || status.state === 'uploading'}
+                className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-lg transition"
+              >
+                Upload & Analyze
+              </button>
+
+              {/* Back link */}
+              <div className="text-center">
+                <Link href="/reports" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                  ← Back to Reports
+                </Link>
+              </div>
+            </form>
+          ) : null}
+
+          {/* Processing status */}
+          {status.state === 'processing' && (
+            <div className="space-y-6">
+              <div className="p-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-center">
+                <div className="text-4xl mb-4 animate-spin">⚙️</div>
+                <h2 className="text-xl font-bold text-blue-900 dark:text-blue-400 mb-2">
+                  Processing Your Report
+                </h2>
+                <p className="text-sm text-blue-800 dark:text-blue-300 mb-4">
+                  Analyzing medical data using AI...
+                </p>
+                <div className="w-full bg-blue-200 dark:bg-blue-900 rounded-full h-3 max-w-xs mx-auto">
+                  <div
+                    className="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                    style={{ width: `${status.progress || 10}%` }}
+                  ></div>
+                </div>
+                <p className="text-xs text-blue-700 dark:text-blue-400 mt-2">
+                  {status.progress || 10}% Complete
+                </p>
+              </div>
             </div>
+          )}
 
-            {/* Medical disclaimer */}
-            <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                ⚠️ By uploading, you confirm this is your medical report and you consent to AI analysis.
-                This analysis is not a diagnosis.
-              </p>
+          {/* Completed status */}
+          {status.state === 'completed' && (
+            <div className="space-y-6">
+              <div className="p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-center">
+                <div className="text-4xl mb-4">✅</div>
+                <h2 className="text-xl font-bold text-green-900 dark:text-green-400 mb-2">
+                  Report Processed Successfully!
+                </h2>
+                <p className="text-sm text-green-800 dark:text-green-300">
+                  Your report has been analyzed. Redirecting...
+                </p>
+              </div>
             </div>
+          )}
 
-            {/* Submit button */}
-            <button
-              type="submit"
-              disabled={!selectedFile}
-              className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-lg transition"
-            >
-              Upload & Analyze
-            </button>
-
-            {/* Back link */}
-            <div className="text-center">
-              <Link href="/reports" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                ← Back to Reports
-              </Link>
+          {/* Error status */}
+          {status.state === 'error' && (
+            <div className="space-y-6">
+              <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                <div className="text-4xl mb-4">❌</div>
+                <h2 className="text-xl font-bold text-red-900 dark:text-red-400 mb-2">
+                  Upload Failed
+                </h2>
+                <p className="text-sm text-red-800 dark:text-red-300 mb-4">
+                  {status.error}
+                </p>
+                <button
+                  onClick={() => {
+                    setStatus({ state: 'idle' });
+                    setSelectedFile(null);
+                  }}
+                  className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition"
+                >
+                  Try Again
+                </button>
+              </div>
             </div>
-          </form>
+          )}
         </div>
       </div>
     </div>
