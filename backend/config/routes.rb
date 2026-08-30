@@ -30,6 +30,13 @@ Rails.application.routes.draw do
       # Recommendations routes (auth required)
       get 'recommendations', to: 'recommendations#index'
       get 'reports/:report_id/recommendations', to: 'recommendations#by_report'
+
+      # Diet Plans routes (auth required)
+      get 'diet-plans', to: 'diet_plans#index'
+      get 'diet-plans/:id', to: 'diet_plans#show'
+      patch 'diet-plans/:id', to: 'diet_plans#update'
+      delete 'diet-plans/:id', to: 'diet_plans#destroy'
+      get 'reports/:report_id/diet-plan', to: 'diet_plans#by_report'
     end
   end
 end

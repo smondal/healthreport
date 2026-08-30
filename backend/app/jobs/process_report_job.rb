@@ -43,6 +43,9 @@ class ProcessReportJob < ApplicationJob
       # Generate health recommendations
       RecommendationGenerator.generate(report.id)
 
+      # Generate personalized diet plan
+      DietPlanGenerator.generate(report.id)
+
       # Mark report as completed
       report.update(processing_status: 'completed', processed_at: Time.current)
       job_record.mark_completed!

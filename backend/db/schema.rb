@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_070840) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,6 +24,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_070840) do
     t.index ["action"], name: "index_audit_logs_on_action"
     t.index ["created_at"], name: "index_audit_logs_on_created_at"
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
+  end
+
+  create_table "diet_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "daily_calories"
+    t.text "description"
+    t.integer "diet_type"
+    t.integer "difficulty_level"
+    t.jsonb "foods_to_avoid"
+    t.jsonb "foods_to_eat"
+    t.text "health_tips"
+    t.jsonb "macro_breakdown"
+    t.uuid "report_id"
+    t.jsonb "sample_meals"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
   end
 
   create_table "health_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -143,6 +160,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_070840) do
   end
 
   add_foreign_key "audit_logs", "users"
+  add_foreign_key "diet_plans", "medical_reports", column: "report_id"
+  add_foreign_key "diet_plans", "users"
   add_foreign_key "health_profiles", "users"
   add_foreign_key "health_recommendations", "users"
   add_foreign_key "medical_reports", "users"
