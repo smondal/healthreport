@@ -100,7 +100,9 @@ class ProcessReportJob < ApplicationJob
       Rails.logger.info("Analysis response text: #{response_text[0..500]}")
 
       parsed = JSON.parse(response_text)
-      Rails.logger.info("Parsed analysis: summary=#{parsed['summary'].present? ? 'present' : 'EMPTY'}, urgency=#{parsed['urgency']}")
+      summary = parsed['summary']
+      Rails.logger.info("Parsed analysis: summary_class=#{summary.class}, summary_length=#{summary&.length}, summary_blank=#{summary.blank?}")
+      Rails.logger.info("Summary value (first 100 chars): #{summary&.[](0..100)}")
 
       parsed
     rescue JSON::ParserError => e
