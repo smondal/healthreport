@@ -30,7 +30,9 @@ class ClaudeVisionClient
       ]
     )
 
-    response.content.first.text
+    # Handle both ThinkingBlock and TextBlock responses
+    text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
+    text_block&.text || response.content.last.text
   rescue StandardError => e
     Rails.logger.error("Claude Vision error in extract_text: #{e.message}")
     raise ClaudeVisionError, "Failed to extract text from document: #{e.message}"
@@ -69,7 +71,11 @@ class ClaudeVisionClient
       ]
     )
 
-    json_response = JSON.parse(response.content.first.text)
+    # Handle both ThinkingBlock and TextBlock responses
+    text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
+    response_text = text_block&.text || response.content.last.text
+
+    json_response = JSON.parse(response_text)
     json_response["findings"]
   rescue JSON::ParserError => e
     Rails.logger.error("JSON parsing error in extract_labs: #{e.message}")

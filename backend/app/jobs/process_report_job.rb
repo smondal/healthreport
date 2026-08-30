@@ -84,7 +84,11 @@ class ProcessReportJob < ApplicationJob
     )
 
     begin
-      JSON.parse(response.content.first.text)
+      # Handle both ThinkingBlock and TextBlock responses
+      text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
+      response_text = text_block&.text || response.content.last.text
+
+      JSON.parse(response_text)
     rescue JSON::ParserError => e
       Rails.logger.error("Failed to parse analysis response: #{e.message}")
       {
