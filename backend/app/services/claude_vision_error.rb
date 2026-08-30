@@ -1,0 +1,2 @@
+class ClaudeVisionError < StandardError
+end

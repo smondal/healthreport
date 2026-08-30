@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "MedLens",
+    "slug": "medlens",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTabletMode": true,
+      "bundleIdentifier": "com.medlens.app"
+    },
+    "android": {
+      "package": "com.medlens.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow MedLens to access your camera to photograph medical reports."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow MedLens to access your photos.",
+          "cameraPermission": "Allow MedLens to access your camera."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow MedLens to use your location to find nearby doctors."
+        }
+      ]
+    ],
+    "owner": "medlens",
+    "privacy": "private",
+    "scheme": "medlens"
+  }
+}

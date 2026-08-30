@@ -1,0 +1,24 @@
+{
+  "name": "medlens",
+  "version": "0.1.0",
+  "description": "AI-powered medical report understanding platform",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "web",
+    "mobile",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"cd backend && rails server\" \"cd web && npm run dev\" \"cd mobile && npx expo start\"",
+    "backend": "cd backend && rails server",
+    "web": "cd web && npm run dev",
+    "mobile": "cd mobile && npx expo start",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

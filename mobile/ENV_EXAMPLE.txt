@@ -1,0 +1,15 @@
+# MedLens Mobile - Environment Variables Template
+# Copy content to .env.local file
+# NEVER commit .env.local to git
+
+# API Configuration
+EXPO_PUBLIC_API_URL=http://localhost:3000
+
+# Error Tracking (Sentry)
+EXPO_PUBLIC_SENTRY_DSN=https://YOUR_SENTRY_DSN@sentry.io/PROJECT_ID
+
+# Analytics (optional)
+EXPO_PUBLIC_GA_ID=your-google-analytics-id
+
+# Feature Flags
+EXPO_PUBLIC_UNSAFE_LOCAL_AUTH=false

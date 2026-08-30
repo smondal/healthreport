@@ -1,0 +1,25 @@
+MEDICAL LABORATORY REPORT
+Date: 2026-08-29
+Patient: John Doe
+DOB: 1975-06-15
+
+LAB RESULTS:
+
+Test Name                Value           Unit            Reference Range
+=====================================================================
+HbA1c                   6.8             %               4.0 - 5.9
+Fasting Glucose         120             mg/dL           70 - 100
+Total Cholesterol       215             mg/dL           0 - 200
+HDL Cholesterol         45              mg/dL           40 - 999
+LDL Cholesterol         140             mg/dL           0 - 100
+Triglycerides           150             mg/dL           0 - 150
+TSH                     2.5             mIU/L           0.4 - 4.0
+Hemoglobin              14.5            g/dL            13.5 - 17.5
+White Blood Cells       7.2             K/uL            4.5 - 11.0
+Platelets               250             K/uL            150 - 400
+Creatinine              0.9             mg/dL           0.6 - 1.2
+Albumin                 4.2             g/dL            3.5 - 5.5
+AST                     28              U/L             10 - 40
+ALT                     32              U/L             7 - 56
+
+Notes: All tests completed successfully. Patient in good health.

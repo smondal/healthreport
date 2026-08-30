@@ -1,0 +1,62 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Ruby
+*.gem
+*.rbc
+/.config
+/InstalledFiles
+/pkg/
+/spec/reports/
+/spec/tmp
+/tmp
+/vendor/bundle/
+.bundle/
+.ruby-version
+.ruby-gemset
+
+# Rails
+/log/
+/tmp/
+*.log
+*.pid
+
+# Node
+node_modules/
+/.next/
+/dist/
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# React Native / Expo
+/mobile/.expo/
+/mobile/dist/
+/mobile/.env.local
+/mobile/ios/Pods/
+
+# Build artifacts
+/build/
+/dist/
+
+# macOS
+.DS_Store
+*.swp
+
+# Database
+*.sqlite3
+*.sqlite
+db/*.sqlite3
+
+# Secrets
+config/master.key

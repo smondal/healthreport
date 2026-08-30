@@ -1,0 +1,24 @@
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  namespace :api do
+    namespace :v1 do
+      # Authentication routes (no auth required)
+      post 'auth/signup', to: 'auth#signup'
+      post 'auth/login', to: 'auth#login'
+      post 'auth/google', to: 'auth#google'
+      post 'auth/refresh', to: 'auth#refresh'
+      post 'auth/logout', to: 'auth#logout'
+      post 'auth/verify-email', to: 'auth#verify_email'
+      post 'auth/forgot-password', to: 'auth#forgot_password'
+      post 'auth/reset-password', to: 'auth#reset_password'
+
+      # Profile routes (auth required)
+      get 'profile', to: 'profiles#show'
+      patch 'profile', to: 'profiles#update'
+      delete 'profile', to: 'profiles#destroy'
+      get 'profile/data-export', to: 'profiles#data_export'
+      post 'profile/revoke-consent', to: 'profiles#revoke_consent'
+    end
+  end
+end
