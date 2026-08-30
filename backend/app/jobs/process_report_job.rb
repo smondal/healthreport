@@ -32,6 +32,10 @@ class ProcessReportJob < ApplicationJob
 
       # Generate analysis using Claude
       analysis = generate_analysis(extracted_text, findings)
+
+      Rails.logger.info("Creating report analysis with: text_length=#{analysis[:summary]&.length}, text_blank=#{analysis[:summary].blank?}")
+      Rails.logger.info("Analysis hash keys: #{analysis.keys.inspect}")
+
       report.create_report_analysis!(
         analysis_text: analysis[:summary],
         possible_conditions: analysis[:conditions].to_json,
