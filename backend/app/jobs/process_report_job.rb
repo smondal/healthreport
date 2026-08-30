@@ -70,7 +70,7 @@ class ProcessReportJob < ApplicationJob
   end
 
   def generate_analysis(extracted_text, findings)
-    client = Anthropic::Client.new(api_key: ENV['ANTHROPIC_API_KEY'])
+    client = AnthropicConfig.client
 
     response = client.messages.create(
       model: 'claude-opus-5',
