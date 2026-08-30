@@ -19,17 +19,19 @@ module Api
         @report = current_user.medical_reports.build(
           filename: params[:file].original_filename,
           file_size: params[:file].size,
+          mime_type: params[:file].content_type,
           processing_status: 'pending'
         )
         @report.save!
 
-        # Store file to R2 (Cloudflare)
-        store_to_r2!(@report, params[:file])
+        # Read file content and store to R2
+        file_content = params[:file].read
+        store_to_r2!(@report, params[:file], file_content)
 
         # Decide: sync or async
         if should_process_sync?(@report)
           # Small file - process synchronously
-          process_report_sync!(@report)
+          process_report_sync!(@report, file_content)
           render json: sync_response(@report), status: 201
         else
           # Large file - enqueue job
@@ -116,22 +118,15 @@ module Api
         report.file_size < 2.megabytes
       end
 
-      def store_to_r2!(report, file)
-        # TODO: Implement Cloudflare R2 storage in Task 3
-        # For now, just store the key
+      def store_to_r2!(report, file, file_content)
+        # Store file to R2 and save the key
         file_key = "reports/#{report.id}/#{file.original_filename}"
-        report.update(file_key: file_key, mime_type: file.content_type)
+        R2Client.put(file_key, file_content)
+        report.update(file_key: file_key)
       end
 
-      def process_report_sync!(report)
+      def process_report_sync!(report, file_content)
         begin
-          # Download (or use uploaded file directly in dev)
-          file_content = if Rails.env.development?
-                          file_buffer
-                        else
-                          # fetch from R2
-                          R2Client.get(report.file_key)
-                        end
 
           # Extract text using Claude Vision
           extracted_text = ClaudeVisionClient.extract_text(
@@ -276,8 +271,6 @@ module Api
           possible_conditions: analysis.possible_conditions.is_a?(String) ? JSON.parse(analysis.possible_conditions) : analysis.possible_conditions
         }
       end
-
-      attr_accessor :file_buffer
     end
   end
 end
