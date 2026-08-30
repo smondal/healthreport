@@ -111,9 +111,9 @@ module Api
       end
 
       def check_rate_limit!
-        # Max 10 uploads per hour per user
+        # Max 100 uploads per hour per user
         recent_uploads = current_user.medical_reports.where('created_at > ?', 1.hour.ago).count
-        raise 'Rate limit exceeded (max 10 uploads per hour)' if recent_uploads >= 10
+        raise 'Rate limit exceeded (max 100 uploads per hour)' if recent_uploads >= 100
       end
 
       def should_process_sync?(report)
