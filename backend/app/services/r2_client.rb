@@ -44,13 +44,15 @@ class R2Client
   def self.store_locally(file_key, file_content)
     local_path = local_storage_path(file_key)
     FileUtils.mkdir_p(File.dirname(local_path))
-    File.write(local_path, file_content)
+    # Use binwrite for binary file content (PDFs, images, etc.)
+    File.binwrite(local_path, file_content)
   end
 
   def self.retrieve_locally(file_key)
     local_path = local_storage_path(file_key)
     raise "File not found: #{file_key}" unless File.exist?(local_path)
-    File.read(local_path)
+    # Use binread for binary file content
+    File.binread(local_path)
   end
 
   def self.delete_locally(file_key)
