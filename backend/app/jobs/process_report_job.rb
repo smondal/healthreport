@@ -33,9 +33,6 @@ class ProcessReportJob < ApplicationJob
       # Generate analysis using Claude
       analysis = generate_analysis(extracted_text, findings)
 
-      Rails.logger.info("Creating report analysis with: text_length=#{analysis[:summary]&.length}, text_blank=#{analysis[:summary].blank?}")
-      Rails.logger.info("Analysis hash keys: #{analysis.keys.inspect}")
-
       report.create_report_analysis!(
         analysis_text: analysis[:summary],
         possible_conditions: analysis[:conditions].to_json,
@@ -104,11 +101,8 @@ class ProcessReportJob < ApplicationJob
       Rails.logger.info("Analysis response text: #{response_text[0..500]}")
 
       parsed = JSON.parse(response_text)
-      summary = parsed['summary']
-      Rails.logger.info("Parsed analysis: summary_class=#{summary.class}, summary_length=#{summary&.length}, summary_blank=#{summary.blank?}")
-      Rails.logger.info("Summary value (first 100 chars): #{summary&.[](0..100)}")
-
-      parsed
+      # Symbolize keys for consistent access
+      parsed.transform_keys(&:to_sym)
     rescue JSON::ParserError => e
       Rails.logger.error("Failed to parse analysis response: #{e.message}\nResponse: #{response_text}")
       {
