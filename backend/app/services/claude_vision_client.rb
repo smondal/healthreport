@@ -30,12 +30,9 @@ class ClaudeVisionClient
     )
 
     response.content.first.text
-  rescue Anthropic::APIError => e
-    Rails.logger.error("Claude Vision API error in extract_text: #{e.message}")
-    raise ClaudeVisionError, "Failed to extract text from document: #{e.message}"
   rescue StandardError => e
-    Rails.logger.error("Unexpected error in extract_text: #{e.message}")
-    raise ClaudeVisionError, "Unexpected error during text extraction: #{e.message}"
+    Rails.logger.error("Claude Vision error in extract_text: #{e.message}")
+    raise ClaudeVisionError, "Failed to extract text from document: #{e.message}"
   end
 
   def self.extract_labs(extracted_text)
