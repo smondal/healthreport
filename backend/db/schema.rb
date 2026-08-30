@@ -63,18 +63,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_000004) do
   end
 
   create_table "report_analyses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.jsonb "claude_response"
+    t.text "analysis_text", null: false
     t.datetime "created_at", null: false
-    t.jsonb "education_points"
-    t.text "lifestyle_recommendations"
-    t.jsonb "possible_conditions"
+    t.text "possible_conditions"
     t.uuid "report_id", null: false
-    t.text "summary"
+    t.string "risk_level", default: "low"
     t.datetime "updated_at", null: false
-    t.string "urgency", default: "low"
-    t.index ["report_id"], name: "idx_report_analyses_unique_report_id", unique: true
-    t.index ["report_id"], name: "index_report_analyses_on_report_id"
-    t.index ["urgency"], name: "index_report_analyses_on_urgency"
+    t.text "urgency_recommendation"
+    t.index ["report_id"], name: "index_report_analyses_on_report_id", unique: true
+    t.index ["risk_level"], name: "index_report_analyses_on_risk_level"
   end
 
   create_table "report_findings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -96,13 +93,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_000004) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.text "error_message"
-    t.string "job_id"
-    t.integer "progress_percent", default: 0
+    t.datetime "last_error_at"
     t.uuid "report_id", null: false
+    t.integer "retry_count", default: 0, null: false
     t.datetime "started_at"
-    t.integer "status", default: 0
+    t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
-    t.index ["job_id"], name: "index_report_processing_jobs_on_job_id", unique: true
     t.index ["report_id"], name: "index_report_processing_jobs_on_report_id"
     t.index ["status"], name: "index_report_processing_jobs_on_status"
   end
