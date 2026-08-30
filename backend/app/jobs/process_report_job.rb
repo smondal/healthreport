@@ -97,9 +97,12 @@ class ProcessReportJob < ApplicationJob
       end
 
       response_text = text_block.text
-      Rails.logger.info("Analysis response text: #{response_text[0..200]}")
+      Rails.logger.info("Analysis response text: #{response_text[0..500]}")
 
-      JSON.parse(response_text)
+      parsed = JSON.parse(response_text)
+      Rails.logger.info("Parsed analysis: summary=#{parsed['summary'].present? ? 'present' : 'EMPTY'}, urgency=#{parsed['urgency']}")
+
+      parsed
     rescue JSON::ParserError => e
       Rails.logger.error("Failed to parse analysis response: #{e.message}\nResponse: #{response_text}")
       {
