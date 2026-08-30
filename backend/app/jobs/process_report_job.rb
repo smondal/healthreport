@@ -43,6 +43,9 @@ class ProcessReportJob < ApplicationJob
       # Mark report as completed
       report.update(processing_status: 'completed', processed_at: Time.current)
       job_record.mark_completed!
+
+      # Send completion email
+      ReportCompletionMailer.report_completed(report.id).deliver_later
     rescue StandardError => e
       Rails.logger.error("Report processing failed for report #{report_id}: #{e.message}")
       Rails.logger.error(e.backtrace.join("\n"))

@@ -1,0 +1,98 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; text-align: center; border-radius: 8px 8px 0 0;">
+    <h1 style="margin: 0; font-size: 28px;">Your Medical Report is Ready</h1>
+    <p style="margin: 10px 0 0 0; font-size: 16px;">Analysis Complete</p>
+  </div>
+
+  <div style="background: #f9f9f9; padding: 40px; border-radius: 0 0 8px 8px; border: 1px solid #ddd; border-top: none;">
+    <p style="color: #333; font-size: 16px; margin-top: 0;">
+      Hi <%= @user.first_name || "there" %>,
+    </p>
+
+    <p style="color: #666; font-size: 14px; line-height: 1.6;">
+      Your medical report "<strong><%= @report.filename %></strong>" has been successfully analyzed and is ready for review.
+    </p>
+
+    <% if @findings.any? %>
+      <div style="background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; margin: 20px 0;">
+        <h3 style="color: #667eea; margin-top: 0;">Key Findings</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid #667eea;">
+              <th style="text-align: left; padding: 10px; color: #333; font-weight: bold;">Test</th>
+              <th style="text-align: left; padding: 10px; color: #333; font-weight: bold;">Value</th>
+              <th style="text-align: left; padding: 10px; color: #333; font-weight: bold;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @findings.first(5).each do |finding| %>
+              <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 10px; color: #333;"><%= finding.test_name %></td>
+                <td style="padding: 10px; color: #333;"><%= finding.test_value %> <%= finding.unit %></td>
+                <td style="padding: 10px;">
+                  <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;
+                    <%= case finding.status
+                      when 'normal' then 'background: #4caf50; color: white;'
+                      when 'warning' then 'background: #ff9800; color: white;'
+                      when 'critical' then 'background: #f44336; color: white;'
+                      else 'background: #999; color: white;'
+                    end %>">
+                    <%= finding.status.upcase %>
+                  </span>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <% if @findings.count > 5 %>
+          <p style="color: #667eea; font-size: 12px; margin: 10px 0 0 0;">
+            +<%= @findings.count - 5 %> more findings. View all in the app.
+          </p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @analysis %>
+      <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 20px 0; border-radius: 4px;">
+        <h3 style="color: #2e7d32; margin-top: 0;">Analysis Summary</h3>
+        <p style="color: #555; font-size: 14px; line-height: 1.6;">
+          <%= @analysis.analysis_text %>
+        </p>
+        <p style="color: #2e7d32; font-size: 12px; margin: 10px 0 0 0;">
+          <strong>Recommendation Level:</strong> <%= @analysis.urgency_recommendation.upcase %>
+        </p>
+      </div>
+    <% end %>
+
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="<%= ENV['FRONTEND_URL'] || 'http://localhost:3001' %>/reports/<%= @report.id %>"
+         style="background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+        View Full Report
+      </a>
+    </div>
+
+    <div style="background: #f0f0f0; padding: 20px; border-radius: 6px; margin: 20px 0;">
+      <h4 style="color: #333; margin-top: 0;">What's Next?</h4>
+      <ul style="color: #666; font-size: 14px; line-height: 1.8;">
+        <li>Review your complete lab results on the dashboard</li>
+        <li>Check your health trends and progress</li>
+        <li>Follow personalized health recommendations</li>
+        <li>Share your report with your doctor if needed</li>
+      </ul>
+    </div>
+
+    <div style="border-top: 1px solid #ddd; padding-top: 20px; margin-top: 20px; color: #999; font-size: 12px; text-align: center;">
+      <p style="margin: 5px 0;">
+        MedLens - Your Personal Medical Intelligence Platform
+      </p>
+      <p style="margin: 5px 0;">
+        <a href="<%= ENV['FRONTEND_URL'] || 'http://localhost:3001' %>/settings/notifications" style="color: #667eea; text-decoration: none;">
+          Manage Email Preferences
+        </a>
+      </p>
+      <p style="margin: 5px 0; color: #ccc;">
+        You received this email because a medical report was successfully analyzed on your account.
+      </p>
+    </div>
+  </div>
+</div>

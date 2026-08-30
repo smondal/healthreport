@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_30_070729) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_000004) do
     t.string "email", null: false
     t.datetime "last_sign_in_at"
     t.string "name", null: false
+    t.boolean "notification_emails_enabled", default: true
     t.jsonb "oauth_providers", default: {}
     t.string "password_digest", null: false
     t.integer "role", default: 0, null: false
