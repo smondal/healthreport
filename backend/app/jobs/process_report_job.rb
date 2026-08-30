@@ -73,7 +73,7 @@ class ProcessReportJob < ApplicationJob
     client = Anthropic::Client.new(api_key: ENV['ANTHROPIC_API_KEY'])
 
     response = client.messages.create(
-      model: 'claude-3-5-sonnet-20241022',
+      model: 'claude-opus-5',
       max_tokens: 1024,
       messages: [
         {
