@@ -19,6 +19,13 @@ Rails.application.routes.draw do
       delete 'profile', to: 'profiles#destroy'
       get 'profile/data-export', to: 'profiles#data_export'
       post 'profile/revoke-consent', to: 'profiles#revoke_consent'
+
+      # Reports routes (auth required)
+      post 'reports', to: 'reports#create'
+      get 'reports', to: 'reports#index'
+      get 'reports/:id', to: 'reports#show'
+      get 'reports/:id/status', to: 'reports#status'
+      get 'reports/:id/dashboard', to: 'reports#dashboard'
     end
   end
 end
