@@ -20,7 +20,8 @@ class User < ApplicationRecord
       iat: Time.current.to_i,
       exp: (Time.current + 15.minutes).to_i
     }
-    JWT.encode(payload, Rails.application.secrets.jwt_secret_key, 'HS256')
+    secret = ENV['JWT_SECRET_KEY'] || 'development-secret-key-change-in-production'
+    JWT.encode(payload, secret, 'HS256')
   end
 
   def generate_refresh_token
@@ -30,7 +31,8 @@ class User < ApplicationRecord
       iat: Time.current.to_i,
       exp: (Time.current + 7.days).to_i
     }
-    JWT.encode(payload, Rails.application.secrets.jwt_secret_key, 'HS256')
+    secret = ENV['JWT_SECRET_KEY'] || 'development-secret-key-change-in-production'
+    JWT.encode(payload, secret, 'HS256')
   end
 
   private

@@ -1,3 +1,3 @@
 JWT.configuration do |config|
-  config.secret = Rails.application.secrets.jwt_secret_key
+  config.secret = ENV['JWT_SECRET_KEY'] || 'development-secret-key-change-in-production'
 end
