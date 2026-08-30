@@ -4,7 +4,7 @@ class ClaudeVisionClient
     raise ClaudeVisionError, "mime_type cannot be nil or empty" if mime_type.blank?
 
     base64_content = Base64.strict_encode64(file_content)
-    client = ::AnthropicConfig.client
+    client = AnthropicClientFactory.client
 
     response = client.messages.create(
       model: "claude-opus-5",
@@ -39,7 +39,7 @@ class ClaudeVisionClient
   def self.extract_labs(extracted_text)
     raise ClaudeVisionError, "extracted_text cannot be nil or empty" if extracted_text.blank?
 
-    client = ::AnthropicConfig.client
+    client = AnthropicClientFactory.client
 
     response = client.messages.create(
       model: "claude-opus-5",

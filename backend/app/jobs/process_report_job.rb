@@ -70,7 +70,7 @@ class ProcessReportJob < ApplicationJob
   end
 
   def generate_analysis(extracted_text, findings)
-    client = ::AnthropicConfig.client
+    client = AnthropicClientFactory.client
 
     response = client.messages.create(
       model: 'claude-opus-5',
