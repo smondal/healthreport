@@ -7,7 +7,7 @@ class DietPlanGenerator
 
     return if analysis.blank? || findings.blank?
 
-    client = ::AnthropicConfig.client
+    client = AnthropicClientFactory.client
 
     # Generate diet plan
     response = client.messages.create(

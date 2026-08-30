@@ -8,7 +8,7 @@ class RecommendationGenerator
     # Skip if no analysis
     return if analysis.blank?
 
-    client = ::AnthropicConfig.client
+    client = AnthropicClientFactory.client
 
     # Generate recommendations
     recommendations = client.messages.create(
