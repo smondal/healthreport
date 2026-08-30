@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_one :health_profile, dependent: :destroy
+  has_many :medical_reports, dependent: :destroy
   has_many :report_trends, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
