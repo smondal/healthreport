@@ -24,10 +24,9 @@ export interface AvailableTest {
 export async function getTrendData(
   testName: string,
   startDate: Date,
-  endDate: Date
+  endDate: Date,
+  token: string
 ): Promise<TrendResponse> {
-  const token = localStorage.getItem('authToken');
-
   if (!token) {
     throw new Error('Not authenticated');
   }
@@ -53,9 +52,7 @@ export async function getTrendData(
   return response.json();
 }
 
-export async function getAvailableTests(): Promise<AvailableTest[]> {
-  const token = localStorage.getItem('authToken');
-
+export async function getAvailableTests(token: string): Promise<AvailableTest[]> {
   if (!token) {
     throw new Error('Not authenticated');
   }
