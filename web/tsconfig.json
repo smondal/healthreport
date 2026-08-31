@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "recharts": ["../node_modules/recharts/types/src/index.d.ts"]
     }
   },
   "include": [
