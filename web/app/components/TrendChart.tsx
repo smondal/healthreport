@@ -15,6 +15,41 @@ import {
   Area,
   AreaChart,
 } from 'recharts';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
+import { Download } from 'lucide-react';
+
+async function exportChartToPDF(
+  chartRef: React.RefObject<HTMLDivElement | null>,
+  testName: string
+) {
+  if (!chartRef.current) return;
+
+  try {
+    const canvas = await html2canvas(chartRef.current, {
+      backgroundColor: '#ffffff',
+      scale: 2,
+    });
+
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = 280;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    pdf.addImage(imgData, 'PNG', 10, 20, imgWidth, imgHeight);
+    pdf.setFontSize(12);
+    pdf.text(`${testName} Health Trend Report`, 10, 10);
+
+    pdf.save(`${testName}-trends-${new Date().toISOString().split('T')[0]}.pdf`);
+  } catch (error) {
+    console.error('Failed to export PDF:', error);
+  }
+}
 
 interface TrendDataPoint {
   date: string;
@@ -41,6 +76,8 @@ export default function TrendChart({
   referenceMin,
   referenceMax,
 }: TrendChartProps) {
+  const chartRef = React.useRef<HTMLDivElement>(null);
+
   if (!data || data.length === 0) {
     return (
       <div className="p-8 text-center text-gray-500">
@@ -74,12 +111,21 @@ export default function TrendChart({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 w-full">
-      <div className="mb-6">
-        <h3 className="text-2xl font-bold text-gray-900">{testName} Trend</h3>
-        <p className="text-gray-600 text-sm mt-1">
-          {data.length} measurements over {Math.ceil((new Date(data[data.length - 1].date).getTime() - new Date(data[0].date).getTime()) / (1000 * 60 * 60 * 24))} days
-        </p>
+    <div ref={chartRef} className="bg-white rounded-lg shadow-lg p-6 w-full">
+      <div className="mb-6 flex justify-between items-start">
+        <div>
+          <h3 className="text-2xl font-bold text-gray-900">{testName} Trend</h3>
+          <p className="text-gray-600 text-sm mt-1">
+            {data.length} measurements over {Math.ceil((new Date(data[data.length - 1].date).getTime() - new Date(data[0].date).getTime()) / (1000 * 60 * 60 * 24))} days
+          </p>
+        </div>
+        <button
+          onClick={() => exportChartToPDF(chartRef, testName)}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
+        >
+          <Download className="h-4 w-4" />
+          Export PDF
+        </button>
       </div>
 
       <ResponsiveContainer width="100%" height={400}>
