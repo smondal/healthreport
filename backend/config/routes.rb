@@ -37,6 +37,14 @@ Rails.application.routes.draw do
       patch 'diet-plans/:id', to: 'diet_plans#update'
       delete 'diet-plans/:id', to: 'diet_plans#destroy'
       get 'reports/:report_id/diet-plan', to: 'diet_plans#by_report'
+
+      # Language Preference routes (auth required)
+      get 'language-preference', to: 'language_preferences#show'
+      patch 'language-preference', to: 'language_preferences#update'
+
+      # Trends routes (auth required)
+      get 'trends/available-tests', to: 'trends#available_tests'
+      get 'trends/:test_name', to: 'trends#show'
     end
   end
 end
