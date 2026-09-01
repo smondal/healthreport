@@ -119,6 +119,9 @@ class ProcessReportJob < ApplicationJob
       "#{f['test_name'] || f[:test_name]}: #{f['value'] || f[:value]} #{f['unit'] || f[:unit]}"
     end.join("\n")
 
+    # Retrieve relevant medical knowledge using RAG
+    knowledge_context = RAGRetriever.retrieve_for_findings(findings, limit: 5)
+
     <<~PROMPT
       Analyze these medical lab results and return ONLY valid JSON with this exact format (no markdown):
       {
@@ -135,7 +138,11 @@ class ProcessReportJob < ApplicationJob
       Additional context from report:
       #{extracted_text.first(500)}
 
+      #{knowledge_context}
+
       Important: Return ONLY JSON, no other text.
+      Always base explanations on the knowledge provided above.
+      Never make up conditions not supported by the data.
     PROMPT
   end
 
