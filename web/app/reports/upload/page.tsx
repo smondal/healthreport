@@ -103,7 +103,22 @@ export default function ReportUploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile || !token || !selectedFamilyMemberId) return;
+
+    // Validate inputs
+    if (!selectedFile) {
+      setStatus({ state: 'error', error: 'Please select a file' });
+      return;
+    }
+
+    if (!selectedFamilyMemberId) {
+      setStatus({ state: 'error', error: 'Please select a family member' });
+      return;
+    }
+
+    if (!token) {
+      setStatus({ state: 'error', error: 'Authentication token missing. Please log in again' });
+      return;
+    }
 
     try {
       setStatus({ state: 'uploading' });
@@ -111,6 +126,12 @@ export default function ReportUploadPage() {
       const formData = new FormData();
       formData.append('file', selectedFile);
       formData.append('family_member_id', selectedFamilyMemberId);
+
+      console.log('Uploading report...', {
+        fileName: selectedFile.name,
+        fileSize: selectedFile.size,
+        familyMemberId: selectedFamilyMemberId
+      });
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`,
@@ -121,12 +142,15 @@ export default function ReportUploadPage() {
         }
       );
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Upload failed');
+        const errorMsg = data.error || data.message || `Upload failed (${response.status})`;
+        console.error('Upload error:', errorMsg, data);
+        throw new Error(errorMsg);
       }
 
-      const data = await response.json();
+      console.log('Upload response:', data);
 
       if (data.status === 'completed') {
         // Sync processing complete
@@ -136,8 +160,11 @@ export default function ReportUploadPage() {
       } else if (data.status === 'processing') {
         // Async processing started
         setStatus({ state: 'processing', reportId: data.id, progress: 10 });
+      } else {
+        throw new Error('Unexpected response from server');
       }
     } catch (err: any) {
+      console.error('Upload error caught:', err);
       setStatus({
         state: 'error',
         error: err.message || 'An error occurred during upload'
