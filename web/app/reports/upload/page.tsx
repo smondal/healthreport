@@ -160,12 +160,12 @@ export default function ReportUploadPage() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">{t('uploadReport')}</h1>
 
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 relative">
           {/* Upload form */}
           {status.state === 'idle' || status.state === 'uploading' ? (
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Family Member Selector */}
-              <div>
+              <div className="relative z-10">
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Whose report is this? *
                 </label>
