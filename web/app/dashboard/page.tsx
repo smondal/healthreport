@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
-import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap } from 'lucide-react';
 
 interface UserStats {
   reportsCount: number;
@@ -272,29 +272,77 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* User Info Section */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-8">
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Account Information</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-            <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-4">
-              <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Name</p>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white">{user?.name}</p>
+        {/* Health Tips & Insights Section */}
+        <div>
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Health Tips & Insights</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Tip Card 1 */}
+            <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-xl p-6 border-l-4 border-blue-500">
+              <div className="flex items-start gap-4">
+                <div className="bg-blue-500 p-3 rounded-lg flex-shrink-0">
+                  <Lightbulb className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Regular Health Check-ups</h4>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">Schedule regular medical reports to monitor your health status and detect any potential issues early.</p>
+                </div>
+              </div>
             </div>
-            <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-4">
-              <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Email</p>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white truncate">{user?.email}</p>
+
+            {/* Tip Card 2 */}
+            <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/30 rounded-xl p-6 border-l-4 border-green-500">
+              <div className="flex items-start gap-4">
+                <div className="bg-green-500 p-3 rounded-lg flex-shrink-0">
+                  <Utensils className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Balanced Nutrition</h4>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">Follow personalized diet plans recommended by our health experts based on your medical reports.</p>
+                </div>
+              </div>
             </div>
-            <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-4">
-              <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Account Type</p>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white capitalize">{user?.role}</p>
+
+            {/* Tip Card 3 */}
+            <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/30 dark:to-orange-800/30 rounded-xl p-6 border-l-4 border-orange-500">
+              <div className="flex items-start gap-4">
+                <div className="bg-orange-500 p-3 rounded-lg flex-shrink-0">
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Stay Active</h4>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">Regular exercise and physical activity help maintain optimal health and boost your immune system.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tip Card 4 */}
+            <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 rounded-xl p-6 border-l-4 border-purple-500">
+              <div className="flex items-start gap-4">
+                <div className="bg-purple-500 p-3 rounded-lg flex-shrink-0">
+                  <Award className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Consult Specialists</h4>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">Use our doctor finder to consult with qualified specialists for personalized medical advice.</p>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Quick Action CTA */}
+        <div className="mt-8 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 dark:from-indigo-900 dark:via-blue-900 dark:to-cyan-900 rounded-xl p-8 text-white text-center">
+          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-white/80" />
+          <h3 className="text-2xl font-bold mb-3">Your Health Matters</h3>
+          <p className="text-lg text-white/90 mb-6 max-w-2xl mx-auto">
+            Start by uploading your latest medical reports to get AI-powered insights and personalized recommendations from our healthcare system.
+          </p>
           <Link
-            href="/profile"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300"
+            href="/reports/upload"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-600 font-bold rounded-lg hover:bg-slate-100 transition-all shadow-lg"
           >
-            <User className="h-5 w-5" />
-            Manage Profile & Settings
+            <Upload className="h-5 w-5" />
+            Upload Your First Report
           </Link>
         </div>
 
