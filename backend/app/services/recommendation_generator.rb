@@ -8,19 +8,16 @@ class RecommendationGenerator
     # Skip if no analysis
     return if analysis.blank?
 
-    client = AnthropicClientFactory.client
-
-    # Generate recommendations
-    recommendations = client.messages.create(
-      model: 'claude-opus-5',
-      max_tokens: 2048,
-      messages: [
+    # Use configured AI provider (Claude or Gemini)
+    recommendations = AIService.call(
+      [
         {
           role: 'user',
           content: generate_prompt(findings, analysis)
         }
-      ]
-    ).content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }&.text
+      ],
+      max_tokens: 2048
+    )
 
     # Parse recommendations
     parsed_recs = JSON.parse(recommendations || '{"recommendations": []}')

@@ -319,7 +319,7 @@ RAILS_ENV=development
 RAILS_SECRET_KEY_BASE=<generated>
 
 # Database
-DATABASE_URL=postgresql://user:pass@localhost/medlens_dev
+DATABASE_URL=postgresql://user:pass@localhost/healthreport_dev
 
 # JWT
 JWT_SECRET_KEY=<generated>
@@ -331,7 +331,7 @@ ANTHROPIC_API_KEY=<your-key>
 R2_ACCOUNT_ID=<account-id>
 R2_ACCESS_KEY_ID=<key-id>
 R2_SECRET_ACCESS_KEY=<secret>
-R2_BUCKET_NAME=medlens-reports
+R2_BUCKET_NAME=healthreport-reports
 R2_ENDPOINT=https://<account>.r2.cloudflarestorage.com
 ```
 

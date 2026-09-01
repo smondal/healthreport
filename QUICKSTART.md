@@ -107,7 +107,7 @@ curl -X POST http://localhost:3000/api/v1/auth/signup \
   -H "Content-Type: application/json" \
   -d '{
     "user": {
-      "email": "test@medlens.test",
+      "email": "test@healthreport.test",
       "password": "password123",
       "password_confirmation": "password123",
       "name": "Test User"
@@ -124,7 +124,7 @@ curl -X POST http://localhost:3000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "auth": {
-      "email": "test@medlens.test",
+      "email": "test@healthreport.test",
       "password": "password123"
     }
   }'
@@ -142,11 +142,11 @@ curl -X GET http://localhost:3000/api/v1/profile \
 ### Backend (.env.local)
 
 ```
-DATABASE_URL=postgresql://localhost/medlens_dev
+DATABASE_URL=postgresql://localhost/healthreport_dev
 R2_ACCESS_KEY_ID=your_r2_key
 R2_SECRET_ACCESS_KEY=your_r2_secret
 R2_ENDPOINT=https://your-id.r2.cloudflarestorage.com
-R2_BUCKET=medlens-dev
+R2_BUCKET=healthreport-dev
 CLAUDE_API_KEY=sk-your-key
 SENDGRID_API_KEY=SG_your_key
 SENTRY_DSN=https://your-sentry-dsn

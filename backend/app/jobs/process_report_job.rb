@@ -80,33 +80,18 @@ class ProcessReportJob < ApplicationJob
   end
 
   def generate_analysis(extracted_text, findings)
-    client = AnthropicClientFactory.client
-
-    response = client.messages.create(
-      model: 'claude-opus-5',
-      max_tokens: 1024,
-      messages: [
+    # Use configured AI provider (Claude or Gemini)
+    response_text = AIService.call(
+      [
         {
           role: 'user',
           content: generate_analysis_prompt(extracted_text, findings)
         }
-      ]
+      ],
+      max_tokens: 1024
     )
 
     begin
-      # Handle both ThinkingBlock and TextBlock responses
-      text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
-
-      unless text_block
-        Rails.logger.warn("No TextBlock found in response, types: #{response.content.map(&:class)}")
-        return {
-          summary: 'Unable to generate analysis at this time.',
-          conditions: [],
-          urgency: 'routine'
-        }
-      end
-
-      response_text = text_block.text
       Rails.logger.info("Analysis response text: #{response_text[0..500]}")
 
       parsed = JSON.parse(response_text)

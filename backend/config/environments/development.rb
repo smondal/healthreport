@@ -42,7 +42,7 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: "localhost", port: 3001 }
 
   # Set from email
-  config.action_mailer.default = { from: "noreply@medlens.local" }
+  config.action_mailer.default = { from: "noreply@healthreport.local" }
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

@@ -406,7 +406,7 @@ http://localhost:3001
 # All pages are functional and styled
 
 # For development:
-cd /Users/sandip/sandip/project/medlens
+cd /Users/sandip/sandip/project/healthreport
 
 # Restart services if needed:
 bash start-all.sh

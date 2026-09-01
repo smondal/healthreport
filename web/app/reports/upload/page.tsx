@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTranslations } from '@/lib/useTranslations';
 import { api } from '@/lib/api-client';
 
 interface UploadStatus {
@@ -14,6 +15,7 @@ interface UploadStatus {
 }
 
 export default function ReportUploadPage() {
+  const { t } = useTranslations();
   const router = useRouter();
   const { isAuthenticated, token } = useAuth();
   const [dragActive, setDragActive] = useState(false);
@@ -147,13 +149,13 @@ export default function ReportUploadPage() {
       <nav className="bg-white dark:bg-slate-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            MedLens
+            {t('medlens')}
           </Link>
         </div>
       </nav>
 
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Upload Medical Report</h1>
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">{t('uploadReport')}</h1>
 
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8">
           {/* Upload form */}
@@ -173,10 +175,10 @@ export default function ReportUploadPage() {
               >
                 <div className="text-4xl mb-3">📤</div>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                  Drop your file here
+                  {t('dragDropFile')}
                 </h2>
                 <p className="text-slate-600 dark:text-slate-400 mb-4">
-                  or click to select a file
+                  {t('orClickBrowse')}
                 </p>
 
                 <input
@@ -192,7 +194,7 @@ export default function ReportUploadPage() {
                   disabled={status.state === 'uploading'}
                   className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-lg font-semibold transition"
                 >
-                  {status.state === 'uploading' ? 'Uploading...' : 'Select File'}
+                  {status.state === 'uploading' ? t('processingReport') : t('selectFile')}
                 </button>
               </div>
 
@@ -242,13 +244,13 @@ export default function ReportUploadPage() {
                 disabled={!selectedFile || status.state === 'uploading'}
                 className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-lg transition"
               >
-                Upload & Analyze
+                {t('uploadNow')}
               </button>
 
               {/* Back link */}
               <div className="text-center">
                 <Link href="/reports" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                  ← Back to Reports
+                  ← {t('back')}
                 </Link>
               </div>
             </form>
@@ -299,7 +301,7 @@ export default function ReportUploadPage() {
               <div className="p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
                 <div className="text-4xl mb-4">❌</div>
                 <h2 className="text-xl font-bold text-red-900 dark:text-red-400 mb-2">
-                  Upload Failed
+                  {t('uploadError')}
                 </h2>
                 <p className="text-sm text-red-800 dark:text-red-300 mb-4">
                   {status.error}
@@ -311,7 +313,7 @@ export default function ReportUploadPage() {
                   }}
                   className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition"
                 >
-                  Try Again
+                  {t('back')}
                 </button>
               </div>
             </div>

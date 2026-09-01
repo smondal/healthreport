@@ -3,11 +3,14 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
+import LanguageSelector from '@/app/components/LanguageSelector';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, logout, isAuthenticated } = useAuth();
+  const { t } = useTranslations();
 
   React.useEffect(() => {
     if (!isAuthenticated) {
@@ -27,13 +30,16 @@ export default function DashboardPage() {
       {/* Navigation */}
       <nav className="bg-white dark:bg-slate-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">MedLens</h1>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold"
-          >
-            Logout
-          </button>
+          <h1 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{t('medlens')}</h1>
+          <div className="flex items-center gap-4">
+            <LanguageSelector />
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold"
+            >
+              {t('logout')}
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -41,17 +47,15 @@ export default function DashboardPage() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
-            👋 Hello, {user?.name || 'User'}!
+            👋 {t('hello')}, {user?.name || 'User'}!
           </h2>
-          <p className="text-slate-600 dark:text-slate-400 mt-2">Welcome to your health dashboard</p>
+          <p className="text-slate-600 dark:text-slate-400 mt-2">{t('welcomeDashboard')}</p>
         </div>
 
         {/* Medical Disclaimer */}
         <div className="mb-8 p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 rounded">
           <p className="text-amber-800 dark:text-amber-300 text-sm">
-            <strong>Medical Disclaimer:</strong> MedLens provides AI-powered analysis of your medical reports
-            for educational purposes only. This is NOT a medical diagnosis. Always consult with qualified
-            healthcare professionals for medical decisions.
+            <strong>Medical Disclaimer:</strong> {t('medicalDisclaimer')}
           </p>
         </div>
 
@@ -59,33 +63,33 @@ export default function DashboardPage() {
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 hover:shadow-lg transition">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Upload Report</h3>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('uploadReport')}</h3>
               <span className="text-3xl">📤</span>
             </div>
             <p className="text-slate-600 dark:text-slate-400 mb-4">
-              Upload a PDF or image of your medical report for AI analysis
+              {t('uploadReportDesc')}
             </p>
             <Link
               href="/reports/upload"
               className="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
             >
-              Upload Now
+              {t('uploadNow')}
             </Link>
           </div>
 
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 hover:shadow-lg transition">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">View Reports</h3>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('yourReports')}</h3>
               <span className="text-3xl">📋</span>
             </div>
             <p className="text-slate-600 dark:text-slate-400 mb-4">
-              View your medical reports and AI analysis results
+              {t('viewAllReports')}
             </p>
             <Link
               href="/reports"
               className="inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
             >
-              View Reports
+              {t('yourReports')}
             </Link>
           </div>
         </div>
@@ -105,30 +109,30 @@ export default function DashboardPage() {
 
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6">
             <div className="text-3xl mb-3">🍎</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Diet Guidance</h3>
+            <h3 className="font-bold text-slate-900 dark:text-white mb-2">{t('dietPlan')}</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Get personalized diet recommendations based on your health
             </p>
             <Link href="/diet" className="text-indigo-600 dark:text-indigo-400 text-sm font-semibold mt-3 inline-block">
-              View Diet →
+              {t('viewDietPlan')} →
             </Link>
           </div>
 
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6">
             <div className="text-3xl mb-3">👨‍⚕️</div>
-            <h3 className="font-bold text-slate-900 dark:text-white mb-2">Find Doctors</h3>
+            <h3 className="font-bold text-slate-900 dark:text-white mb-2">{t('findDoctors')}</h3>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Find specialists based on your health condition and location
             </p>
             <Link href="/doctors" className="text-indigo-600 dark:text-indigo-400 text-sm font-semibold mt-3 inline-block">
-              Find Doctors →
+              {t('findDoctors')} →
             </Link>
           </div>
         </div>
 
         {/* User Info */}
         <div className="mt-8 bg-white dark:bg-slate-800 rounded-lg shadow p-6">
-          <h3 className="font-bold text-slate-900 dark:text-white mb-4">Your Profile</h3>
+          <h3 className="font-bold text-slate-900 dark:text-white mb-4">{t('profile')}</h3>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-slate-600 dark:text-slate-400">Email</p>
@@ -143,7 +147,7 @@ export default function DashboardPage() {
             href="/profile"
             className="mt-4 inline-block px-4 py-2 border-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 rounded-lg font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
           >
-            Edit Profile
+            {t('edit')} {t('profile')}
           </Link>
         </div>
       </div>

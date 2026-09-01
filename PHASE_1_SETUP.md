@@ -13,7 +13,7 @@ Phase 1 establishes the complete project foundation with user authentication, da
 ### ✅ Project Structure
 
 ```
-medlens/
+healthreport/
 ├── backend/                    # Rails 8.1 API (Scaffolded)
 ├── web/                        # Next.js 16 Web App (Scaffolded)
 ├── mobile/                     # React Native/Expo (Scaffolded)

@@ -5,23 +5,36 @@ class DietPlanGenerator
     analysis = report.report_analysis
     user = report.user
 
-    return if analysis.blank? || findings.blank?
+    Rails.logger.info("DietPlanGenerator: Starting for report #{report_id}")
+    Rails.logger.info("DietPlanGenerator: Analysis present: #{analysis.present?}, Findings count: #{findings.count}")
 
-    client = AnthropicClientFactory.client
+    if analysis.blank?
+      Rails.logger.warn("DietPlanGenerator: Skipping - no analysis")
+      return nil
+    end
 
-    # Generate diet plan
-    response = client.messages.create(
-      model: 'claude-opus-5',
-      max_tokens: 3000,
-      messages: [
+    # Use configured AI provider (Claude or Gemini)
+    Rails.logger.info("DietPlanGenerator: Using AI provider: #{AIService.provider}")
+
+    response = AIService.call(
+      [
         {
           role: 'user',
           content: generate_prompt(findings, analysis)
         }
-      ]
-    ).content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }&.text
+      ],
+      max_tokens: 4096
+    )
 
-    parsed_plan = JSON.parse(response || '{}')
+    Rails.logger.info("DietPlanGenerator: Got response: #{response[0..100] if response}")
+
+    begin
+      parsed_plan = JSON.parse(response || '{}')
+      Rails.logger.info("DietPlanGenerator: Parsed plan keys: #{parsed_plan.keys}")
+    rescue JSON::ParserError => e
+      Rails.logger.warn("DietPlanGenerator: JSON parse error: #{e.message}, using fallback")
+      parsed_plan = generate_fallback_plan(analysis)
+    end
 
     # Create diet plan record
     diet_plan = DietPlan.create(
@@ -39,23 +52,60 @@ class DietPlanGenerator
       health_tips: parsed_plan['health_tips'] || ''
     )
 
+    Rails.logger.info("DietPlanGenerator: Created diet plan #{diet_plan.id}")
     diet_plan
   rescue StandardError => e
     Rails.logger.error("Diet plan generation failed: #{e.message}")
+    Rails.logger.error(e.backtrace.join("\n"))
     nil
   end
 
   private
 
+  def self.generate_fallback_plan(analysis)
+    {
+      'title' => 'Personalized Health & Nutrition Plan',
+      'description' => 'Based on your medical analysis, this plan provides balanced nutrition guidance. Please consult with a healthcare provider for personalized dietary advice.',
+      'diet_type' => 'balanced',
+      'difficulty_level' => 'beginner',
+      'daily_calories' => 2000,
+      'macro_breakdown' => {
+        'protein_percent' => 30,
+        'carbs_percent' => 45,
+        'fat_percent' => 25
+      },
+      'foods_to_eat' => [
+        { 'name' => 'Leafy Greens', 'reason' => 'Rich in nutrients and low in calories', 'servings_per_week' => 7 },
+        { 'name' => 'Lean Proteins', 'reason' => 'Essential for muscle maintenance', 'servings_per_week' => 5 },
+        { 'name' => 'Whole Grains', 'reason' => 'Good source of fiber', 'servings_per_week' => 5 }
+      ],
+      'foods_to_avoid' => [
+        { 'name' => 'Processed Foods', 'reason' => 'Often high in sodium and added sugars' },
+        { 'name' => 'Sugary Drinks', 'reason' => 'Contribute to weight gain and blood sugar issues' }
+      ],
+      'sample_meals' => [
+        { 'meal_type' => 'Breakfast', 'description' => 'Oatmeal with berries and nuts', 'calories' => 350, 'macros' => { 'protein' => 10, 'carbs' => 50, 'fat' => 8 } },
+        { 'meal_type' => 'Lunch', 'description' => 'Grilled chicken with mixed vegetables and rice', 'calories' => 500, 'macros' => { 'protein' => 35, 'carbs' => 50, 'fat' => 10 } },
+        { 'meal_type' => 'Dinner', 'description' => 'Baked fish with sweet potato and vegetables', 'calories' => 450, 'macros' => { 'protein' => 40, 'carbs' => 40, 'fat' => 12 } },
+        { 'meal_type' => 'Snacks', 'description' => 'Nuts, yogurt, and fruit', 'calories' => 200, 'macros' => { 'protein' => 8, 'carbs' => 25, 'fat' => 7 } }
+      ],
+      'health_tips' => "1. Stay hydrated - drink plenty of water\n2. Maintain regular exercise routine\n3. Keep meals consistent and balanced\n4. Monitor portion sizes\n5. Consult healthcare provider for personalized advice"
+    }
+  end
+
   def self.generate_prompt(findings, analysis)
-    findings_text = findings.map do |f|
-      "#{f.test_name}: #{f.test_value} #{f.unit} (normal: #{f.reference_min}-#{f.reference_max})"
-    end.join("\n")
+    findings_text = if findings.any?
+      findings.map do |f|
+        "#{f.test_name}: #{f.test_value} #{f.unit} (normal: #{f.reference_min}-#{f.reference_max})"
+      end.join("\n")
+    else
+      "No specific lab values available"
+    end
 
     <<~PROMPT
-      Based on these medical lab results, create a personalized nutrition plan.
+      Based on this medical report, create a personalized nutrition and lifestyle plan.
 
-      Lab Results:
+      Medical Findings:
       #{findings_text}
 
       Medical Analysis:

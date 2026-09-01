@@ -9,15 +9,20 @@ export function useTranslations() {
   const languageRef = useRef<LanguageCode>('english');
 
   useEffect(() => {
+    console.log('🌐 [useTranslations] language state changed to:', language);
     languageRef.current = language;
   }, [language]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      console.log('🌐 [useTranslations] Component mounted, setting up polling...');
+
       // Load initial language preference
       const storedLanguage = localStorage.getItem('language_preference');
+      console.log('🌐 [useTranslations] Initial localStorage value:', storedLanguage);
+
       if (storedLanguage && storedLanguage in translations) {
-        console.log('🌐 Loading stored language:', storedLanguage);
+        console.log('🌐 [useTranslations] Setting language to:', storedLanguage);
         setLanguage(storedLanguage as LanguageCode);
         languageRef.current = storedLanguage as LanguageCode;
       }
@@ -27,19 +32,25 @@ export function useTranslations() {
       const interval = setInterval(() => {
         const current = localStorage.getItem('language_preference');
         const previousLang = languageRef.current;
+
+        if (current) {
+          console.log('🌐 [Poll] Current localStorage:', current, '| Ref:', previousLang, '| Match:', current === previousLang);
+        }
+
         if (current && current !== previousLang && current in translations) {
-          console.log('🌐 Language changed in localStorage:', current, '(was:', previousLang, ')');
+          console.log('🌐 [Poll] CHANGE DETECTED! Updating to:', current);
           setLanguage(current as LanguageCode);
           languageRef.current = current as LanguageCode;
         }
-      }, 100);
+      }, 500); // Slower polling to see logs
 
       return () => clearInterval(interval);
     }
   }, []);
 
   const t = (key: keyof typeof translations['english']): string => {
-    return translations[language][key] || key;
+    const result = translations[language][key] || key;
+    return result;
   };
 
   return { t, language, isLoaded };

@@ -1,5 +1,5 @@
 class ReportCompletionMailer < ApplicationMailer
-  default from: ENV['MAIL_FROM'] || 'noreply@medlens.com'
+  default from: ENV['MAIL_FROM'] || 'noreply@healthreport.com'
 
   def report_completed(report_id)
     @report = MedicalReport.find(report_id)

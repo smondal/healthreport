@@ -4,6 +4,9 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTranslations } from '@/lib/useTranslations';
+import { AlertCircle, CheckCircle, AlertTriangle, Heart, TrendingUp, TrendingDown } from 'lucide-react';
+import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface Finding {
   test_name: string;
@@ -42,6 +45,7 @@ interface ReportData {
 }
 
 export default function ReportDetailPage() {
+  const { t, language } = useTranslations();
   const router = useRouter();
   const params = useParams();
   const { isAuthenticated, token } = useAuth();
@@ -92,159 +96,190 @@ export default function ReportDetailPage() {
     });
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'normal':
+        return <CheckCircle className="h-6 w-6 text-green-600" />;
+      case 'abnormal':
+        return <AlertTriangle className="h-6 w-6 text-orange-600" />;
+      case 'critical':
+        return <AlertCircle className="h-6 w-6 text-red-600" />;
+      default:
+        return <AlertCircle className="h-6 w-6 text-slate-600" />;
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'normal':
-        return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20';
+        return 'bg-green-50 border-green-200 text-green-900';
       case 'abnormal':
-        return 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20';
+        return 'bg-orange-50 border-orange-200 text-orange-900';
       case 'critical':
-        return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20';
+        return 'bg-red-50 border-red-200 text-red-900';
       default:
-        return 'text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/20';
+        return 'bg-slate-50 border-slate-200 text-slate-900';
     }
   };
 
-  const getUrgencyColor = (urgency: string) => {
+  const getUrgencyIcon = (urgency: string) => {
     switch (urgency) {
       case 'critical':
-        return 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-400';
+        return '🔴';
       case 'high':
-        return 'bg-orange-100 dark:bg-orange-900/20 text-orange-800 dark:text-orange-400';
+        return '🟠';
       case 'moderate':
-        return 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400';
+        return '🟡';
       default:
-        return 'bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-400';
+        return '🟢';
     }
   };
 
-  const getTrendIcon = (direction: string) => {
-    switch (direction) {
-      case 'improving':
-        return '📉';
-      case 'worsening':
-        return '📈';
-      default:
-        return '→';
-    }
+  const getHealthStatus = () => {
+    if (!data?.findings.length) return 'No Data';
+    const critical = data.findings.filter(f => f.status === 'critical').length;
+    const abnormal = data.findings.filter(f => f.status === 'abnormal').length;
+
+    if (critical > 0) return 'Critical Issues Found';
+    if (abnormal > 0) return 'Some Abnormalities';
+    return 'All Tests Normal';
   };
+
+  const getHealthColor = () => {
+    if (!data?.findings.length) return 'from-slate-500 to-slate-600';
+    const critical = data.findings.filter(f => f.status === 'critical').length;
+    const abnormal = data.findings.filter(f => f.status === 'abnormal').length;
+
+    if (critical > 0) return 'from-red-500 to-red-600';
+    if (abnormal > 0) return 'from-orange-500 to-orange-600';
+    return 'from-green-500 to-green-600';
+  };
+
+  const abnormalFindings = data?.findings.filter(f => f.status !== 'normal') || [];
+  const normalFindings = data?.findings.filter(f => f.status === 'normal') || [];
 
   if (!isAuthenticated) return null;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <nav className="bg-white dark:bg-slate-800 shadow">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      {/* Navigation */}
+      <nav className="bg-white shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            MedLens
+          <Link href="/dashboard" className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+            {t('medlens')}
           </Link>
-          <div className="flex gap-4">
-            <Link href="/dashboard" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600">
-              Dashboard
-            </Link>
-            <Link href="/reports" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600">
-              Reports
-            </Link>
-            <Link href="/profile" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600">
-              Profile
-            </Link>
+          <div className="flex gap-6 items-center">
+            <Link href="/dashboard" className="text-slate-600 hover:text-indigo-600 font-medium transition">Dashboard</Link>
+            <Link href="/reports" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('yourReports')}</Link>
+            <Link href="/profile" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('profile')}</Link>
+            <LanguageSelector />
           </div>
         </div>
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Back button */}
-        <Link href="/reports" className="text-indigo-600 dark:text-indigo-400 hover:underline mb-8 inline-block">
-          ← Back to Reports
+        <Link href="/reports" className="text-indigo-600 hover:text-indigo-700 font-medium mb-8 inline-block">
+          ← {t('back')}
         </Link>
 
         {/* Error state */}
         {error && (
-          <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-            <p className="text-red-800 dark:text-red-300">{error}</p>
+          <div className="mb-8 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start gap-3">
+            <AlertCircle className="h-6 w-6 text-red-600 flex-shrink-0 mt-0.5" />
+            <p className="text-red-800 font-medium">{error}</p>
           </div>
         )}
 
         {/* Loading state */}
         {loading && (
-          <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 text-center">
-            <div className="text-4xl mb-4 animate-spin">⏳</div>
-            <p className="text-slate-600 dark:text-slate-400">Loading report details...</p>
+          <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600"></div>
+            <p className="mt-4 text-slate-600 font-medium">{t('loading')}</p>
           </div>
         )}
 
-        {/* Report details */}
+        {/* Report Content */}
         {!loading && data && (
           <>
-            {/* Header */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 mb-8">
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-                {data.report.filename}
-              </h1>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            {/* Health Status Overview */}
+            <div className={`bg-gradient-to-r ${getHealthColor()} rounded-2xl shadow-xl p-8 text-white mb-8`}>
+              <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="text-slate-600 dark:text-slate-400">Uploaded</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {formatDate(data.report.uploaded_at)}
-                  </p>
+                  <p className="text-white/80 text-sm uppercase tracking-wider font-medium">Health Status</p>
+                  <h1 className="text-4xl font-bold mt-2">{getHealthStatus()}</h1>
                 </div>
-                <div>
-                  <p className="text-slate-600 dark:text-slate-400">File Size</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {(data.report.file_size / 1024 / 1024).toFixed(2)} MB
-                  </p>
-                </div>
-                <div>
-                  <p className="text-slate-600 dark:text-slate-400">Analyzed</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {formatDate(data.report.processing_completed_at)}
-                  </p>
-                </div>
+                <Heart className="h-16 w-16 text-white/30" />
+              </div>
+              <p className="text-white/90">Last analyzed: {formatDate(data.report.processing_completed_at)}</p>
+            </div>
+
+            {/* Key Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
+                <p className="text-slate-600 text-sm font-medium uppercase">Total Tests</p>
+                <p className="text-3xl font-bold text-indigo-600 mt-2">{data.findings.length}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-600">
+                <p className="text-slate-600 text-sm font-medium uppercase">Abnormal Results</p>
+                <p className="text-3xl font-bold text-orange-600 mt-2">{abnormalFindings.length}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-600">
+                <p className="text-slate-600 text-sm font-medium uppercase">Normal Results</p>
+                <p className="text-3xl font-bold text-green-600 mt-2">{normalFindings.length}</p>
               </div>
             </div>
 
             {/* Medical Disclaimer */}
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6 mb-8">
-              <p className="text-sm text-amber-800 dark:text-amber-300">
-                ⚠️ <strong>Important:</strong> This AI-generated analysis is for informational purposes only and should not be considered a medical diagnosis.
-                Please consult with a qualified healthcare professional to discuss these results.
-              </p>
+            <div className="bg-amber-50 border-l-4 border-amber-500 rounded-xl p-6 mb-8 flex gap-4">
+              <AlertTriangle className="h-6 w-6 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-amber-900 mb-1">Important Medical Disclaimer</p>
+                <p className="text-amber-800">This AI-generated analysis is for informational purposes only and should not be considered a medical diagnosis. Always consult with a qualified healthcare professional to discuss these results and any concerns.</p>
+              </div>
             </div>
 
             {/* AI Analysis */}
             {data.analysis && (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">AI Analysis</h2>
-
-                <div className="mb-6">
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {data.analysis.summary}
-                  </p>
+              <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-3xl font-bold text-slate-900">AI Analysis & Findings</h2>
+                  <span className="text-4xl">{getUrgencyIcon(data.analysis.urgency)}</span>
                 </div>
 
                 {data.analysis.urgency && (
-                  <div className={`inline-block px-4 py-2 rounded-lg font-semibold ${getUrgencyColor(data.analysis.urgency)} mb-6`}>
-                    Priority: {data.analysis.urgency.charAt(0).toUpperCase() + data.analysis.urgency.slice(1)}
+                  <div className="mb-6">
+                    <span className={`inline-block px-6 py-3 rounded-full font-bold text-lg ${
+                      data.analysis.urgency === 'critical' ? 'bg-red-100 text-red-800' :
+                      data.analysis.urgency === 'high' ? 'bg-orange-100 text-orange-800' :
+                      data.analysis.urgency === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
+                      'bg-green-100 text-green-800'
+                    }`}>
+                      Priority Level: {data.analysis.urgency.charAt(0).toUpperCase() + data.analysis.urgency.slice(1)}
+                    </span>
                   </div>
                 )}
 
+                <div className="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-6 mb-6 border-l-4 border-indigo-600">
+                  <p className="text-slate-800 leading-relaxed text-lg">{data.analysis.summary}</p>
+                </div>
+
+                {/* Health Conditions */}
                 {data.analysis.possible_conditions && data.analysis.possible_conditions.length > 0 && (
-                  <div className="mt-6">
-                    <h3 className="font-bold text-slate-900 dark:text-white mb-4">Possible Health Considerations</h3>
+                  <div>
+                    <h3 className="text-2xl font-bold text-slate-900 mb-6">Possible Health Considerations</h3>
                     <div className="space-y-4">
                       {data.analysis.possible_conditions.map((condition: any, idx: number) => (
-                        <div key={idx} className="p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
-                          <h4 className="font-semibold text-slate-900 dark:text-white mb-2">
-                            {condition.name}
-                          </h4>
-                          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-                            {condition.description}
-                          </p>
-                          {condition.likelihood && (
-                            <p className="text-xs text-slate-500 dark:text-slate-500">
-                              Likelihood: {Math.round(condition.likelihood * 100)}%
-                            </p>
-                          )}
+                        <div key={idx} className="border-2 border-slate-200 rounded-xl p-6 hover:border-indigo-300 transition">
+                          <div className="flex items-start justify-between mb-3">
+                            <h4 className="text-xl font-bold text-slate-900">{condition.name}</h4>
+                            {condition.likelihood && (
+                              <span className="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full font-bold">
+                                {Math.round(condition.likelihood * 100)}% Likelihood
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-slate-700 leading-relaxed">{condition.description}</p>
                         </div>
                       ))}
                     </div>
@@ -253,29 +288,73 @@ export default function ReportDetailPage() {
               </div>
             )}
 
-            {/* Findings */}
-            {data.findings.length > 0 && (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Lab Results</h2>
-                <div className="space-y-4">
-                  {data.findings.map((finding, idx) => (
-                    <div key={idx} className={`p-4 rounded-lg border ${getStatusColor(finding.status)}`}>
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <h3 className="font-bold text-slate-900 dark:text-white">
-                            {finding.test_name}
-                          </h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-400">
-                            Reference range: {finding.reference_min} - {finding.reference_max} {finding.unit}
-                          </p>
+            {/* Abnormal Findings - Detailed */}
+            {abnormalFindings.length > 0 && (
+              <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                  <AlertTriangle className="h-8 w-8 text-orange-600" />
+                  Issues That Need Attention
+                </h2>
+                <div className="space-y-6">
+                  {abnormalFindings.map((finding, idx) => (
+                    <div key={idx} className={`border-2 rounded-xl p-6 ${getStatusColor(finding.status)}`}>
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-start gap-4">
+                          {getStatusIcon(finding.status)}
+                          <div>
+                            <h3 className="text-2xl font-bold">{finding.test_name}</h3>
+                            <p className="text-sm mt-1 opacity-75">
+                              What it measures: Common health indicator
+                            </p>
+                          </div>
                         </div>
-                        <span className="text-lg font-bold text-slate-900 dark:text-white">
-                          {finding.value} {finding.unit}
-                        </span>
                       </div>
-                      <div className="text-xs font-semibold">
-                        Status: {finding.status.charAt(0).toUpperCase() + finding.status.slice(1)}
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div className="bg-white/50 rounded-lg p-4">
+                          <p className="text-sm font-medium opacity-75">Your Result</p>
+                          <p className="text-2xl font-bold mt-1">{finding.value} {finding.unit}</p>
+                        </div>
+                        <div className="bg-white/50 rounded-lg p-4">
+                          <p className="text-sm font-medium opacity-75">Normal Range</p>
+                          <p className="text-2xl font-bold mt-1">{finding.reference_min} - {finding.reference_max}</p>
+                        </div>
+                        <div className="bg-white/50 rounded-lg p-4">
+                          <p className="text-sm font-medium opacity-75">Status</p>
+                          <p className="text-2xl font-bold mt-1 capitalize">{finding.status}</p>
+                        </div>
                       </div>
+
+                      <div className="bg-white/30 rounded-lg p-4 mt-4">
+                        <p className="text-sm font-medium mb-2">What this means:</p>
+                        <p>
+                          {finding.value > finding.reference_max
+                            ? `Your ${finding.test_name} is HIGHER than the normal range. This may indicate potential health concerns that should be discussed with your doctor.`
+                            : `Your ${finding.test_name} is LOWER than the normal range. This may indicate potential health concerns that should be discussed with your doctor.`
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Normal Findings */}
+            {normalFindings.length > 0 && (
+              <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <h2 className="text-3xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+                  <CheckCircle className="h-8 w-8 text-green-600" />
+                  Healthy Results
+                </h2>
+                <div className="space-y-3">
+                  {normalFindings.map((finding, idx) => (
+                    <div key={idx} className="bg-green-50 border-2 border-green-200 rounded-xl p-4 flex items-center justify-between">
+                      <div>
+                        <p className="font-bold text-slate-900">{finding.test_name}</p>
+                        <p className="text-sm text-slate-600 mt-1">{finding.value} {finding.unit} (Normal: {finding.reference_min}-{finding.reference_max})</p>
+                      </div>
+                      <CheckCircle className="h-6 w-6 text-green-600 flex-shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -284,62 +363,52 @@ export default function ReportDetailPage() {
 
             {/* Trends */}
             {data.trends.length > 0 && (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 mb-8">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Health Trends</h2>
+              <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <h2 className="text-3xl font-bold text-slate-900 mb-6">Health Trends Over Time</h2>
                 <div className="space-y-6">
                   {data.trends.map((trend, idx) => (
-                    <div key={idx} className="p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-bold text-slate-900 dark:text-white text-lg">
-                          {trend.test_name}
-                        </h3>
-                        <span className="text-2xl">{getTrendIcon(trend.direction)}</span>
+                    <div key={idx} className="border-2 border-slate-200 rounded-xl p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-xl font-bold text-slate-900">{trend.test_name}</h3>
+                        <div className="flex items-center gap-2">
+                          {trend.direction === 'improving' && <TrendingDown className="h-6 w-6 text-green-600" />}
+                          {trend.direction === 'worsening' && <TrendingUp className="h-6 w-6 text-red-600" />}
+                          <span className={`text-2xl font-bold ${
+                            trend.change_percent > 0 ? 'text-red-600' : 'text-green-600'
+                          }`}>
+                            {trend.change_percent > 0 ? '+' : ''}{trend.change_percent}%
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Values:</p>
-                          <div className="flex gap-2">
+                          <p className="text-sm font-bold text-slate-600 mb-3 uppercase">Values Over Time</p>
+                          <div className="flex flex-wrap gap-2">
                             {trend.values.map((v, i) => (
-                              <div
-                                key={i}
-                                className="px-3 py-2 bg-slate-100 dark:bg-slate-700 rounded text-sm font-semibold"
-                              >
+                              <div key={i} className="bg-gradient-to-r from-indigo-100 to-blue-100 px-4 py-2 rounded-lg font-semibold text-slate-900">
                                 {v}
                               </div>
                             ))}
                           </div>
                         </div>
                         <div>
-                          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Dates:</p>
-                          <div className="flex gap-2 text-xs">
+                          <p className="text-sm font-bold text-slate-600 mb-3 uppercase">Dates</p>
+                          <div className="flex flex-wrap gap-2">
                             {trend.dates.map((d, i) => (
-                              <div
-                                key={i}
-                                className="px-2 py-2 bg-slate-100 dark:bg-slate-700 rounded"
-                              >
-                                {new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              <div key={i} className="bg-slate-100 px-3 py-2 rounded-lg text-sm text-slate-700">
+                                {new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })}
                               </div>
                             ))}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex gap-4 text-sm">
-                        <div>
-                          <p className="text-slate-600 dark:text-slate-400">Trend</p>
-                          <p className="font-semibold text-slate-900 dark:text-white capitalize">
-                            {trend.direction}
-                          </p>
-                        </div>
-                        {trend.change_percent !== null && (
-                          <div>
-                            <p className="text-slate-600 dark:text-slate-400">Change</p>
-                            <p className={`font-semibold ${trend.change_percent > 0 ? 'text-orange-600' : 'text-green-600'}`}>
-                              {trend.change_percent > 0 ? '+' : ''}{trend.change_percent}%
-                            </p>
-                          </div>
-                        )}
+                      <div className={`mt-6 p-4 rounded-lg ${
+                        trend.direction === 'improving' ? 'bg-green-50 text-green-900' : 'bg-red-50 text-red-900'
+                      }`}>
+                        <p className="font-bold">Trend: {trend.direction === 'improving' ? '📉 Improving' : '📈 Worsening'}</p>
+                        <p className="text-sm mt-1">This value is {trend.direction === 'improving' ? 'moving towards normal' : 'moving away from normal'} range.</p>
                       </div>
                     </div>
                   ))}
@@ -347,23 +416,51 @@ export default function ReportDetailPage() {
               </div>
             )}
 
+            {/* Recommendations */}
+            <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl shadow-lg p-8 text-white mb-8">
+              <h2 className="text-3xl font-bold mb-6">Next Steps</h2>
+              <ul className="space-y-4">
+                <li className="flex gap-4 items-start">
+                  <span className="text-2xl">1️⃣</span>
+                  <div>
+                    <p className="font-bold">Schedule a Doctor's Appointment</p>
+                    <p className="text-indigo-50">Discuss these findings with a healthcare professional for personalized medical advice.</p>
+                  </div>
+                </li>
+                <li className="flex gap-4 items-start">
+                  <span className="text-2xl">2️⃣</span>
+                  <div>
+                    <p className="font-bold">Review Your Diet Plan</p>
+                    <p className="text-indigo-50">Check your personalized nutrition recommendations.</p>
+                  </div>
+                </li>
+                <li className="flex gap-4 items-start">
+                  <span className="text-2xl">3️⃣</span>
+                  <div>
+                    <p className="font-bold">Track Your Progress</p>
+                    <p className="text-indigo-50">Upload follow-up reports to monitor changes over time.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
             {/* Action buttons */}
-            <div className="flex gap-4 justify-center mb-8">
+            <div className="flex flex-wrap gap-4 justify-center mb-8">
               <Link
                 href="/reports"
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                className="px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-bold rounded-lg transition shadow-lg"
               >
                 ← Back to Reports
               </Link>
               <Link
                 href={`/reports/${params.id}/diet`}
-                className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition"
+                className="px-8 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-lg transition shadow-lg"
               >
                 🥗 View Diet Plan
               </Link>
               <Link
                 href="/reports/upload"
-                className="px-6 py-3 bg-slate-600 hover:bg-slate-700 text-white font-semibold rounded-lg transition"
+                className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition shadow-lg"
               >
                 + Upload Another Report
               </Link>

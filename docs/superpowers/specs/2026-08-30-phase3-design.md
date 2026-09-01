@@ -123,7 +123,7 @@ end
 ### Frontend
 - Report detail page: "Share with Doctor" button
 - Modal: Enter recipient email + expiration
-- Share link (copyable): `medlens.com/shared/:share_token`
+- Share link (copyable): `healthreport.com/shared/:share_token`
 - List of active shares with revoke option
 
 ### Security

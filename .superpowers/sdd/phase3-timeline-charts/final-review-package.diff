@@ -1,0 +1,815 @@
+diff --git a/backend/app/controllers/api/v1/trends_controller.rb b/backend/app/controllers/api/v1/trends_controller.rb
+new file mode 100644
+index 0000000..5faafd6
+--- /dev/null
++++ b/backend/app/controllers/api/v1/trends_controller.rb
+@@ -0,0 +1,28 @@
++module Api
++  module V1
++    class TrendsController < ApplicationController
++      before_action :authenticate_request!
++
++      # GET /api/v1/trends/available-tests
++      def available_tests
++        tests = TrendsService.get_available_tests(current_user.id)
++        render json: tests
++      end
++
++      # GET /api/v1/trends/:test_name?start_date=2026-01-01&end_date=2026-08-31
++      def show
++        test_name = params[:test_name]
++        start_date = params[:start_date] ? Date.parse(params[:start_date]) : nil
++        end_date = params[:end_date] ? Date.parse(params[:end_date]) : nil
++
++        if test_name.blank?
++          render json: { error: 'test_name required' }, status: 400
++          return
++        end
++
++        trends = TrendsService.get_test_trends(current_user.id, test_name, start_date, end_date)
++        render json: { test_name: test_name, data: trends }
++      end
++    end
++  end
++end
+diff --git a/backend/app/services/trends_service.rb b/backend/app/services/trends_service.rb
+new file mode 100644
+index 0000000..13c973b
+--- /dev/null
++++ b/backend/app/services/trends_service.rb
+@@ -0,0 +1,58 @@
++class TrendsService
++  def self.get_test_trends(user_id, test_name, start_date = nil, end_date = nil)
++    end_date ||= Date.today
++    start_date ||= end_date - 1.year
++
++    reports = MedicalReport.where(user_id: user_id)
++                            .where('created_at >= ? AND created_at <= ?', start_date.beginning_of_day, end_date.end_of_day)
++                            .order(created_at: :asc)
++
++    findings = ReportFinding.where(report_id: reports.pluck(:id))
++                            .where(test_name: test_name)
++                            .joins(:medical_report)
++                            .order('medical_reports.created_at ASC')
++
++    findings.map do |f|
++      {
++        date: f.medical_report.created_at.to_date.iso8601,
++        value: f.test_value&.to_f,
++        unit: f.unit,
++        reference_min: f.reference_min&.to_f,
++        reference_max: f.reference_max&.to_f,
++        report_id: f.report_id,
++        status: determine_status(f.test_value&.to_f, f.reference_min&.to_f, f.reference_max&.to_f)
++      }
++    end
++  end
++
++  def self.get_available_tests(user_id)
++    reports = MedicalReport.where(user_id: user_id)
++
++    ReportFinding.where(report_id: reports.pluck(:id))
++                 .group(:test_name)
++                 .select('test_name, COUNT(*) as count, MAX(medical_reports.created_at) as latest_date')
++                 .joins(:medical_report)
++                 .map do |f|
++                   {
++                     test_name: f.test_name,
++                     count: f.count,
++                     latest_date: f.latest_date.to_date.iso8601
++                   }
++                 end
++                 .sort_by { |t| -t[:count] }
++  end
++
++  private
++
++  def self.determine_status(value, min, max)
++    return 'normal' if value.nil? || min.nil? || max.nil?
++
++    if value < min
++      'low'
++    elsif value > max
++      'high'
++    else
++      'normal'
++    end
++  end
++end
+diff --git a/backend/config/routes.rb b/backend/config/routes.rb
+index 9c890c3..9d52e0b 100644
+--- a/backend/config/routes.rb
++++ b/backend/config/routes.rb
+@@ -30,13 +30,21 @@ Rails.application.routes.draw do
+       # Recommendations routes (auth required)
+       get 'recommendations', to: 'recommendations#index'
+       get 'reports/:report_id/recommendations', to: 'recommendations#by_report'
+ 
+       # Diet Plans routes (auth required)
+       get 'diet-plans', to: 'diet_plans#index'
+       get 'diet-plans/:id', to: 'diet_plans#show'
+       patch 'diet-plans/:id', to: 'diet_plans#update'
+       delete 'diet-plans/:id', to: 'diet_plans#destroy'
+       get 'reports/:report_id/diet-plan', to: 'diet_plans#by_report'
++
++      # Language Preference routes (auth required)
++      get 'language-preference', to: 'language_preferences#show'
++      patch 'language-preference', to: 'language_preferences#update'
++
++      # Trends routes (auth required)
++      get 'trends/available-tests', to: 'trends#available_tests'
++      get 'trends/:test_name', to: 'trends#show'
+     end
+   end
+ end
+diff --git a/web/app/components/TimeRangeSelector.tsx b/web/app/components/TimeRangeSelector.tsx
+new file mode 100644
+index 0000000..c31b3ec
+--- /dev/null
++++ b/web/app/components/TimeRangeSelector.tsx
+@@ -0,0 +1,72 @@
++'use client';
++
++import React, { useState } from 'react';
++import { Calendar } from 'lucide-react';
++
++interface TimeRangeSelectorProps {
++  onRangeChange: (startDate: Date, endDate: Date) => void;
++}
++
++export default function TimeRangeSelector({ onRangeChange }: TimeRangeSelectorProps) {
++  const [activeRange, setActiveRange] = useState<'3m' | '6m' | '1y' | 'all'>('1y');
++
++  const calculateRange = (range: '3m' | '6m' | '1y' | 'all') => {
++    const endDate = new Date();
++    const startDate = new Date();
++
++    switch (range) {
++      case '3m':
++        startDate.setMonth(startDate.getMonth() - 3);
++        break;
++      case '6m':
++        startDate.setMonth(startDate.getMonth() - 6);
++        break;
++      case '1y':
++        startDate.setFullYear(startDate.getFullYear() - 1);
++        break;
++      case 'all':
++        startDate.setFullYear(1970);
++        break;
++    }
++
++    return { startDate, endDate };
++  };
++
++  const handleRangeClick = (range: '3m' | '6m' | '1y' | 'all') => {
++    setActiveRange(range);
++    const { startDate, endDate } = calculateRange(range);
++    onRangeChange(startDate, endDate);
++  };
++
++  const ranges = [
++    { label: '3 Months', value: '3m' as const },
++    { label: '6 Months', value: '6m' as const },
++    { label: '1 Year', value: '1y' as const },
++    { label: 'All Time', value: 'all' as const },
++  ];
++
++  return (
++    <div className="bg-white rounded-lg shadow-md p-6 mb-6">
++      <div className="flex items-center gap-2 mb-4">
++        <Calendar className="h-5 w-5 text-blue-600" />
++        <h3 className="text-lg font-bold text-gray-900">Time Range</h3>
++      </div>
++
++      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
++        {ranges.map((range) => (
++          <button
++            key={range.value}
++            onClick={() => handleRangeClick(range.value)}
++            className={`px-4 py-3 rounded-lg font-medium transition ${
++              activeRange === range.value
++                ? 'bg-blue-600 text-white shadow-md'
++                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
++            }`}
++          >
++            {range.label}
++          </button>
++        ))}
++      </div>
++    </div>
++  );
++}
+diff --git a/web/app/components/TrendChart.tsx b/web/app/components/TrendChart.tsx
+new file mode 100644
+index 0000000..b3403f7
+--- /dev/null
++++ b/web/app/components/TrendChart.tsx
+@@ -0,0 +1,231 @@
++'use client';
++
++import React from 'react';
++import {
++  LineChart,
++  Line,
++  XAxis,
++  YAxis,
++  CartesianGrid,
++  Tooltip,
++  Legend,
++  ResponsiveContainer,
++  ReferenceLine,
++  ComposedChart,
++  Area,
++  AreaChart,
++} from 'recharts';
++import html2canvas from 'html2canvas';
++import { jsPDF } from 'jspdf';
++import { Download } from 'lucide-react';
++
++async function exportChartToPDF(
++  chartRef: React.RefObject<HTMLDivElement | null>,
++  testName: string
++) {
++  if (!chartRef.current) return;
++
++  try {
++    const canvas = await html2canvas(chartRef.current, {
++      backgroundColor: '#ffffff',
++      scale: 2,
++    });
++
++    const pdf = new jsPDF({
++      orientation: 'landscape',
++      unit: 'mm',
++      format: 'a4',
++    });
++
++    const imgData = canvas.toDataURL('image/png');
++    const imgWidth = 280;
++    const imgHeight = (canvas.height * imgWidth) / canvas.width;
++
++    pdf.addImage(imgData, 'PNG', 10, 20, imgWidth, imgHeight);
++    pdf.setFontSize(12);
++    pdf.text(`${testName} Health Trend Report`, 10, 10);
++
++    pdf.save(`${testName}-trends-${new Date().toISOString().split('T')[0]}.pdf`);
++  } catch (error) {
++    console.error('Failed to export PDF:', error);
++  }
++}
++
++interface TrendDataPoint {
++  date: string;
++  value: number;
++  unit: string;
++  reference_min?: number;
++  reference_max?: number;
++  status: 'normal' | 'low' | 'high';
++  report_id: string;
++}
++
++interface TrendChartProps {
++  testName: string;
++  unit: string;
++  data: TrendDataPoint[];
++  referenceMin?: number;
++  referenceMax?: number;
++}
++
++export default function TrendChart({
++  testName,
++  unit,
++  data,
++  referenceMin,
++  referenceMax,
++}: TrendChartProps) {
++  const chartRef = React.useRef<HTMLDivElement>(null);
++
++  if (!data || data.length === 0) {
++    return (
++      <div className="p-8 text-center text-gray-500">
++        No data available for {testName}
++      </div>
++    );
++  }
++
++  // Get reference range from first data point if not provided
++  const min = referenceMin || data[0]?.reference_min;
++  const max = referenceMax || data[0]?.reference_max;
++
++  // Format dates for display (YYYY-MM-DD)
++  const chartData = data.map((point) => ({
++    ...point,
++    displayDate: new Date(point.date).toLocaleDateString('en-US', {
++      month: 'short',
++      day: 'numeric',
++    }),
++  }));
++
++  const getStatusColor = (status: string) => {
++    switch (status) {
++      case 'low':
++        return '#3b82f6';
++      case 'high':
++        return '#ef4444';
++      default:
++        return '#10b981';
++    }
++  };
++
++  return (
++    <div ref={chartRef} className="bg-white rounded-lg shadow-lg p-6 w-full">
++      <div className="mb-6 flex justify-between items-start">
++        <div>
++          <h3 className="text-2xl font-bold text-gray-900">{testName} Trend</h3>
++          <p className="text-gray-600 text-sm mt-1">
++            {data.length} measurements over {Math.ceil((new Date(data[data.length - 1].date).getTime() - new Date(data[0].date).getTime()) / (1000 * 60 * 60 * 24))} days
++          </p>
++        </div>
++        <button
++          onClick={() => exportChartToPDF(chartRef, testName)}
++          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
++        >
++          <Download className="h-4 w-4" />
++          Export PDF
++        </button>
++      </div>
++
++      <ResponsiveContainer width="100%" height={400}>
++        <ComposedChart data={chartData}>
++          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
++          <XAxis
++            dataKey="displayDate"
++            stroke="#6b7280"
++            style={{ fontSize: '12px' }}
++          />
++          <YAxis
++            stroke="#6b7280"
++            style={{ fontSize: '12px' }}
++            label={{ value: unit, angle: -90, position: 'insideLeft', offset: 10 }}
++          />
++
++          {/* Reference range shading */}
++          {min && max && (
++            <Area
++              type="monotone"
++              dataKey={() => max}
++              fill="#d1fae5"
++              stroke="none"
++              isAnimationActive={false}
++              legendType="none"
++            />
++          )}
++
++          {/* Reference min/max lines */}
++          {min && (
++            <ReferenceLine
++              y={min}
++              stroke="#9ca3af"
++              strokeDasharray="5 5"
++              label={{ value: `Min: ${min}`, position: 'right', fill: '#6b7280', fontSize: 12 }}
++            />
++          )}
++          {max && (
++            <ReferenceLine
++              y={max}
++              stroke="#9ca3af"
++              strokeDasharray="5 5"
++              label={{ value: `Max: ${max}`, position: 'right', fill: '#6b7280', fontSize: 12 }}
++            />
++          )}
++
++          {/* Main trend line */}
++          <Line
++            type="monotone"
++            dataKey="value"
++            stroke="#0ea5e9"
++            strokeWidth={2}
++            dot={{
++              fill: '#0ea5e9',
++              r: 4,
++            }}
++            activeDot={{
++              r: 6,
++            }}
++            name={`${testName} (${unit})`}
++          />
++
++          <Tooltip
++            contentStyle={{
++              backgroundColor: '#fff',
++              border: '1px solid #e5e7eb',
++              borderRadius: '8px',
++            }}
++            formatter={(value: any) => [
++              `${value} ${unit}`,
++              testName,
++            ]}
++            labelFormatter={(label) => `Date: ${label}`}
++          />
++
++          <Legend />
++        </ComposedChart>
++      </ResponsiveContainer>
++
++      {/* Status summary */}
++      <div className="mt-6 grid grid-cols-3 gap-4">
++        <div className="bg-green-50 rounded-lg p-4 text-center">
++          <p className="text-green-600 font-bold text-lg">
++            {data.filter((d) => d.status === 'normal').length}
++          </p>
++          <p className="text-green-700 text-sm">Normal</p>
++        </div>
++        <div className="bg-blue-50 rounded-lg p-4 text-center">
++          <p className="text-blue-600 font-bold text-lg">
++            {data.filter((d) => d.status === 'low').length}
++          </p>
++          <p className="text-blue-700 text-sm">Low</p>
++        </div>
++        <div className="bg-red-50 rounded-lg p-4 text-center">
++          <p className="text-red-600 font-bold text-lg">
++            {data.filter((d) => d.status === 'high').length}
++          </p>
++          <p className="text-red-700 text-sm">High</p>
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/web/app/health-timeline/page.tsx b/web/app/health-timeline/page.tsx
+index 2b30aa6..b941cae 100644
+--- a/web/app/health-timeline/page.tsx
++++ b/web/app/health-timeline/page.tsx
+@@ -1,49 +1,210 @@
+ 'use client';
+ 
+-import React from 'react';
+-import Link from 'next/link';
++import { useEffect, useState } from 'react';
+ import { useRouter } from 'next/navigation';
++import Link from 'next/link';
++import { ArrowLeft, TrendingUp, AlertCircle } from 'lucide-react';
+ import { useAuth } from '@/lib/auth';
++import TrendChart from '@/app/components/TrendChart';
++import TimeRangeSelector from '@/app/components/TimeRangeSelector';
++import { getAvailableTests, getTrendData, TrendResponse, AvailableTest } from '@/lib/trendApi';
+ 
+ export default function HealthTimelinePage() {
+   const router = useRouter();
+-  const { isAuthenticated } = useAuth();
++  const { isAuthenticated, token } = useAuth();
++  const [availableTests, setAvailableTests] = useState<AvailableTest[]>([]);
++  const [selectedTest, setSelectedTest] = useState<string | null>(null);
++  const [trendData, setTrendData] = useState<TrendResponse | null>(null);
++  const [startDate, setStartDate] = useState<Date>(new Date(Date.now() - 365 * 24 * 60 * 60 * 1000));
++  const [endDate, setEndDate] = useState<Date>(new Date());
++  const [loading, setLoading] = useState(false);
++  const [error, setError] = useState<string | null>(null);
+ 
+-  React.useEffect(() => {
++  useEffect(() => {
+     if (!isAuthenticated) {
+       router.push('/login');
+     }
+   }, [isAuthenticated, router]);
+ 
++  useEffect(() => {
++    if (!token) return;
++    const authToken = token;
++
++    const loadTests = async () => {
++      try {
++        setLoading(true);
++        const tests = await getAvailableTests(authToken);
++        setAvailableTests(tests);
++
++        if (tests.length > 0) {
++          setSelectedTest(tests[0].test_name);
++        }
++      } catch (err) {
++        console.error('Failed to load tests:', err);
++        setError('Failed to load available tests');
++      } finally {
++        setLoading(false);
++      }
++    };
++
++    loadTests();
++  }, [token]);
++
++  useEffect(() => {
++    if (!selectedTest || !token) return;
++    const authToken = token;
++
++    const loadTrendData = async () => {
++      try {
++        setLoading(true);
++        const data = await getTrendData(selectedTest, startDate, endDate, authToken);
++        setTrendData(data);
++        setError(null);
++      } catch (err) {
++        console.error('Failed to load trend data:', err);
++        setError(`Failed to load data for ${selectedTest}`);
++        setTrendData(null);
++      } finally {
++        setLoading(false);
++      }
++    };
++
++    loadTrendData();
++  }, [selectedTest, startDate, endDate, token]);
++
++  const handleRangeChange = (newStart: Date, newEnd: Date) => {
++    setStartDate(newStart);
++    setEndDate(newEnd);
++  };
++
+   if (!isAuthenticated) return null;
+ 
+   return (
+-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+-      <nav className="bg-white dark:bg-slate-800 shadow">
+-        <div className="max-w-7xl mx-auto px-4 py-4">
+-          <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+-            MedLens
++    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
++      {/* Header */}
++      <nav className="bg-white shadow-sm sticky top-0 z-40">
++        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
++          <Link href="/dashboard" className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
++            HealthReport
++          </Link>
++          <Link
++            href="/dashboard"
++            className="text-slate-600 hover:text-blue-600 font-medium transition"
++          >
++            Dashboard
+           </Link>
+         </div>
+       </nav>
+ 
+       <div className="max-w-7xl mx-auto px-4 py-8">
+-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Health Timeline</h1>
+-
+-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 text-center">
+-          <div className="text-5xl mb-4">📈</div>
+-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Track Your Health Over Time</h2>
+-          <p className="text-slate-600 dark:text-slate-400 mb-6">
+-            Upload multiple reports to see trends in your health metrics
+-          </p>
+-          <Link
+-            href="/reports/upload"
+-            className="inline-block px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
+-          >
+-            Upload Your First Report
+-          </Link>
++        {/* Back button */}
++        <Link
++          href="/dashboard"
++          className="text-blue-600 hover:text-blue-700 font-medium mb-8 inline-flex items-center gap-2 transition"
++        >
++          <ArrowLeft className="h-4 w-4" />
++          Back to Dashboard
++        </Link>
++
++        {/* Page header */}
++        <div className="mb-8">
++          <div className="flex items-center gap-3 mb-2">
++            <TrendingUp className="h-8 w-8 text-blue-600" />
++            <h1 className="text-4xl font-bold text-gray-900">Health Timeline</h1>
++          </div>
++          <p className="text-gray-600">Track how your health metrics change over time</p>
+         </div>
++
++        {/* Medical disclaimer */}
++        <div className="mb-8 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg flex gap-3">
++          <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
++          <div>
++            <p className="text-amber-900 font-medium">Medical Disclaimer</p>
++            <p className="text-amber-800 text-sm mt-1">
++              These trends are for informational purposes only. Always consult your healthcare provider for medical advice.
++            </p>
++          </div>
++        </div>
++
++        {/* Error state */}
++        {error && (
++          <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
++            <p className="text-red-800">{error}</p>
++          </div>
++        )}
++
++        {/* Time range selector */}
++        <TimeRangeSelector onRangeChange={handleRangeChange} />
++
++        {/* Test selector */}
++        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
++          <h3 className="text-lg font-bold text-gray-900 mb-4">Select Test</h3>
++
++          {availableTests.length === 0 ? (
++            <p className="text-gray-600">
++              No lab data available. Upload a medical report to get started.
++            </p>
++          ) : (
++            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
++              {availableTests.map((test) => (
++                <button
++                  key={test.test_name}
++                  onClick={() => setSelectedTest(test.test_name)}
++                  className={`px-4 py-3 rounded-lg font-medium transition ${
++                    selectedTest === test.test_name
++                      ? 'bg-blue-600 text-white shadow-md'
++                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
++                  }`}
++                >
++                  <p className="font-bold">{test.test_name}</p>
++                  <p className="text-xs opacity-75 mt-1">{test.count} measurements</p>
++                </button>
++              ))}
++            </div>
++          )}
++        </div>
++
++        {/* Loading state */}
++        {loading && (
++          <div className="bg-white rounded-lg shadow-lg p-12 text-center">
++            <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
++            <p className="mt-4 text-slate-600 font-medium">Loading trend data...</p>
++          </div>
++        )}
++
++        {/* Chart */}
++        {!loading && trendData && (
++          <div>
++            <TrendChart
++              testName={trendData.test_name}
++              unit={trendData.data[0]?.unit || ''}
++              data={trendData.data}
++              referenceMin={trendData.data[0]?.reference_min}
++              referenceMax={trendData.data[0]?.reference_max}
++            />
++
++            {/* Insights */}
++            <div className="mt-8 bg-white rounded-lg shadow-md p-6">
++              <h3 className="text-xl font-bold text-gray-900 mb-4">Trend Insights</h3>
++              <div className="space-y-3">
++                {trendData.data.length > 0 && (
++                  <>
++                    <p className="text-gray-700">
++                      <span className="font-semibold">Latest value:</span> {trendData.data[trendData.data.length - 1].value} {trendData.data[0]?.unit}
++                    </p>
++                    <p className="text-gray-700">
++                      <span className="font-semibold">Readings:</span> {trendData.data.length} total
++                    </p>
++                    <p className="text-gray-700">
++                      <span className="font-semibold">Time span:</span> {Math.ceil((new Date(trendData.data[trendData.data.length - 1].date).getTime() - new Date(trendData.data[0].date).getTime()) / (1000 * 60 * 60 * 24))} days
++                    </p>
++                  </>
++                )}
++              </div>
++            </div>
++          </div>
++        )}
+       </div>
+     </div>
+   );
+ }
+diff --git a/web/lib/trendApi.ts b/web/lib/trendApi.ts
+new file mode 100644
+index 0000000..f046711
+--- /dev/null
++++ b/web/lib/trendApi.ts
+@@ -0,0 +1,71 @@
++const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
++
++export interface TrendDataPoint {
++  date: string;
++  value: number;
++  unit: string;
++  reference_min?: number;
++  reference_max?: number;
++  report_id: string;
++  status: 'normal' | 'low' | 'high';
++}
++
++export interface TrendResponse {
++  test_name: string;
++  data: TrendDataPoint[];
++}
++
++export interface AvailableTest {
++  test_name: string;
++  count: number;
++  latest_date: string;
++}
++
++export async function getTrendData(
++  testName: string,
++  startDate: Date,
++  endDate: Date,
++  token: string
++): Promise<TrendResponse> {
++  if (!token) {
++    throw new Error('Not authenticated');
++  }
++
++  const params = new URLSearchParams({
++    start_date: startDate.toISOString().split('T')[0],
++    end_date: endDate.toISOString().split('T')[0],
++  });
++
++  const response = await fetch(
++    `${API_BASE}/api/v1/trends/${encodeURIComponent(testName)}?${params}`,
++    {
++      headers: {
++        Authorization: `Bearer ${token}`,
++      },
++    }
++  );
++
++  if (!response.ok) {
++    throw new Error(`Failed to fetch trends: ${response.statusText}`);
++  }
++
++  return response.json();
++}
++
++export async function getAvailableTests(token: string): Promise<AvailableTest[]> {
++  if (!token) {
++    throw new Error('Not authenticated');
++  }
++
++  const response = await fetch(`${API_BASE}/api/v1/trends/available-tests`, {
++    headers: {
++      Authorization: `Bearer ${token}`,
++    },
++  });
++
++  if (!response.ok) {
++    throw new Error(`Failed to fetch available tests: ${response.statusText}`);
++  }
++
++  return response.json();
++}
+diff --git a/web/package.json b/web/package.json
+index 46e5a60..0c1c2cd 100644
+--- a/web/package.json
++++ b/web/package.json
+@@ -3,24 +3,27 @@
+   "version": "0.1.0",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+     "build": "next build",
+     "start": "next start",
+     "lint": "eslint"
+   },
+   "dependencies": {
+     "date-fns": "^2.30.0",
++    "html2canvas": "^1.4.1",
++    "jspdf": "^4.2.1",
+     "lucide-react": "^1.37.0",
+     "next": "16.3.3",
+     "react": "19.2.8",
+-    "react-dom": "19.2.8"
++    "react-dom": "19.2.8",
++    "recharts": "2.10.0"
+   },
+   "devDependencies": {
+     "@tailwindcss/postcss": "^4",
+     "@types/node": "^20",
+     "@types/react": "^19",
+     "@types/react-dom": "^19",
+     "eslint": "^9",
+     "eslint-config-next": "16.3.3",
+     "tailwindcss": "^4",
+     "typescript": "^5"
+diff --git a/web/tsconfig.json b/web/tsconfig.json
+index 3a13f90..de216df 100644
+--- a/web/tsconfig.json
++++ b/web/tsconfig.json
+@@ -12,21 +12,22 @@
+     "resolveJsonModule": true,
+     "isolatedModules": true,
+     "jsx": "react-jsx",
+     "incremental": true,
+     "plugins": [
+       {
+         "name": "next"
+       }
+     ],
+     "paths": {
+-      "@/*": ["./*"]
++      "@/*": ["./*"],
++      "recharts": ["../node_modules/recharts/types/src/index.d.ts"]
+     }
+   },
+   "include": [
+     "next-env.d.ts",
+     "**/*.ts",
+     "**/*.tsx",
+     ".next/types/**/*.ts",
+     ".next/dev/types/**/*.ts",
+     "**/*.mts"
+   ],

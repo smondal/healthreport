@@ -13,7 +13,7 @@ module Api
       # GET /api/v1/diet-plans/:id
       def show
         authorize_diet_plan!(@diet_plan)
-        render json: diet_plan_detailed_json(@diet_plan)
+        render json: diet_plan_detailed_json(@diet_plan, 'english')
       end
 
       # GET /api/v1/reports/:report_id/diet-plan
@@ -22,8 +22,9 @@ module Api
         authorize_report!(report)
 
         diet_plan = current_user.diet_plans.find_by(report_id: report.id)
+
         if diet_plan
-          render json: diet_plan_detailed_json(diet_plan)
+          render json: diet_plan_detailed_json(diet_plan, 'english')
         else
           render json: { error: 'Diet plan not found' }, status: 404
         end
@@ -79,21 +80,53 @@ module Api
         }
       end
 
-      def diet_plan_detailed_json(dp)
+      def diet_plan_detailed_json(dp, language = 'english')
+        foods_to_eat = JSON.parse(dp.foods_to_eat || '[]')
+        foods_to_avoid = JSON.parse(dp.foods_to_avoid || '[]')
+        sample_meals = JSON.parse(dp.sample_meals || '[]')
+
+        # Translate if needed
+        if language != 'english'
+          foods_to_eat = foods_to_eat.map do |food|
+            {
+              'name' => TranslationService.translate(food['name'], language),
+              'reason' => TranslationService.translate(food['reason'], language),
+              'servings_per_week' => food['servings_per_week']
+            }
+          end
+
+          foods_to_avoid = foods_to_avoid.map do |food|
+            {
+              'name' => TranslationService.translate(food['name'], language),
+              'reason' => TranslationService.translate(food['reason'], language)
+            }
+          end
+
+          sample_meals = sample_meals.map do |meal|
+            {
+              'meal_type' => TranslationService.translate(meal['meal_type'], language),
+              'description' => TranslationService.translate(meal['description'], language),
+              'calories' => meal['calories'],
+              'macros' => meal['macros']
+            }
+          end
+        end
+
         {
           id: dp.id,
-          title: dp.title,
-          description: dp.description,
+          title: TranslationService.translate(dp.title, language),
+          description: TranslationService.translate(dp.description, language),
           diet_type: dp.diet_type,
           difficulty_level: dp.difficulty_level,
           daily_calories: dp.daily_calories,
           macro_breakdown: JSON.parse(dp.macro_breakdown || '{}'),
-          foods_to_eat: JSON.parse(dp.foods_to_eat || '[]'),
-          foods_to_avoid: JSON.parse(dp.foods_to_avoid || '[]'),
-          sample_meals: JSON.parse(dp.sample_meals || '[]'),
-          health_tips: dp.health_tips,
+          foods_to_eat: foods_to_eat,
+          foods_to_avoid: foods_to_avoid,
+          sample_meals: sample_meals,
+          health_tips: TranslationService.translate(dp.health_tips, language),
           created_at: dp.created_at,
-          updated_at: dp.updated_at
+          updated_at: dp.updated_at,
+          language: language
         }
       end
     end

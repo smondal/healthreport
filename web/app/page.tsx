@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
       <nav className="flex justify-between items-center p-6 bg-white dark:bg-slate-800 shadow">
-        <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">MedLens</div>
+        <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">HealthReport</div>
         <div className="flex gap-4">
           <Link href="/login" className="px-4 py-2 hover:text-indigo-600 dark:hover:text-indigo-400">
             Login

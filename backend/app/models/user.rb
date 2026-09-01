@@ -9,6 +9,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
   validates :password, presence: true, length: { minimum: 8 }, if: -> { new_record? || !password.nil? }
+  validates :language_preference, inclusion: { in: %w(english hindi bengali) }
 
   enum :role, { user: 0, admin: 1, support: 2 }
 

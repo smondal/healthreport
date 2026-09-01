@@ -42,7 +42,7 @@ interface DietPlan {
 }
 
 export default function DietPlansPage() {
-  const { t } = useTranslations();
+  const { t, language } = useTranslations();
   const [dietPlans, setDietPlans] = useState<DietPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDiet, setSelectedDiet] = useState<DietPlan | null>(null);

@@ -28,7 +28,7 @@ export default function ProfilePage() {
       <nav className="bg-white dark:bg-slate-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            MedLens
+            HealthReport
           </Link>
           <button
             onClick={handleLogout}

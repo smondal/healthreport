@@ -100,7 +100,7 @@
 - Share reports with doctors securely
 - Generate secure share tokens (32-char random)
 - Expiration dates (1-90 days)
-- Public share link: `medlens.com/shared/:token`
+- Public share link: `healthreport.com/shared/:token`
 - Revoke shares anytime
 - Audit log of share accesses
 - One-time view option

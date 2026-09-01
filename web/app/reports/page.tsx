@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTranslations } from '@/lib/useTranslations';
 
 interface Report {
   id: string;
@@ -14,6 +15,7 @@ interface Report {
 }
 
 export default function ReportsPage() {
+  const { t } = useTranslations();
   const router = useRouter();
   const { isAuthenticated, token } = useAuth();
   const [reports, setReports] = useState<Report[]>([]);
@@ -83,14 +85,14 @@ export default function ReportsPage() {
       <nav className="bg-white dark:bg-slate-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            MedLens
+            {t('medlens')}
           </Link>
           <div className="flex gap-4">
             <Link href="/dashboard" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600">
               Dashboard
             </Link>
             <Link href="/profile" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600">
-              Profile
+              {t('profile')}
             </Link>
           </div>
         </div>
@@ -98,12 +100,12 @@ export default function ReportsPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Your Medical Reports</h1>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{t('yourReports')}</h1>
           <Link
             href="/reports/upload"
             className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition"
           >
-            + Upload New Report
+            + {t('uploadNow')}
           </Link>
         </div>
 
@@ -118,7 +120,7 @@ export default function ReportsPage() {
         {loading && (
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 text-center">
             <div className="text-4xl mb-4 animate-spin">⏳</div>
-            <p className="text-slate-600 dark:text-slate-400">Loading your reports...</p>
+            <p className="text-slate-600 dark:text-slate-400">{t('loading')}</p>
           </div>
         )}
 
@@ -126,7 +128,7 @@ export default function ReportsPage() {
         {!loading && reports.length === 0 && (
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-8 text-center">
             <div className="text-5xl mb-4">📋</div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">No Reports Yet</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">{t('noReportsYet')}</h2>
             <p className="text-slate-600 dark:text-slate-400 mb-6">
               Upload your first medical report to get started with AI analysis
             </p>
@@ -134,7 +136,7 @@ export default function ReportsPage() {
               href="/reports/upload"
               className="inline-block px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition"
             >
-              Upload Your First Report
+              {t('uploadNow')}
             </Link>
           </div>
         )}
@@ -168,7 +170,7 @@ export default function ReportsPage() {
                       href={`/reports/${report.id}`}
                       className="ml-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition"
                     >
-                      View Report
+                      {t('reportAnalysis')}
                     </Link>
                   )}
                 </div>

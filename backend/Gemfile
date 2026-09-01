@@ -29,6 +29,7 @@ gem "aws-sdk-s3", "~> 1.0", require: false
 
 # AI Integration
 gem "anthropic", "~> 1.0"
+# TEMP-DISABLED-FOR-TESTING gem "google-generative-ai", "~> 0.0", require: false
 
 # API Pagination
 gem "kaminari"

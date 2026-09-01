@@ -220,7 +220,7 @@ DELETE /api/v1/profile
 ### Start Everything
 ```bash
 # Already running! But if you need to restart:
-cd /Users/sandip/sandip/project/medlens
+cd /Users/sandip/sandip/project/healthreport
 bash start-all.sh
 ```
 
@@ -238,13 +238,13 @@ lsof -ti:3000,3001 | xargs kill -9
 
 **Web App Only:**
 ```bash
-cd /Users/sandip/sandip/project/medlens/web
+cd /Users/sandip/sandip/project/healthreport/web
 PORT=3001 npm run dev
 ```
 
 **Mock API Only:**
 ```bash
-cd /Users/sandip/sandip/project/medlens
+cd /Users/sandip/sandip/project/healthreport
 node mock-api.js
 ```
 
@@ -410,7 +410,7 @@ curl -X GET http://localhost:3000/api/v1/profile
 
 # If error, restart:
 pkill -f "node mock-api.js"
-cd /Users/sandip/sandip/project/medlens
+cd /Users/sandip/sandip/project/healthreport
 node mock-api.js
 ```
 

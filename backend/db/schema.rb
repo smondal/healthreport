@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_01_073945) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
     t.uuid "user_id", null: false
   end
 
+  create_table "medical_knowledge", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "category", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.uuid "source_id"
+    t.string "tags", default: [], array: true
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.string "verified_by", default: "peer-reviewed"
+    t.integer "version", default: 1
+    t.index ["category"], name: "index_medical_knowledge_on_category"
+    t.index ["tags"], name: "index_medical_knowledge_on_tags", using: :gin
+    t.index ["title"], name: "index_medical_knowledge_on_title"
+  end
+
   create_table "medical_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "file_key"
@@ -87,6 +102,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
     t.index ["created_at"], name: "index_medical_reports_on_created_at"
     t.index ["processing_status"], name: "index_medical_reports_on_processing_status"
     t.index ["user_id"], name: "index_medical_reports_on_user_id"
+  end
+
+  create_table "medical_sources", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.boolean "trustworthy", default: true
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.index ["name"], name: "index_medical_sources_on_name", unique: true
   end
 
   create_table "report_analyses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -148,6 +173,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.string "email", null: false
+    t.string "language_preference", default: "english"
     t.datetime "last_sign_in_at"
     t.string "name", null: false
     t.boolean "notification_emails_enabled", default: true
@@ -164,6 +190,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_071223) do
   add_foreign_key "diet_plans", "users"
   add_foreign_key "health_profiles", "users"
   add_foreign_key "health_recommendations", "users"
+  add_foreign_key "medical_knowledge", "medical_sources", column: "source_id"
   add_foreign_key "medical_reports", "users"
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"

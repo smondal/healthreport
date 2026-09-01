@@ -1,0 +1,80 @@
+diff --git a/web/lib/trendApi.ts b/web/lib/trendApi.ts
+new file mode 100644
+index 0000000..7f33958
+--- /dev/null
++++ b/web/lib/trendApi.ts
+@@ -0,0 +1,74 @@
++const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
++
++export interface TrendDataPoint {
++  date: string;
++  value: number;
++  unit: string;
++  reference_min?: number;
++  reference_max?: number;
++  report_id: string;
++  status: 'normal' | 'low' | 'high';
++}
++
++export interface TrendResponse {
++  test_name: string;
++  data: TrendDataPoint[];
++}
++
++export interface AvailableTest {
++  test_name: string;
++  count: number;
++  latest_date: string;
++}
++
++export async function getTrendData(
++  testName: string,
++  startDate: Date,
++  endDate: Date
++): Promise<TrendResponse> {
++  const token = localStorage.getItem('authToken');
++
++  if (!token) {
++    throw new Error('Not authenticated');
++  }
++
++  const params = new URLSearchParams({
++    start_date: startDate.toISOString().split('T')[0],
++    end_date: endDate.toISOString().split('T')[0],
++  });
++
++  const response = await fetch(
++    `${API_BASE}/api/v1/trends/${encodeURIComponent(testName)}?${params}`,
++    {
++      headers: {
++        Authorization: `Bearer ${token}`,
++      },
++    }
++  );
++
++  if (!response.ok) {
++    throw new Error(`Failed to fetch trends: ${response.statusText}`);
++  }
++
++  return response.json();
++}
++
++export async function getAvailableTests(): Promise<AvailableTest[]> {
++  const token = localStorage.getItem('authToken');
++
++  if (!token) {
++    throw new Error('Not authenticated');
++  }
++
++  const response = await fetch(`${API_BASE}/api/v1/trends/available-tests`, {
++    headers: {
++      Authorization: `Bearer ${token}`,
++    },
++  });
++
++  if (!response.ok) {
++    throw new Error(`Failed to fetch available tests: ${response.statusText}`);
++  }
++
++  return response.json();
++}

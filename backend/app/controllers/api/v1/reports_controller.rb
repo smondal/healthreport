@@ -86,7 +86,8 @@ module Api
       # Get full report data (findings, trends, analysis)
       def dashboard
         authorize_report!(@report)
-        render json: dashboard_json(@report)
+        language = params[:language] || current_user.language_preference || 'english'
+        render json: dashboard_json(@report, language)
       end
 
       private
@@ -212,9 +213,9 @@ module Api
         }
       end
 
-      def finding_json(finding)
+      def finding_json(finding, language = 'english')
         {
-          test_name: finding.test_name,
+          test_name: TranslationService.translate(finding.test_name, language),
           value: finding.test_value,
           unit: finding.unit,
           reference_min: finding.reference_min,
@@ -223,7 +224,7 @@ module Api
         }
       end
 
-      def dashboard_json(report)
+      def dashboard_json(report, language = 'english')
         findings = report.report_findings
         trends_data = report.user.report_trends.where(test_name: findings.pluck(:test_name))
 
@@ -235,15 +236,16 @@ module Api
             file_size: report.file_size,
             processing_completed_at: report.processed_at
           },
-          findings: findings.map { |f| finding_json(f) },
-          trends: trends_data.map { |t| trend_json(t) }.compact,
-          analysis: report.report_analysis ? analysis_json(report.report_analysis) : nil
+          findings: findings.map { |f| finding_json(f, language) },
+          trends: trends_data.map { |t| trend_json(t, language) }.compact,
+          analysis: report.report_analysis ? analysis_json(report.report_analysis, language) : nil,
+          language: language
         }
       end
 
-      def trend_json(trend)
+      def trend_json(trend, language = 'english')
         {
-          test_name: trend.test_name,
+          test_name: TranslationService.translate(trend.test_name, language),
           values: trend.values,
           dates: trend.dates,
           direction: trend.trend_direction,
@@ -251,11 +253,20 @@ module Api
         }
       end
 
-      def analysis_json(analysis)
+      def analysis_json(analysis, language = 'english')
+        conditions = analysis.possible_conditions.is_a?(String) ? JSON.parse(analysis.possible_conditions) : analysis.possible_conditions
+        translated_conditions = conditions.map do |condition|
+          {
+            name: TranslationService.translate(condition['name'], language),
+            description: TranslationService.translate(condition['description'], language),
+            likelihood: condition['likelihood']
+          }
+        end
+
         {
-          summary: analysis.analysis_text,
+          summary: TranslationService.translate(analysis.analysis_text, language),
           urgency: analysis.urgency_recommendation,
-          possible_conditions: analysis.possible_conditions.is_a?(String) ? JSON.parse(analysis.possible_conditions) : analysis.possible_conditions
+          possible_conditions: translated_conditions
         }
       end
     end

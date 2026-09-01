@@ -4,10 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTranslations } from '@/lib/useTranslations';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login, isLoading } = useAuth();
+  const { t } = useTranslations();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -29,7 +31,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">MedLens</h1>
+            <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">{t("medlens")}</h1>
             <p className="text-slate-600 dark:text-slate-400 mt-2">Welcome Back</p>
           </div>
 

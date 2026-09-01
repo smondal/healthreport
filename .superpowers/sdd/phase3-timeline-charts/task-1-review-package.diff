@@ -1,0 +1,124 @@
+diff --git a/backend/app/controllers/api/v1/trends_controller.rb b/backend/app/controllers/api/v1/trends_controller.rb
+new file mode 100644
+index 0000000..5faafd6
+--- /dev/null
++++ b/backend/app/controllers/api/v1/trends_controller.rb
+@@ -0,0 +1,28 @@
++module Api
++  module V1
++    class TrendsController < ApplicationController
++      before_action :authenticate_request!
++
++      # GET /api/v1/trends/available-tests
++      def available_tests
++        tests = TrendsService.get_available_tests(current_user.id)
++        render json: tests
++      end
++
++      # GET /api/v1/trends/:test_name?start_date=2026-01-01&end_date=2026-08-31
++      def show
++        test_name = params[:test_name]
++        start_date = params[:start_date] ? Date.parse(params[:start_date]) : nil
++        end_date = params[:end_date] ? Date.parse(params[:end_date]) : nil
++
++        if test_name.blank?
++          render json: { error: 'test_name required' }, status: 400
++          return
++        end
++
++        trends = TrendsService.get_test_trends(current_user.id, test_name, start_date, end_date)
++        render json: { test_name: test_name, data: trends }
++      end
++    end
++  end
++end
+diff --git a/backend/app/services/trends_service.rb b/backend/app/services/trends_service.rb
+new file mode 100644
+index 0000000..13c973b
+--- /dev/null
++++ b/backend/app/services/trends_service.rb
+@@ -0,0 +1,58 @@
++class TrendsService
++  def self.get_test_trends(user_id, test_name, start_date = nil, end_date = nil)
++    end_date ||= Date.today
++    start_date ||= end_date - 1.year
++
++    reports = MedicalReport.where(user_id: user_id)
++                            .where('created_at >= ? AND created_at <= ?', start_date.beginning_of_day, end_date.end_of_day)
++                            .order(created_at: :asc)
++
++    findings = ReportFinding.where(report_id: reports.pluck(:id))
++                            .where(test_name: test_name)
++                            .joins(:medical_report)
++                            .order('medical_reports.created_at ASC')
++
++    findings.map do |f|
++      {
++        date: f.medical_report.created_at.to_date.iso8601,
++        value: f.test_value&.to_f,
++        unit: f.unit,
++        reference_min: f.reference_min&.to_f,
++        reference_max: f.reference_max&.to_f,
++        report_id: f.report_id,
++        status: determine_status(f.test_value&.to_f, f.reference_min&.to_f, f.reference_max&.to_f)
++      }
++    end
++  end
++
++  def self.get_available_tests(user_id)
++    reports = MedicalReport.where(user_id: user_id)
++
++    ReportFinding.where(report_id: reports.pluck(:id))
++                 .group(:test_name)
++                 .select('test_name, COUNT(*) as count, MAX(medical_reports.created_at) as latest_date')
++                 .joins(:medical_report)
++                 .map do |f|
++                   {
++                     test_name: f.test_name,
++                     count: f.count,
++                     latest_date: f.latest_date.to_date.iso8601
++                   }
++                 end
++                 .sort_by { |t| -t[:count] }
++  end
++
++  private
++
++  def self.determine_status(value, min, max)
++    return 'normal' if value.nil? || min.nil? || max.nil?
++
++    if value < min
++      'low'
++    elsif value > max
++      'high'
++    else
++      'normal'
++    end
++  end
++end
+diff --git a/backend/config/routes.rb b/backend/config/routes.rb
+index 9c890c3..9d52e0b 100644
+--- a/backend/config/routes.rb
++++ b/backend/config/routes.rb
+@@ -30,13 +30,21 @@ Rails.application.routes.draw do
+       # Recommendations routes (auth required)
+       get 'recommendations', to: 'recommendations#index'
+       get 'reports/:report_id/recommendations', to: 'recommendations#by_report'
+ 
+       # Diet Plans routes (auth required)
+       get 'diet-plans', to: 'diet_plans#index'
+       get 'diet-plans/:id', to: 'diet_plans#show'
+       patch 'diet-plans/:id', to: 'diet_plans#update'
+       delete 'diet-plans/:id', to: 'diet_plans#destroy'
+       get 'reports/:report_id/diet-plan', to: 'diet_plans#by_report'
++
++      # Language Preference routes (auth required)
++      get 'language-preference', to: 'language_preferences#show'
++      patch 'language-preference', to: 'language_preferences#update'
++
++      # Trends routes (auth required)
++      get 'trends/available-tests', to: 'trends#available_tests'
++      get 'trends/:test_name', to: 'trends#show'
+     end
+   end
+ end

@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MedLens",
-    "slug": "medlens",
+    "slug": "healthreport",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,10 +16,10 @@
     ],
     "ios": {
       "supportsTabletMode": true,
-      "bundleIdentifier": "com.medlens.app"
+      "bundleIdentifier": "com.healthreport.app"
     },
     "android": {
-      "package": "com.medlens.app",
+      "package": "com.healthreport.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -49,8 +49,8 @@
         }
       ]
     ],
-    "owner": "medlens",
+    "owner": "healthreport",
     "privacy": "private",
-    "scheme": "medlens"
+    "scheme": "healthreport"
   }
 }

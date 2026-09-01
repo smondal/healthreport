@@ -1001,7 +1001,7 @@ class ReportUploadService
     
     # Never create public URLs
     r2.put_object(
-      bucket: 'medlens-reports',
+      bucket: 'healthreport-reports',
       key: key,
       body: file,
       server_side_encryption: 'AES256'
@@ -1017,7 +1017,7 @@ class ReportUploadService
     # Generate short-lived signed URL (15 min expiry)
     r2.generate_presigned_url(
       :get_object,
-      bucket: 'medlens-reports',
+      bucket: 'healthreport-reports',
       key: key,
       expires_in: 15 * 60
     )
@@ -1099,7 +1099,7 @@ Allowed MIME types: application/pdf, image/jpeg, image/png
 
 **CORS & CSRF:**
 ```
-Whitelist domains: medlens.com, app.medlens.com
+Whitelist domains: healthreport.com, app.healthreport.com
 CSRF tokens for web forms (Next.js automatic)
 ```
 
@@ -1144,20 +1144,20 @@ Create public pages:
 
 ```
 Development (Local)
-├── DATABASE_URL=postgres://localhost/medlens_dev
-├── R2_BUCKET=medlens-dev
+├── DATABASE_URL=postgres://localhost/healthreport_dev
+├── R2_BUCKET=healthreport-dev
 ├── CLAUDE_API_KEY=sk-... (.env.local, gitignored)
 └── RAILS_ENV=development
 
 Staging (Render + Supabase)
 ├── DATABASE_URL=postgresql://...supabase.co/...
-├── R2_BUCKET=medlens-staging
+├── R2_BUCKET=healthreport-staging
 ├── CLAUDE_API_KEY=(secrets)
 └── RAILS_ENV=staging
 
 Production (Future)
 ├── DATABASE_URL=(Heroku Postgres or Supabase paid)
-├── R2_BUCKET=medlens-production
+├── R2_BUCKET=healthreport-production
 ├── CLAUDE_API_KEY=(secrets)
 └── RAILS_ENV=production
 ```
@@ -1179,8 +1179,8 @@ Production (Future)
 
 ```bash
 # .env.local (gitignored)
-DATABASE_URL=postgres://localhost/medlens_dev
-R2_BUCKET=medlens-dev
+DATABASE_URL=postgres://localhost/healthreport_dev
+R2_BUCKET=healthreport-dev
 R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
 R2_ENDPOINT=https://api.cloudflare.com/client/v4/accounts/.../s3

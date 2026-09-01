@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Globe } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/I18nContext';
 import { useRouter } from 'next/navigation';
 
 interface LanguageSelectorProps {
@@ -17,22 +18,11 @@ const LANGUAGES = [
 
 export default function LanguageSelector({ currentLanguage = 'english' }: LanguageSelectorProps) {
   const { token } = useAuth();
+  const { language, setLanguage: setContextLanguage, isLoaded } = useI18n();
   const router = useRouter();
-  const [language, setLanguage] = useState(currentLanguage);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedLanguage = localStorage.getItem('language_preference');
-      if (storedLanguage) {
-        setLanguage(storedLanguage);
-      }
-      setIsLoaded(true);
-    }
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -74,14 +64,16 @@ export default function LanguageSelector({ currentLanguage = 'english' }: Langua
       });
 
       if (response.ok) {
-        setLanguage(newLanguage);
-        localStorage.setItem('language_preference', newLanguage);
+        // Update context language (this triggers re-renders across the app)
+        setContextLanguage(newLanguage as any);
         setIsOpen(false);
       } else {
         const error = await response.json();
+        console.error('🌐 [LanguageSelector] API failed:', error);
         alert(`Failed to update language: ${error.error || 'Unknown error'}`);
       }
     } catch (error) {
+      console.error('Error updating language:', error);
       alert('Error updating language preference');
     } finally {
       setLoading(false);

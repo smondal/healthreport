@@ -11,7 +11,7 @@ MedLens helps users understand their medical reports, receive personalized healt
 ## Project Structure
 
 ```
-medlens/
+healthreport/
 ├── backend/          # Rails 8.1 API
 ├── web/              # Next.js web application
 ├── mobile/           # React Native (Expo) mobile app
