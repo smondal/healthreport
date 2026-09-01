@@ -46,9 +46,9 @@ module Api
           file_key: file_key,
           file_size: file_size,
           mime_type: params[:file].content_type,
-          processing_status: 'pending',
-          family_member_id: family_member_id
+          processing_status: 'pending'
         )
+        @report.family_member_id = family_member_id
         @report.save!
 
         # Store file to R2
@@ -60,6 +60,8 @@ module Api
         # Queue processing job asynchronously (fire and forget)
         ProcessReportJob.perform_later(@report.id)
       rescue StandardError => e
+        Rails.logger.error("Report creation error: #{e.class} - #{e.message}")
+        Rails.logger.error(e.backtrace.first(10).join("\n"))
         @report.update(processing_status: 'failed', processing_error: e.message) if @report
         render json: { error: e.message }, status: 422
       end
