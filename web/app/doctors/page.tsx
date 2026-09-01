@@ -19,6 +19,7 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import LanguageSelector from '@/app/components/LanguageSelector';
+import Header from '@/app/components/Header';
 
 // TypeScript Interfaces
 interface Specialty {
@@ -257,38 +258,8 @@ export default function DoctorsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      {/* Navigation */}
-      <nav className="bg-white dark:bg-slate-800 shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link
-            href="/dashboard"
-            className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent"
-          >
-            {t('medlens')}
-          </Link>
-          <div className="flex gap-6 items-center">
-            <Link
-              href="/dashboard"
-              className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/reports"
-              className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"
-            >
-              {t('yourReports')}
-            </Link>
-            <Link
-              href="/profile"
-              className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition"
-            >
-              {t('profile')}
-            </Link>
-            <LanguageSelector />
-          </div>
-        </div>
-      </nav>
+      {/* Consistent Header */}
+      <Header title="Find Specialists" description="Search and connect with qualified doctors in your area" />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Back button */}

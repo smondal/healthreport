@@ -7,6 +7,7 @@ import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
 import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
+import Header from '@/app/components/Header';
 
 interface UserStats {
   reportsCount: number;
@@ -56,35 +57,8 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      {/* Top Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="h-10 w-10 bg-gradient-to-br from-indigo-600 to-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">HR</span>
-            </div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">HealthReport</h1>
-          </Link>
-          <div className="flex items-center gap-3">
-            <LanguageSelector />
-            <Link
-              href="/profile"
-              className="hidden sm:flex items-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
-              title="Profile & Settings"
-            >
-              <User className="h-5 w-5" />
-              <span>Profile</span>
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="p-2 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
-              title="Logout"
-            >
-              <LogOut className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </nav>
+      {/* Consistent Header */}
+      <Header title="Welcome to HealthReport" description="Your complete health management dashboard" />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
         {/* Hero Section */}

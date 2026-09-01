@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import LanguageSelector from '@/app/components/LanguageSelector';
+import Header from '@/app/components/Header';
 import { FileText, Upload, Calendar, CheckCircle, Clock, AlertCircle, AlertTriangle, ArrowRight, Filter, User } from 'lucide-react';
 
 interface Report {
@@ -106,26 +107,8 @@ export default function ReportsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="h-10 w-10 bg-gradient-to-br from-indigo-600 to-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">HR</span>
-            </div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">HealthReport</h1>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition">
-              Dashboard
-            </Link>
-            <Link href="/profile" className="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition">
-              Profile
-            </Link>
-            <LanguageSelector />
-          </div>
-        </div>
-      </nav>
+      {/* Consistent Header */}
+      <Header title="Your Medical Reports" description="Manage and analyze your uploaded medical documents" />
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Back button */}

@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import { useLanguagePreference } from '@/lib/useLanguagePreference';
 import apiClient from '@/lib/api';
+import Header from '@/app/components/Header';
 import {
   Lock,
   LogOut,
@@ -362,22 +363,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      {/* Navigation */}
-      <nav className="bg-white dark:bg-slate-800 shadow">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            HealthReport
-          </Link>
-          <button
-            onClick={handleLogoutAll}
-            className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 font-semibold flex items-center gap-2"
-          >
-            <LogOut className="h-4 w-4" />
-            {t('logout')}
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+      {/* Consistent Header */}
+      <Header title="Profile & Settings" description="Manage your account and health information" />
 
       {/* Notifications */}
       <div className="fixed top-4 right-4 z-50 space-y-2">
