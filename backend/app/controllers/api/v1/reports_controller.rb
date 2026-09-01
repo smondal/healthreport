@@ -19,6 +19,16 @@ module Api
         file_blob = params[:file].read
         file_size = file_blob.bytesize
 
+        # Check for duplicate reports (same filename, same size, uploaded within 24 hours)
+        duplicate = check_duplicate_report!(params[:file].original_filename, file_size)
+        if duplicate
+          return render json: {
+            error: 'Duplicate report detected',
+            message: "A report with the same filename and size was uploaded recently (#{duplicate.created_at.strftime('%b %d, %Y')}). Upload a new or different report.",
+            previous_report_id: duplicate.id
+          }, status: 409
+        end
+
         # Generate file key
         file_key = "reports/#{SecureRandom.uuid}/#{params[:file].original_filename}"
 
@@ -90,6 +100,31 @@ module Api
         render json: dashboard_json(@report, language)
       end
 
+      # GET /api/v1/reports/trends
+      # Get health trends for current user (extracted metrics over time)
+      def trends
+        time_range = parse_time_range(params[:period] || '6months')
+
+        # Get all findings for current user within time range
+        findings = ReportFinding
+          .joins(:medical_report)
+          .where(medical_reports: { user_id: current_user.id })
+          .where('report_findings.created_at >= ?', time_range[:start])
+          .order('report_findings.created_at DESC')
+
+        # Group findings by test_name and aggregate
+        trends_data = aggregate_findings(findings)
+
+        render json: {
+          trends: trends_data,
+          period: params[:period] || '6months',
+          data_available: trends_data.any?
+        }
+      rescue StandardError => e
+        Rails.logger.error("Error fetching trends: #{e.message}")
+        render json: { error: e.message }, status: 422
+      end
+
       private
 
       def set_report
@@ -115,6 +150,17 @@ module Api
         # Max 100 uploads per hour per user
         recent_uploads = current_user.medical_reports.where('created_at > ?', 1.hour.ago).count
         raise 'Rate limit exceeded (max 100 uploads per hour)' if recent_uploads >= 100
+      end
+
+      def check_duplicate_report!(filename, file_size)
+        # Check if user has uploaded this exact file recently (same filename + size within 24 hours)
+        # This helps prevent accidental duplicate uploads
+        current_user.medical_reports
+          .where(filename: filename)
+          .where(file_size: file_size)
+          .where('created_at > ?', 24.hours.ago)
+          .order(created_at: :desc)
+          .first
       end
 
       def should_process_sync?(report)
@@ -268,6 +314,85 @@ module Api
           urgency: analysis.urgency_recommendation,
           possible_conditions: translated_conditions
         }
+      end
+
+      def parse_time_range(period)
+        end_time = Time.current
+        start_time = case period
+                     when '1month'
+                       end_time - 1.month
+                     when '3months'
+                       end_time - 3.months
+                     when '6months'
+                       end_time - 6.months
+                     when '1year'
+                       end_time - 1.year
+                     else
+                       end_time - 6.months
+                     end
+        { start: start_time, end: end_time }
+      end
+
+      def aggregate_findings(findings)
+        # Group findings by test_name and prepare for trends display
+        grouped = findings.group_by(&:test_name)
+
+        grouped.map do |test_name, test_findings|
+          sorted_findings = test_findings.sort_by { |f| f.created_at }
+
+          {
+            name: test_name,
+            values: sorted_findings.map { |f| f.test_value.to_f },
+            dates: sorted_findings.map { |f| f.created_at.strftime('%b') },
+            unit: test_findings.first.unit,
+            average: average_value(sorted_findings),
+            min: sorted_findings.map(&:test_value).map(&:to_f).min,
+            max: sorted_findings.map(&:test_value).map(&:to_f).max,
+            change_percent: calculate_change_percent(sorted_findings),
+            status: determine_trend_status(sorted_findings),
+            color: color_for_metric(test_name)
+          }
+        end
+      end
+
+      def average_value(findings)
+        values = findings.map { |f| f.test_value.to_f }
+        return 0 if values.empty?
+        (values.sum / values.length).round(1)
+      end
+
+      def calculate_change_percent(findings)
+        return 0 if findings.length < 2
+        first_value = findings.first.test_value.to_f
+        last_value = findings.last.test_value.to_f
+        return 0 if first_value == 0
+        (((last_value - first_value) / first_value) * 100).round(1)
+      end
+
+      def determine_trend_status(findings)
+        change = calculate_change_percent(findings)
+        if change < -5
+          'improving'
+        elsif change > 5
+          'declining'
+        else
+          'stable'
+        end
+      end
+
+      def color_for_metric(test_name)
+        case test_name.downcase
+        when /glucose|sugar|blood sugar/
+          'from-blue-500 to-cyan-500'
+        when /cholesterol/
+          'from-red-500 to-pink-500'
+        when /weight/
+          'from-green-500 to-emerald-500'
+        when /pressure|bp/
+          'from-orange-500 to-red-500'
+        else
+          'from-indigo-500 to-purple-500'
+        end
       end
     end
   end

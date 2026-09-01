@@ -23,6 +23,7 @@ Rails.application.routes.draw do
       # Reports routes (auth required)
       post 'reports', to: 'reports#create'
       get 'reports', to: 'reports#index'
+      get 'reports/trends', to: 'reports#trends'
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'

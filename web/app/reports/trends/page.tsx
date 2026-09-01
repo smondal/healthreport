@@ -41,65 +41,50 @@ export default function HealthTrendsPage() {
 
   const fetchHealthTrends = async () => {
     setLoading(true);
-    // Simulate fetching health trends data
-    // In production, this would fetch from your API
-    const mockMetrics: HealthMetric[] = [
-      {
-        name: 'Blood Glucose',
-        values: [145, 142, 138, 135, 140, 138, 135, 132, 128, 125, 122, 120],
-        dates: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-        unit: 'mg/dL',
-        icon: <Droplet className="h-6 w-6" />,
-        color: 'from-blue-500 to-cyan-500',
-        status: 'improving',
-        change: -20.8,
-        average: 133,
-        min: 120,
-        max: 145,
-      },
-      {
-        name: 'Cholesterol',
-        values: [220, 218, 215, 212, 215, 218, 215, 210, 205, 200, 198, 195],
-        dates: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-        unit: 'mg/dL',
-        icon: <Heart className="h-6 w-6" />,
-        color: 'from-red-500 to-pink-500',
-        status: 'improving',
-        change: -11.4,
-        average: 211,
-        min: 195,
-        max: 220,
-      },
-      {
-        name: 'Weight',
-        values: [78, 77.8, 77.5, 77.2, 77, 76.8, 76.5, 76.2, 75.8, 75.5, 75, 74.8],
-        dates: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-        unit: 'kg',
-        icon: <Activity className="h-6 w-6" />,
-        color: 'from-green-500 to-emerald-500',
-        status: 'improving',
-        change: -4.1,
-        average: 76.7,
-        min: 74.8,
-        max: 78,
-      },
-      {
-        name: 'Blood Pressure (Systolic)',
-        values: [145, 143, 140, 138, 140, 138, 135, 133, 130, 128, 125, 123],
-        dates: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-        unit: 'mmHg',
-        icon: <Heart className="h-6 w-6" />,
-        color: 'from-orange-500 to-red-500',
-        status: 'improving',
-        change: -15.2,
-        average: 134,
-        min: 123,
-        max: 145,
-      },
-    ];
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/trends?period=${timeFrame}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
-    setMetrics(mockMetrics);
-    setLoading(false);
+      if (!response.ok) throw new Error('Failed to fetch health trends');
+
+      const data = await response.json();
+
+      // Map API response to HealthMetric format with proper icons and colors
+      const formattedMetrics: HealthMetric[] = (data.trends || []).map((trend: any) => {
+        const iconMap: { [key: string]: React.ReactNode } = {
+          'from-blue-500 to-cyan-500': <Droplet className="h-6 w-6" />,
+          'from-red-500 to-pink-500': <Heart className="h-6 w-6" />,
+          'from-green-500 to-emerald-500': <Activity className="h-6 w-6" />,
+          'from-orange-500 to-red-500': <Heart className="h-6 w-6" />,
+        };
+
+        return {
+          name: trend.name,
+          values: trend.values || [],
+          dates: trend.dates || [],
+          unit: trend.unit || '',
+          icon: iconMap[trend.color] || <Activity className="h-6 w-6" />,
+          color: trend.color || 'from-indigo-500 to-purple-500',
+          status: trend.status || 'stable',
+          change: trend.change_percent || 0,
+          average: trend.average || 0,
+          min: trend.min || 0,
+          max: trend.max || 0,
+        };
+      });
+
+      setMetrics(formattedMetrics);
+    } catch (err: any) {
+      console.error('Error fetching trends:', err);
+      // Fallback to empty metrics if API fails
+      setMetrics([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const timeFrameOptions = [
