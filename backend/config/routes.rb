@@ -45,6 +45,13 @@ Rails.application.routes.draw do
       # Trends routes (auth required)
       get 'trends/available-tests', to: 'trends#available_tests'
       get 'trends/:test_name', to: 'trends#show'
+
+      # Doctor Discovery routes (auth required)
+      get 'specialties', to: 'specialties#index'
+      get 'specialties/for-report/:report_id', to: 'specialties#for_report'
+      get 'doctors', to: 'doctors#index'
+      get 'doctors/search', to: 'doctors#search'
+      get 'doctors/:id', to: 'doctors#show'
     end
   end
 end

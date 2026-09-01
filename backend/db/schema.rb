@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_01_073945) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,6 +41,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_073945) do
     t.string "title"
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
+  end
+
+  create_table "doctors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.text "address"
+    t.string "city", null: false
+    t.string "clinic_name"
+    t.datetime "created_at", null: false
+    t.string "encrypted_phone"
+    t.decimal "latitude", precision: 10, scale: 8
+    t.decimal "longitude", precision: 11, scale: 8
+    t.string "name", null: false
+    t.string "pin_code"
+    t.decimal "rating", precision: 3, scale: 1, default: "0.0"
+    t.uuid "specialty_id", null: false
+    t.string "state", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "verified", default: false
+    t.integer "years_of_experience", default: 0
+    t.index ["city", "specialty_id"], name: "index_doctors_on_city_and_specialty_id"
+    t.index ["city"], name: "index_doctors_on_city"
+    t.index ["latitude", "longitude"], name: "index_doctors_on_latitude_and_longitude"
+    t.index ["specialty_id"], name: "index_doctors_on_specialty_id"
   end
 
   create_table "health_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -169,6 +191,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_073945) do
     t.index ["user_id"], name: "index_report_trends_on_user_id"
   end
 
+  create_table "specialties", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "icon", default: "👨‍⚕️"
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_specialties_on_name", unique: true
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
@@ -188,6 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_073945) do
   add_foreign_key "audit_logs", "users"
   add_foreign_key "diet_plans", "medical_reports", column: "report_id"
   add_foreign_key "diet_plans", "users"
+  add_foreign_key "doctors", "specialties"
   add_foreign_key "health_profiles", "users"
   add_foreign_key "health_recommendations", "users"
   add_foreign_key "medical_knowledge", "medical_sources", column: "source_id"
