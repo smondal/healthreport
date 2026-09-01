@@ -181,7 +181,7 @@ export default function DashboardPage() {
             </Link>
 
             {/* Health Trends Card */}
-            <Link href="/reports" className="group">
+            <Link href="/reports/trends" className="group">
               <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-green-500 dark:hover:border-green-400">
                 <div className="bg-green-100 dark:bg-green-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
