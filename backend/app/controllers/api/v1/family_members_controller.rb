@@ -86,6 +86,45 @@ module Api
         render json: { error: e.message }, status: 422
       end
 
+      # GET /api/v1/family-members/group-trends
+      # Get aggregated trends for all family members (group view)
+      def group_trends
+        time_range = parse_time_range(params[:period] || '6months')
+        member_ids = params[:member_ids] || current_user.family_members.pluck(:id)
+
+        # Validate member_ids belong to user
+        members = current_user.family_members.where(id: member_ids)
+        return render json: { error: 'No valid family members specified' }, status: 400 if members.empty?
+
+        # Get findings for all specified members
+        findings = ReportFinding
+          .joins(:medical_report)
+          .where(medical_reports: { family_member_id: member_ids })
+          .where('report_findings.created_at >= ?', time_range[:start])
+          .includes(:medical_report)
+          .order('report_findings.created_at DESC')
+
+        # Group by member and metric
+        grouped_trends = {}
+        members.each do |member|
+          member_findings = findings.select { |f| f.medical_report.family_member_id == member.id }
+          grouped_trends[member.id] = {
+            member: family_member_json(member),
+            trends: aggregate_findings(member_findings)
+          }
+        end
+
+        render json: {
+          family_members: members.map { |m| family_member_json(m) },
+          trends_by_member: grouped_trends,
+          period: params[:period] || '6months',
+          data_available: grouped_trends.any?
+        }
+      rescue StandardError => e
+        Rails.logger.error("Error fetching group trends: #{e.message}")
+        render json: { error: e.message }, status: 422
+      end
+
       private
 
       def set_family_member

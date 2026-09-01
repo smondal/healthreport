@@ -23,11 +23,22 @@ Rails.application.routes.draw do
       # Family Members routes (auth required)
       get 'family-members', to: 'family_members#index'
       post 'family-members', to: 'family_members#create'
+      get 'family-members/group-trends', to: 'family_members#group_trends'
       get 'family-members/:id', to: 'family_members#show'
       patch 'family-members/:id', to: 'family_members#update'
       delete 'family-members/:id', to: 'family_members#destroy'
       get 'family-members/:id/reports', to: 'family_members#reports'
       get 'family-members/:id/trends', to: 'family_members#trends'
+
+      # Family Sharing routes (auth required)
+      get 'family-sharings/sent', to: 'family_sharings#sent'
+      get 'family-sharings/received', to: 'family_sharings#received'
+      get 'family-sharings/active', to: 'family_sharings#active'
+      post 'family-sharings', to: 'family_sharings#create'
+      get 'family-sharings/:id', to: 'family_sharings#show'
+      post 'family-sharings/:id/accept', to: 'family_sharings#accept'
+      post 'family-sharings/:id/reject', to: 'family_sharings#reject'
+      delete 'family-sharings/:id/revoke', to: 'family_sharings#revoke'
 
       # Reports routes (auth required)
       post 'reports', to: 'reports#create'

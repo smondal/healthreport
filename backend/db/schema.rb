@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
     t.index ["specialty_id"], name: "index_doctors_on_specialty_id"
   end
 
+  create_table "family_members", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "blood_type"
+    t.datetime "created_at", null: false
+    t.date "date_of_birth"
+    t.string "gender"
+    t.boolean "is_primary", default: false
+    t.text "medical_conditions"
+    t.text "medications"
+    t.string "name", null: false
+    t.integer "relationship", default: 0
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id", "name"], name: "index_family_members_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_family_members_on_user_id"
+  end
+
+  create_table "family_sharings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.date "accepted_at"
+    t.integer "access_level", default: 0
+    t.datetime "created_at", null: false
+    t.uuid "family_member_id", null: false
+    t.text "message"
+    t.uuid "shared_by_user_id", null: false
+    t.uuid "shared_with_user_id", null: false
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["family_member_id"], name: "index_family_sharings_on_family_member_id"
+    t.index ["shared_by_user_id", "shared_with_user_id", "family_member_id"], name: "idx_family_sharing_unique", unique: true
+    t.index ["shared_by_user_id"], name: "index_family_sharings_on_shared_by_user_id"
+    t.index ["shared_with_user_id"], name: "index_family_sharings_on_shared_with_user_id"
+  end
+
   create_table "health_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date_of_birth"
@@ -111,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
 
   create_table "medical_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.uuid "family_member_id"
     t.string "file_key"
     t.integer "file_size"
     t.string "filename"
@@ -122,6 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.index ["created_at"], name: "index_medical_reports_on_created_at"
+    t.index ["family_member_id"], name: "index_medical_reports_on_family_member_id"
     t.index ["processing_status"], name: "index_medical_reports_on_processing_status"
     t.index ["user_id"], name: "index_medical_reports_on_user_id"
   end
@@ -220,9 +254,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_01_080018) do
   add_foreign_key "diet_plans", "medical_reports", column: "report_id"
   add_foreign_key "diet_plans", "users"
   add_foreign_key "doctors", "specialties"
+  add_foreign_key "family_members", "users"
+  add_foreign_key "family_sharings", "family_members"
+  add_foreign_key "family_sharings", "users", column: "shared_by_user_id"
+  add_foreign_key "family_sharings", "users", column: "shared_with_user_id"
   add_foreign_key "health_profiles", "users"
   add_foreign_key "health_recommendations", "users"
   add_foreign_key "medical_knowledge", "medical_sources", column: "source_id"
+  add_foreign_key "medical_reports", "family_members"
   add_foreign_key "medical_reports", "users"
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"
