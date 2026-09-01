@@ -12,6 +12,14 @@ module Api
         # Validate file
         validate_file!(params[:file])
 
+        # Get family member (required)
+        family_member_id = params[:family_member_id]
+        return render json: { error: 'family_member_id is required' }, status: 422 unless family_member_id
+
+        # Verify family member belongs to current user
+        family_member = current_user.family_members.find_by(id: family_member_id)
+        return render json: { error: 'Family member not found' }, status: 404 unless family_member
+
         # Check rate limit (max 10 uploads per hour)
         check_rate_limit!
 
@@ -20,7 +28,7 @@ module Api
         file_size = file_blob.bytesize
 
         # Check for duplicate reports (same filename, same size, uploaded within 24 hours)
-        duplicate = check_duplicate_report!(params[:file].original_filename, file_size)
+        duplicate = check_duplicate_report!(params[:file].original_filename, file_size, family_member_id)
         if duplicate
           return render json: {
             error: 'Duplicate report detected',
@@ -32,13 +40,14 @@ module Api
         # Generate file key
         file_key = "reports/#{SecureRandom.uuid}/#{params[:file].original_filename}"
 
-        # Create medical_report record with file_key
+        # Create medical_report record with file_key and family_member_id
         @report = current_user.medical_reports.build(
           filename: params[:file].original_filename,
           file_key: file_key,
           file_size: file_size,
           mime_type: params[:file].content_type,
-          processing_status: 'pending'
+          processing_status: 'pending',
+          family_member_id: family_member_id
         )
         @report.save!
 
@@ -152,12 +161,13 @@ module Api
         raise 'Rate limit exceeded (max 100 uploads per hour)' if recent_uploads >= 100
       end
 
-      def check_duplicate_report!(filename, file_size)
-        # Check if user has uploaded this exact file recently (same filename + size within 24 hours)
+      def check_duplicate_report!(filename, file_size, family_member_id)
+        # Check if family member has uploaded this exact file recently (same filename + size within 24 hours)
         # This helps prevent accidental duplicate uploads
-        current_user.medical_reports
+        MedicalReport
           .where(filename: filename)
           .where(file_size: file_size)
+          .where(family_member_id: family_member_id)
           .where('created_at > ?', 24.hours.ago)
           .order(created_at: :desc)
           .first

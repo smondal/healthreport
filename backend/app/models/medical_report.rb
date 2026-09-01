@@ -1,5 +1,6 @@
 class MedicalReport < ApplicationRecord
   belongs_to :user
+  belongs_to :family_member, optional: true
   has_many :report_findings, dependent: :destroy, foreign_key: :report_id
   has_one :report_analysis, dependent: :destroy, foreign_key: :report_id
   has_many :report_processing_jobs, dependent: :destroy, foreign_key: :report_id

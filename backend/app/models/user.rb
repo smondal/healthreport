@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_one :health_profile, dependent: :destroy
+  has_many :family_members, dependent: :destroy
   has_many :medical_reports, dependent: :destroy
   has_many :report_trends, dependent: :destroy
   has_many :health_recommendations, dependent: :destroy
@@ -13,7 +14,7 @@ class User < ApplicationRecord
 
   enum :role, { user: 0, admin: 1, support: 2 }
 
-  before_create :create_default_health_profile
+  before_create :create_default_health_profile, :create_default_family_member
 
   def generate_jwt_token
     payload = {
@@ -42,5 +43,10 @@ class User < ApplicationRecord
 
   def create_default_health_profile
     build_health_profile(user_id: id)
+  end
+
+  def create_default_family_member
+    # Create a "self" family member for the user
+    family_members.build(name: name, relationship: :self, is_primary: true)
   end
 end

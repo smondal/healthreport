@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import { api } from '@/lib/api-client';
+import FamilyMemberSelector from '@/app/components/FamilyMemberSelector';
 
 interface UploadStatus {
   state: 'idle' | 'uploading' | 'processing' | 'completed' | 'error';
@@ -20,6 +21,7 @@ export default function ReportUploadPage() {
   const { isAuthenticated, token } = useAuth();
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFamilyMemberId, setSelectedFamilyMemberId] = useState<string>('');
   const [status, setStatus] = useState<UploadStatus>({ state: 'idle' });
   const [findings, setFindings] = useState<any>(null);
 
@@ -101,13 +103,14 @@ export default function ReportUploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile || !token) return;
+    if (!selectedFile || !token || !selectedFamilyMemberId) return;
 
     try {
       setStatus({ state: 'uploading' });
 
       const formData = new FormData();
       formData.append('file', selectedFile);
+      formData.append('family_member_id', selectedFamilyMemberId);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`,
@@ -161,6 +164,18 @@ export default function ReportUploadPage() {
           {/* Upload form */}
           {status.state === 'idle' || status.state === 'uploading' ? (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Family Member Selector */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Whose report is this? *
+                </label>
+                <FamilyMemberSelector
+                  selectedMemberId={selectedFamilyMemberId}
+                  onSelectMember={setSelectedFamilyMemberId}
+                  showAddButton={true}
+                />
+              </div>
+
               {/* Drag and drop area */}
               <div
                 onDragEnter={handleDrag}
@@ -241,7 +256,7 @@ export default function ReportUploadPage() {
               {/* Submit button */}
               <button
                 type="submit"
-                disabled={!selectedFile || status.state === 'uploading'}
+                disabled={!selectedFile || !selectedFamilyMemberId || status.state === 'uploading'}
                 className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-lg transition"
               >
                 {t('uploadNow')}

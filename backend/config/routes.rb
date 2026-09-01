@@ -20,6 +20,15 @@ Rails.application.routes.draw do
       get 'profile/data-export', to: 'profiles#data_export'
       post 'profile/revoke-consent', to: 'profiles#revoke_consent'
 
+      # Family Members routes (auth required)
+      get 'family-members', to: 'family_members#index'
+      post 'family-members', to: 'family_members#create'
+      get 'family-members/:id', to: 'family_members#show'
+      patch 'family-members/:id', to: 'family_members#update'
+      delete 'family-members/:id', to: 'family_members#destroy'
+      get 'family-members/:id/reports', to: 'family_members#reports'
+      get 'family-members/:id/trends', to: 'family_members#trends'
+
       # Reports routes (auth required)
       post 'reports', to: 'reports#create'
       get 'reports', to: 'reports#index'

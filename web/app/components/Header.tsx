@@ -26,6 +26,7 @@ export default function Header({ title, description }: HeaderProps) {
   const navLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/reports', label: 'Reports', icon: FileText },
+    { href: '/family', label: 'Family', icon: Users },
     { href: '/doctors', label: 'Doctors', icon: Users },
     { href: '/profile', label: 'Profile', icon: User },
   ];
