@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
-import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap } from 'lucide-react';
+import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
 
 interface UserStats {
   reportsCount: number;
@@ -174,18 +174,18 @@ export default function DashboardPage() {
         <div>
           <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Explore Features</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Upload Report Card */}
-            <Link href="/reports/upload" className="group">
+            {/* Health Recommendations Card */}
+            <Link href="/reports" className="group">
               <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-indigo-500 dark:hover:border-indigo-400">
                 <div className="bg-indigo-100 dark:bg-indigo-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Upload className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                  <Sparkles className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
                 </div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Upload Report</h4>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Get Recommendations</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Upload your medical reports (PDF, JPG, PNG) and get AI-powered analysis
+                  View AI-powered health recommendations and personalized insights from your reports
                 </p>
                 <div className="flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  Get Started <ArrowRight className="h-4 w-4 ml-1" />
+                  View Recommendations <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
@@ -330,20 +330,56 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quick Action CTA */}
-        <div className="mt-8 bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 dark:from-indigo-900 dark:via-blue-900 dark:to-cyan-900 rounded-xl p-8 text-white text-center">
-          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-white/80" />
-          <h3 className="text-2xl font-bold mb-3">Your Health Matters</h3>
-          <p className="text-lg text-white/90 mb-6 max-w-2xl mx-auto">
-            Start by uploading your latest medical reports to get AI-powered insights and personalized recommendations from our healthcare system.
+        {/* Health Stats Summary */}
+        <div className="mt-8 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-xl p-8 border border-slate-200 dark:border-slate-600">
+          <div className="flex items-center gap-3 mb-6">
+            <Heart className="h-8 w-8 text-red-500" />
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Your Health Overview</h3>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            {/* Stat 1 */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
+              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">{stats.reportsCount}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Medical Reports Uploaded</p>
+              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">Ready for analysis</p>
+            </div>
+
+            {/* Stat 2 */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
+              <p className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">5+</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Specialist Doctors</p>
+              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">Available to consult</p>
+            </div>
+
+            {/* Stat 3 */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
+              <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">10+</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">Medical Specialties</p>
+              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">To explore</p>
+            </div>
+          </div>
+
+          <p className="text-slate-600 dark:text-slate-300 mb-4">
+            You're on track with your health journey. Continue uploading reports to get personalized insights and recommendations from our AI-powered system.
           </p>
-          <Link
-            href="/reports/upload"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-600 font-bold rounded-lg hover:bg-slate-100 transition-all shadow-lg"
-          >
-            <Upload className="h-5 w-5" />
-            Upload Your First Report
-          </Link>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/reports"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all"
+            >
+              <FileText className="h-5 w-5" />
+              View All Reports
+            </Link>
+            <Link
+              href="/doctors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all"
+            >
+              <Stethoscope className="h-5 w-5" />
+              Find Doctors
+            </Link>
+          </div>
         </div>
 
         {/* Footer */}
