@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Upload, Leaf, Apple, Utensils, Flame } from 'lucide-react';
+import { useTranslations } from '@/lib/useTranslations';
+import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface DietPlan {
   id: string;
@@ -40,6 +42,7 @@ interface DietPlan {
 }
 
 export default function DietPlansPage() {
+  const { t } = useTranslations();
   const [dietPlans, setDietPlans] = useState<DietPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDiet, setSelectedDiet] = useState<DietPlan | null>(null);
@@ -87,7 +90,7 @@ export default function DietPlansPage() {
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-          <p className="mt-4 text-gray-600">Loading diet plans...</p>
+          <p className="mt-4 text-gray-600">{t('loading')}</p>
         </div>
       </div>
     );
@@ -97,12 +100,17 @@ export default function DietPlansPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-8">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Your Diet Plans</h1>
-          <p className="text-gray-600 mb-8">Get personalized nutrition based on your medical reports</p>
+          <div className="flex justify-between items-start mb-8">
+            <div>
+              <h1 className="text-4xl font-bold text-gray-800 mb-2">{t('dietPlan')}</h1>
+              <p className="text-gray-600">Get personalized nutrition based on your medical reports</p>
+            </div>
+            <LanguageSelector currentLanguage="english" />
+          </div>
 
           <div className="bg-white rounded-lg shadow-lg p-12 text-center">
             <Leaf className="h-20 w-20 text-green-500 mx-auto opacity-50 mb-6" />
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">No Diet Plans Yet</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">{t('noReportsYet')}</h2>
             <p className="text-gray-600 mb-8">Upload a medical report to get a personalized nutrition plan</p>
 
             <Link
@@ -110,7 +118,7 @@ export default function DietPlansPage() {
               className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-green-700 transition"
             >
               <Upload className="h-5 w-5 mr-2" />
-              Upload Your First Report
+              {t('uploadNow')}
               <ArrowRight className="h-5 w-5 ml-2" />
             </Link>
           </div>
@@ -122,7 +130,10 @@ export default function DietPlansPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold text-gray-800 mb-2">Your Diet Plans</h1>
+        <div className="flex justify-between items-start mb-8">
+          <h1 className="text-4xl font-bold text-gray-800">{t('dietPlan')}</h1>
+          <LanguageSelector currentLanguage="english" />
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-1">
@@ -155,13 +166,13 @@ export default function DietPlansPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="bg-green-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">Diet Type</p>
+                    <p className="text-xs text-gray-500 uppercase">{t('dietType')}</p>
                     <p className="text-lg font-bold text-green-600 capitalize">
                       {selectedDiet.diet_type.replace(/_/g, ' ')}
                     </p>
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">Daily Calories</p>
+                    <p className="text-xs text-gray-500 uppercase">{t('dailyCalories')}</p>
                     <p className="text-lg font-bold text-blue-600">{selectedDiet.daily_calories}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-4">
@@ -215,7 +226,7 @@ export default function DietPlansPage() {
                 <div className="bg-white rounded-lg shadow-md p-8">
                   <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
                     <Apple className="h-5 w-5 text-green-500 mr-2" />
-                    Foods to Eat
+                    {t('foodsToEat')}
                   </h3>
                   <div className="space-y-3">
                     {selectedDiet.foods_to_eat.map((food, idx) => (
@@ -231,7 +242,7 @@ export default function DietPlansPage() {
                 <div className="bg-white rounded-lg shadow-md p-8">
                   <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
                     <Flame className="h-5 w-5 text-red-500 mr-2" />
-                    Foods to Avoid
+                    {t('foodsToAvoid')}
                   </h3>
                   <div className="space-y-3">
                     {selectedDiet.foods_to_avoid.map((food, idx) => (
@@ -246,7 +257,7 @@ export default function DietPlansPage() {
 
               {selectedDiet.health_tips && (
                 <div className="bg-white rounded-lg shadow-md p-8">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">💡 Health Tips</h3>
+                  <h3 className="text-xl font-bold text-gray-800 mb-4">💡 {t('healthTips')}</h3>
                   <div className="space-y-2">
                     {selectedDiet.health_tips.split('\n').map((tip, idx) => (
                       tip.trim() && <p key={idx} className="text-gray-700 leading-relaxed">{tip}</p>

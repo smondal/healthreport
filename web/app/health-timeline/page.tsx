@@ -7,6 +7,7 @@ import { ArrowLeft, TrendingUp, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import TrendChart from '@/app/components/TrendChart';
 import TimeRangeSelector from '@/app/components/TimeRangeSelector';
+import LanguageSelector from '@/app/components/LanguageSelector';
 import { getAvailableTests, getTrendData, TrendResponse, AvailableTest } from '@/lib/trendApi';
 
 export default function HealthTimelinePage() {
@@ -87,12 +88,15 @@ export default function HealthTimelinePage() {
           <Link href="/dashboard" className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
             HealthReport
           </Link>
-          <Link
-            href="/dashboard"
-            className="text-slate-600 hover:text-blue-600 font-medium transition"
-          >
-            Dashboard
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/dashboard"
+              className="text-slate-600 hover:text-blue-600 font-medium transition"
+            >
+              Dashboard
+            </Link>
+            <LanguageSelector currentLanguage="english" />
+          </div>
         </div>
       </nav>
 
