@@ -82,6 +82,11 @@ export default function DoctorsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalDoctors, setTotalDoctors] = useState(0);
 
+  // Autocomplete state
+  const [cities, setCities] = useState<string[]>([]);
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [filteredCities, setFilteredCities] = useState<string[]>([]);
+
   // Auth check
   useEffect(() => {
     if (!isAuthenticated) {
@@ -89,7 +94,7 @@ export default function DoctorsPage() {
     }
   }, [isAuthenticated, router]);
 
-  // Fetch specialties
+  // Fetch specialties and cities
   useEffect(() => {
     const fetchSpecialties = async () => {
       if (!token) return;
@@ -111,6 +116,34 @@ export default function DoctorsPage() {
     };
 
     fetchSpecialties();
+  }, [token]);
+
+  // Fetch all cities for autocomplete
+  useEffect(() => {
+    const fetchCities = async () => {
+      if (!token) return;
+
+      try {
+        // Get all doctors to extract unique cities
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctors?page=1`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          // Extract unique cities and sort them
+          const uniqueCities = Array.from(new Set(data.doctors.map((d: Doctor) => d.city))).sort() as string[];
+          setCities(uniqueCities);
+        }
+      } catch (err: any) {
+        console.error('Fetch cities error:', err);
+      }
+    };
+
+    fetchCities();
   }, [token]);
 
   // Fetch doctors based on filters
@@ -157,6 +190,27 @@ export default function DoctorsPage() {
     [token, city, selectedSpecialty]
   );
 
+  // Handle city input change with autocomplete
+  const handleCityChange = (value: string) => {
+    setCity(value);
+    setShowCityDropdown(true);
+
+    if (value.trim() === '') {
+      setFilteredCities(cities);
+    } else {
+      const filtered = cities.filter((c) =>
+        c.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredCities(filtered);
+    }
+  };
+
+  // Handle city selection from dropdown
+  const handleSelectCity = (selectedCity: string) => {
+    setCity(selectedCity);
+    setShowCityDropdown(false);
+  };
+
   // Handle search
   const handleSearch = () => {
     setCurrentPage(1);
@@ -185,6 +239,19 @@ export default function DoctorsPage() {
   const getSpecialtyIcon = (specialtyName: string): string => {
     return SPECIALTY_ICONS[specialtyName] || '⚕️';
   };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.city-dropdown-container')) {
+        setShowCityDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   if (!isAuthenticated) return null;
 
@@ -246,20 +313,49 @@ export default function DoctorsPage() {
         {/* Search and Filter Section */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            {/* City Input */}
-            <div>
+            {/* City Autocomplete Input */}
+            <div className="relative city-dropdown-container">
               <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">
                 <MapPin className="inline-block h-4 w-4 mr-2" />
                 City or Location
               </label>
-              <input
-                type="text"
-                placeholder="e.g., Mumbai, Delhi, Bangalore"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-lg focus:outline-none focus:border-indigo-500 dark:bg-slate-700 dark:text-white"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="e.g., Mumbai, Delhi, Bangalore"
+                  value={city}
+                  onChange={(e) => handleCityChange(e.target.value)}
+                  onFocus={() => {
+                    setShowCityDropdown(true);
+                    setFilteredCities(cities);
+                  }}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                  className="w-full px-4 py-3 border-2 border-slate-200 dark:border-slate-600 rounded-lg focus:outline-none focus:border-indigo-500 dark:bg-slate-700 dark:text-white"
+                />
+
+                {/* City Dropdown */}
+                {showCityDropdown && filteredCities.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                    {filteredCities.map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => handleSelectCity(c)}
+                        className="w-full text-left px-4 py-3 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-600 last:border-b-0 transition"
+                      >
+                        <MapPin className="h-4 w-4 text-indigo-600" />
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* No results message */}
+                {showCityDropdown && city.trim() !== '' && filteredCities.length === 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 p-4">
+                    <p className="text-slate-600 dark:text-slate-400 text-center text-sm">No cities found</p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Specialty Filter */}
