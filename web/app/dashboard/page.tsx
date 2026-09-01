@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
+import { User } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -33,6 +34,14 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{t('medlens')}</h1>
           <div className="flex items-center gap-4">
             <LanguageSelector />
+            <Link
+              href="/profile"
+              className="flex items-center gap-2 px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition"
+              title="Profile & Settings"
+            >
+              <User className="h-5 w-5" />
+              <span className="hidden sm:inline">Profile</span>
+            </Link>
             <button
               onClick={handleLogout}
               className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold"

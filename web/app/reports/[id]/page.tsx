@@ -423,8 +423,14 @@ export default function ReportDetailPage() {
                 <li className="flex gap-4 items-start">
                   <span className="text-2xl">1️⃣</span>
                   <div>
-                    <p className="font-bold">Schedule a Doctor's Appointment</p>
-                    <p className="text-indigo-50">Discuss these findings with a healthcare professional for personalized medical advice.</p>
+                    <p className="font-bold">Find Recommended Specialists</p>
+                    <p className="text-indigo-50">View AI-recommended specialists based on your findings and connect with doctors in your area.</p>
+                    <Link
+                      href={`/reports/${params.id}/doctors`}
+                      className="inline-block mt-2 px-4 py-2 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition"
+                    >
+                      View Recommended Specialists →
+                    </Link>
                   </div>
                 </li>
                 <li className="flex gap-4 items-start">
@@ -451,6 +457,12 @@ export default function ReportDetailPage() {
                 className="px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-bold rounded-lg transition shadow-lg"
               >
                 ← Back to Reports
+              </Link>
+              <Link
+                href={`/reports/${params.id}/doctors`}
+                className="px-8 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold rounded-lg transition shadow-lg"
+              >
+                👨‍⚕️ Find Specialists
               </Link>
               <Link
                 href={`/reports/${params.id}/diet`}
