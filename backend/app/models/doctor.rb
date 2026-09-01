@@ -4,8 +4,6 @@ class Doctor < ApplicationRecord
   validates :name, :city, :state, :specialty_id, presence: true
   validates :rating, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 5 }, allow_nil: true
 
-  attr_encrypted :phone_number, key: :encryption_key
-
   scope :by_city, ->(city) { where('LOWER(city) = ?', city.downcase) }
   scope :by_specialty, ->(specialty_id) { where(specialty_id: specialty_id) }
   scope :verified, -> { where(verified: true) }
@@ -34,12 +32,5 @@ class Doctor < ApplicationRecord
   def maps_url
     return nil if latitude.blank? || longitude.blank?
     "https://maps.google.com/maps?q=#{latitude},#{longitude}"
-  end
-
-  private
-
-  def encryption_key
-    # Use Rails master key or environment variable
-    Rails.application.credentials.encryption_key || ENV['ENCRYPTION_KEY']
   end
 end
