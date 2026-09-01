@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { translations } from './translations';
 
 type LanguageCode = keyof typeof translations;
@@ -6,27 +6,37 @@ type LanguageCode = keyof typeof translations;
 export function useTranslations() {
   const [language, setLanguage] = useState<LanguageCode>('english');
   const [isLoaded, setIsLoaded] = useState(false);
+  const languageRef = useRef<LanguageCode>('english');
+
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       // Load initial language preference
       const storedLanguage = localStorage.getItem('language_preference');
       if (storedLanguage && storedLanguage in translations) {
+        console.log('🌐 Loading stored language:', storedLanguage);
         setLanguage(storedLanguage as LanguageCode);
+        languageRef.current = storedLanguage as LanguageCode;
       }
       setIsLoaded(true);
 
       // Poll for language changes
       const interval = setInterval(() => {
         const current = localStorage.getItem('language_preference');
-        if (current && current !== language && current in translations) {
+        const previousLang = languageRef.current;
+        if (current && current !== previousLang && current in translations) {
+          console.log('🌐 Language changed in localStorage:', current, '(was:', previousLang, ')');
           setLanguage(current as LanguageCode);
+          languageRef.current = current as LanguageCode;
         }
-      }, 100); // Check every 100ms for immediate updates
+      }, 100);
 
       return () => clearInterval(interval);
     }
-  }, [language]);
+  }, []);
 
   const t = (key: keyof typeof translations['english']): string => {
     return translations[language][key] || key;
