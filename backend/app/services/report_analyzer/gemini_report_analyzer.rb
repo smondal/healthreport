@@ -7,8 +7,7 @@ module ReportAnalyzer
     def self.extract_text(file_content, mime_type)
       validate_params(file_content, mime_type)
 
-      api_key = ENV['GEMINI_API_KEY']
-      raise ReportAnalyzerError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
+      api_key = GeminiClientFactory.api_key
 
       base64_content = Base64.strict_encode64(file_content)
 
@@ -41,8 +40,7 @@ module ReportAnalyzer
     def self.extract_labs(extracted_text)
       raise ReportAnalyzerError, "extracted_text cannot be nil or empty" if extracted_text.blank?
 
-      api_key = ENV['GEMINI_API_KEY']
-      raise ReportAnalyzerError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
+      api_key = GeminiClientFactory.api_key
 
       prompt = "#{LAB_PARSING_PROMPT}#{extracted_text}"
 

@@ -1,2 +1,0 @@
-class ClaudeVisionError < StandardError
-end
