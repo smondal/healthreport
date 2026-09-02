@@ -1,5 +1,5 @@
-module Ai
-  class BaseVisionClient
+module ReportAnalyzer
+  class Base
     EXTRACTION_PROMPT = "Extract all text and medical test results from this medical report. Return the exact text as it appears.".freeze
 
     LAB_PARSING_PROMPT = <<~PROMPT.freeze

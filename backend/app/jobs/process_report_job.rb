@@ -15,13 +15,13 @@ class ProcessReportJob < ApplicationJob
       file_content = R2Client.get(report.file_key)
       mime_type = mime_type_for_file(report.filename)
 
-      # Extract text using configured AI vision client
-      extracted_text = Ai::VisionClient.extract_text(file_content, mime_type)
+      # Extract text from medical report using configured AI provider
+      extracted_text = ReportAnalyzer.extract_text(file_content, mime_type)
 
-      # Parse labs (hardcoded patterns + configured AI provider fallback)
+      # Parse labs (hardcoded patterns + AI provider fallback)
       findings = LabParser.parse(extracted_text)
       if findings.length < 3
-        findings = Ai::VisionClient.extract_labs(extracted_text)
+        findings = ReportAnalyzer.extract_labs(extracted_text)
       end
 
       # Store findings in database

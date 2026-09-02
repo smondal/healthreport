@@ -1,5 +1,5 @@
-module Ai
-  class ClaudeVisionClient < BaseVisionClient
+module ReportAnalyzer
+  class Claude < Base
     def self.extract_text(file_content, mime_type)
       validate_params(file_content, mime_type)
 
@@ -32,7 +32,7 @@ module Ai
 
       extract_text_from_response(response)
     rescue StandardError => e
-      handle_error(e, "Claude text extraction")
+      handle_error(e, "Claude report extraction")
     end
 
     def self.extract_labs(extracted_text)
@@ -53,7 +53,7 @@ module Ai
 
       parse_json_response(response)
     rescue StandardError => e
-      handle_error(e, "Claude lab extraction")
+      handle_error(e, "Claude lab parsing")
     end
 
     private

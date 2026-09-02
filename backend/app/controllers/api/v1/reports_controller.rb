@@ -200,16 +200,16 @@ module Api
       def process_report_sync!(report, file_content)
         begin
 
-          # Extract text using configured AI vision client
-          extracted_text = Ai::VisionClient.extract_text(
+          # Extract text from medical report using configured AI provider
+          extracted_text = ReportAnalyzer.extract_text(
             file_content,
             report.mime_type || 'application/pdf'
           )
 
-          # Parse labs (hardcoded + configured AI provider fallback)
+          # Parse labs (hardcoded patterns + AI provider fallback)
           findings = LabParser.parse(extracted_text)
           if findings.length < 3
-            findings = Ai::VisionClient.extract_labs(extracted_text)
+            findings = ReportAnalyzer.extract_labs(extracted_text)
           end
 
           # Store findings

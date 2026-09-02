@@ -1,5 +1,5 @@
-module Ai
-  class GeminiVisionClient < BaseVisionClient
+module ReportAnalyzer
+  class Gemini < Base
     require 'net/http'
     require 'uri'
     require 'json'
@@ -35,7 +35,7 @@ module Ai
 
       make_request(api_key, payload)
     rescue StandardError => e
-      handle_error(e, "Gemini text extraction")
+      handle_error(e, "Gemini report extraction")
     end
 
     def self.extract_labs(extracted_text)
@@ -64,7 +64,7 @@ module Ai
       response_text = make_request(api_key, payload)
       parse_json_response(response_text)
     rescue StandardError => e
-      handle_error(e, "Gemini lab extraction")
+      handle_error(e, "Gemini lab parsing")
     end
 
     private
