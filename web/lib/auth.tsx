@@ -18,6 +18,7 @@ interface AuthContextType {
   refreshToken: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isInitialized: boolean;
   signup: (email: string, password: string, name: string) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
@@ -31,33 +32,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('auth-store');
-      if (stored) {
-        try {
+      try {
+        const stored = localStorage.getItem('auth-store');
+        console.log('Loading auth from localStorage:', stored ? 'found' : 'not found');
+
+        if (stored) {
           const parsed = JSON.parse(stored);
-          setUser(parsed.user);
-          setToken(parsed.token);
-          setRefreshToken(parsed.refreshToken);
-        } catch (e) {
-          // Ignore parse errors
+          console.log('Parsed auth:', { user: parsed.user?.email, hasToken: !!parsed.token });
+
+          if (parsed.user && parsed.token) {
+            setUser(parsed.user);
+            setToken(parsed.token);
+            setRefreshToken(parsed.refreshToken || null);
+          }
         }
+      } catch (e) {
+        console.error('Error loading auth from storage:', e);
+        // Clear corrupted data
+        localStorage.removeItem('auth-store');
       }
+
+      setIsInitialized(true);
     }
   }, []);
 
-  // Save to localStorage whenever state changes
+  // Save to localStorage whenever auth state changes
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(
-        'auth-store',
-        JSON.stringify({ user, token, refreshToken })
-      );
+    if (typeof window !== 'undefined' && isInitialized) {
+      if (user && token) {
+        console.log('Saving auth to localStorage:', user.email);
+        localStorage.setItem(
+          'auth-store',
+          JSON.stringify({ user, token, refreshToken })
+        );
+      } else if (!user && !token) {
+        console.log('Clearing auth from localStorage');
+        localStorage.removeItem('auth-store');
+      }
     }
-  }, [user, token, refreshToken]);
+  }, [user, token, refreshToken, isInitialized]);
 
   const signup = useCallback(
     async (email: string, password: string, name: string) => {
@@ -113,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     token,
     refreshToken,
     isLoading,
+    isInitialized,
     isAuthenticated: !!user && !!token,
     signup,
     login,

@@ -1,6 +1,7 @@
 class DietPlan < ApplicationRecord
   belongs_to :user
   belongs_to :report, class_name: 'MedicalReport', optional: true
+  has_one :family_member, through: :report, source: :family_member
 
   validates :title, :description, :foods_to_eat, :foods_to_avoid, :daily_calories, :macro_breakdown, presence: true
 

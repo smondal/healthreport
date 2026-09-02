@@ -1,3 +1,5 @@
+require_relative '../services/ai_vision_client'
+
 class ProcessReportJob < ApplicationJob
   queue_as :default
 
@@ -16,12 +18,12 @@ class ProcessReportJob < ApplicationJob
       mime_type = mime_type_for_file(report.filename)
 
       # Extract text using Claude Vision
-      extracted_text = ClaudeVisionClient.extract_text(file_content, mime_type)
+      extracted_text = AIVisionClient.extract_text(file_content, mime_type)
 
       # Parse labs (hardcoded patterns + Claude fallback)
       findings = LabParser.parse(extracted_text)
       if findings.length < 3
-        findings = ClaudeVisionClient.extract_labs(extracted_text)
+        findings = AIVisionClient.extract_labs(extracted_text)
       end
 
       # Store findings in database

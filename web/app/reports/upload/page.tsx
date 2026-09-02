@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
-import { api } from '@/lib/api-client';
 import FamilyMemberSelector from '@/app/components/FamilyMemberSelector';
 
 interface UploadStatus {
@@ -130,8 +129,19 @@ export default function ReportUploadPage() {
       console.log('Uploading report...', {
         fileName: selectedFile.name,
         fileSize: selectedFile.size,
+        fileType: selectedFile.type,
         familyMemberId: selectedFamilyMemberId
       });
+
+      // Additional file validation
+      const supportedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+      if (!supportedTypes.includes(selectedFile.type)) {
+        throw new Error(`Invalid file type: ${selectedFile.type}. Supported: PDF, JPG, PNG`);
+      }
+
+      if (selectedFile.size > 50 * 1024 * 1024) {
+        throw new Error('File is too large (max 50MB)');
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`,
@@ -145,6 +155,20 @@ export default function ReportUploadPage() {
       const data = await response.json();
 
       if (!response.ok) {
+        // Handle specific error messages
+        if (data.error === 'family_member_id is required') {
+          throw new Error('Please select a family member before uploading');
+        }
+        if (data.error === 'Family member not found') {
+          throw new Error('Selected family member not found. Please refresh and try again');
+        }
+        if (data.error === 'Invalid file type') {
+          throw new Error('File format not supported. Use PDF, JPG, or PNG');
+        }
+        if (data.error === 'Duplicate report detected') {
+          throw new Error(`This file was already uploaded on ${data.message}. Please use a different file.`);
+        }
+
         const errorMsg = data.error || data.message || `Upload failed (${response.status})`;
         console.error('Upload error:', errorMsg, data);
         throw new Error(errorMsg);

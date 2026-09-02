@@ -2,7 +2,7 @@ module Api
   module V1
     class ReportsController < ApplicationController
       before_action :authenticate_request!, except: []
-      before_action :set_report, only: [:show, :status, :dashboard]
+      before_action :set_report, only: [:show, :status, :dashboard, :destroy]
 
       # POST /api/v1/reports
       # Upload a medical report
@@ -136,6 +136,23 @@ module Api
         render json: { error: e.message }, status: 422
       end
 
+      # DELETE /api/v1/reports/:id
+      # Delete a failed report
+      def destroy
+        authorize_report!(@report)
+
+        # Only allow deleting failed reports
+        unless @report.processing_status == 'failed'
+          return render json: { error: 'Can only delete failed reports' }, status: 422
+        end
+
+        @report.destroy!
+        render json: { success: true, message: 'Report deleted' }
+      rescue StandardError => e
+        Rails.logger.error("Report deletion error: #{e.message}")
+        render json: { error: e.message }, status: 422
+      end
+
       private
 
       def set_report
@@ -184,7 +201,7 @@ module Api
         begin
 
           # Extract text using Claude Vision
-          extracted_text = ClaudeVisionClient.extract_text(
+          extracted_text = AIVisionClient.extract_text(
             file_content,
             report.mime_type || 'application/pdf'
           )
@@ -192,7 +209,7 @@ module Api
           # Parse labs (hardcoded + Claude fallback)
           findings = LabParser.parse(extracted_text)
           if findings.length < 3
-            findings = ClaudeVisionClient.extract_labs(extracted_text)
+            findings = AIVisionClient.extract_labs(extracted_text)
           end
 
           # Store findings

@@ -29,6 +29,7 @@ Rails.application.routes.draw do
       delete 'family-members/:id', to: 'family_members#destroy'
       get 'family-members/:id/reports', to: 'family_members#reports'
       get 'family-members/:id/trends', to: 'family_members#trends'
+      get 'family-members/:family_member_id/diet-plan', to: 'diet_plans#by_family_member'
 
       # Family Sharing routes (auth required)
       get 'family-sharings/sent', to: 'family_sharings#sent'
@@ -47,6 +48,7 @@ Rails.application.routes.draw do
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'
+      delete 'reports/:id', to: 'reports#destroy'
 
       # Recommendations routes (auth required)
       get 'recommendations', to: 'recommendations#index'

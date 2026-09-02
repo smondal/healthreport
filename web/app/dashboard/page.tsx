@@ -6,6 +6,8 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
+import ReportUploadModal from '@/app/components/ReportUploadModal';
+import { useAuthInit } from '@/lib/useAuthInit';
 import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
 import Header from '@/app/components/Header';
 
@@ -15,16 +17,12 @@ interface UserStats {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, logout, isAuthenticated, token } = useAuth();
+  const { user, logout, token } = useAuth();
+  const { isReady, isAuthenticated } = useAuthInit();
   const { t } = useTranslations();
   const [stats, setStats] = useState<UserStats>({ reportsCount: 0 });
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, router]);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   useEffect(() => {
     if (token && isAuthenticated) {
@@ -53,7 +51,16 @@ export default function DashboardPage() {
     router.push('/');
   };
 
-  if (!isAuthenticated) return null;
+  if (!isReady) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-indigo-200 dark:border-indigo-800 border-t-indigo-600 dark:border-t-indigo-400 mb-4"></div>
+          <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
@@ -72,13 +79,13 @@ export default function DashboardPage() {
               Your health dashboard is ready. Track your medical reports, get personalized recommendations, and find the right doctors for your needs.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link
-                href="/reports/upload"
+              <button
+                onClick={() => setShowUploadModal(true)}
                 className="flex items-center gap-2 px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-slate-100 transition shadow-lg"
               >
                 <Upload className="h-5 w-5" />
                 Upload New Report
-              </Link>
+              </button>
               <Link
                 href="/reports"
                 className="flex items-center gap-2 px-6 py-3 bg-white/20 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/30 transition"
@@ -362,6 +369,12 @@ export default function DashboardPage() {
           <p className="mt-2">Questions? Contact our support team</p>
         </div>
       </div>
+
+      {/* Upload Modal */}
+      <ReportUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+      />
     </div>
   );
 }

@@ -7,7 +7,9 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import LanguageSelector from '@/app/components/LanguageSelector';
 import Header from '@/app/components/Header';
-import { FileText, Upload, Calendar, CheckCircle, Clock, AlertCircle, AlertTriangle, ArrowRight, Filter, User } from 'lucide-react';
+import ReportUploadModal from '@/app/components/ReportUploadModal';
+import { useAuthInit } from '@/lib/useAuthInit';
+import { FileText, Upload, Calendar, CheckCircle, Clock, AlertCircle, AlertTriangle, ArrowRight, Filter, User, Trash2, RotateCcw } from 'lucide-react';
 
 interface Report {
   id: string;
@@ -25,12 +27,9 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState('all');
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, router]);
+  const { isReady } = useAuthInit();
 
   useEffect(() => {
     if (!token) return;
@@ -99,11 +98,66 @@ export default function ReportsPage() {
     }
   };
 
+  const deleteReport = async (reportId: string) => {
+    if (!confirm('Are you sure you want to delete this failed report?')) return;
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${reportId}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (!response.ok) throw new Error('Failed to delete report');
+
+      setReports(reports.filter(r => r.id !== reportId));
+    } catch (err: any) {
+      console.error('Delete error:', err);
+      alert('Failed to delete report: ' + err.message);
+    }
+  };
+
+  const handleUploadSuccess = (reportId: string) => {
+    // Refresh reports list
+    if (!token) return;
+
+    const fetchReports = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        if (!response.ok) throw new Error('Failed to fetch reports');
+
+        const data = await response.json();
+        setReports(data || []);
+      } catch (err) {
+        console.error('Fetch error:', err);
+      }
+    };
+
+    fetchReports();
+  };
+
   const filteredReports = filterStatus === 'all'
     ? reports
     : reports.filter(r => r.status === filterStatus);
 
-  if (!isAuthenticated) return null;
+  if (!isReady) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-indigo-200 dark:border-indigo-800 border-t-indigo-600 dark:border-t-indigo-400 mb-4"></div>
+          <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">Loading reports...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
@@ -128,13 +182,13 @@ export default function ReportsPage() {
                 Manage and analyze your uploaded medical documents
               </p>
             </div>
-            <Link
-              href="/reports/upload"
+            <button
+              onClick={() => setShowUploadModal(true)}
               className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold rounded-lg transition shadow-lg whitespace-nowrap"
             >
               <Upload className="h-5 w-5" />
               Upload Report
-            </Link>
+            </button>
           </div>
 
           {/* Stats */}
@@ -178,13 +232,13 @@ export default function ReportsPage() {
             <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 max-w-md mx-auto">
               Upload your first medical report to begin your health journey with AI-powered analysis and personalized recommendations.
             </p>
-            <Link
-              href="/reports/upload"
+            <button
+              onClick={() => setShowUploadModal(true)}
               className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold rounded-lg transition shadow-lg"
             >
               <Upload className="h-6 w-6" />
               Upload Your First Report
-            </Link>
+            </button>
           </div>
         )}
 
@@ -283,8 +337,26 @@ export default function ReportsPage() {
                   )}
 
                   {report.status === 'failed' && (
-                    <div className="w-full px-4 py-3 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 font-semibold rounded-lg text-center">
-                      Analysis Failed
+                    <div className="space-y-3">
+                      <div className="w-full px-4 py-3 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 font-semibold rounded-lg text-center">
+                        Analysis Failed
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setShowUploadModal(true)}
+                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          Retry Upload
+                        </button>
+                        <button
+                          onClick={() => deleteReport(report.id)}
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition"
+                          title="Delete this failed report"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -293,6 +365,13 @@ export default function ReportsPage() {
           </>
         )}
       </div>
+
+      {/* Upload Modal */}
+      <ReportUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onSuccess={handleUploadSuccess}
+      />
     </div>
   );
 }

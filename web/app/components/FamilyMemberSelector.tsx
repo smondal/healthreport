@@ -74,11 +74,20 @@ export default function FamilyMemberSelector({
 
       const data = await response.json();
       const familyMembers = data.family_members || [];
+
+      console.log('Loaded family members:', familyMembers.length, familyMembers);
+
+      if (familyMembers.length === 0) {
+        setError('No family members found. Please go to the Family page to add family members.');
+        return;
+      }
+
       setMembers(familyMembers);
 
       // Auto-select primary member if not already selected
       if (familyMembers.length > 0 && !selectedMemberId) {
         const primaryMember = familyMembers.find((m: FamilyMember) => m.is_primary) || familyMembers[0];
+        console.log('Auto-selected member:', primaryMember);
         setSelectedMember(primaryMember);
         onSelectMember(primaryMember.id);
       }
@@ -146,6 +155,10 @@ export default function FamilyMemberSelector({
             <p className="font-medium text-slate-900 dark:text-white">
               {selectedMember?.name || 'Select member'}
             </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {selectedMember?.display_name && `(${selectedMember.display_name})`}
+              {selectedMember?.age && ` • ${selectedMember.age} years`}
+            </p>
           </div>
         </div>
         <ChevronDown
@@ -154,7 +167,7 @@ export default function FamilyMemberSelector({
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl z-50">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xl z-[9999]">
           <div className="max-h-64 overflow-y-auto">
             {members.map((member) => (
               <button

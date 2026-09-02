@@ -10,6 +10,27 @@ module Api
         render json: diet_plans.map { |dp| diet_plan_json(dp) }
       end
 
+      # GET /api/v1/family-members/:family_member_id/diet-plan
+      def by_family_member
+        family_member = current_user.family_members.find(params[:family_member_id])
+
+        # Get latest diet plan for this family member
+        diet_plan = DietPlan
+          .joins(report: :family_member)
+          .where(user_id: current_user.id, family_members: { id: family_member.id })
+          .order(created_at: :desc)
+          .first
+
+        if diet_plan
+          render json: diet_plan_detailed_json(diet_plan, 'english')
+        else
+          render json: {
+            error: 'No diet plan found',
+            message: 'Upload a medical report for this family member to generate a diet plan'
+          }, status: 404
+        end
+      end
+
       # GET /api/v1/diet-plans/:id
       def show
         authorize_diet_plan!(@diet_plan)

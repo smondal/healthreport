@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Upload, Leaf, Apple, Utensils, Flame } from 'lucide-react';
+import { ArrowRight, Upload, Leaf, Apple, Utensils, Flame, Users, ChevronDown } from 'lucide-react';
 import { useTranslations } from '@/lib/useTranslations';
+import { useAuth } from '@/lib/auth';
+import Header from '@/app/components/Header';
 import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface DietPlan {
@@ -41,233 +43,284 @@ interface DietPlan {
   created_at: string;
 }
 
+interface FamilyMember {
+  id: string;
+  name: string;
+  display_name: string;
+  age?: number;
+  is_primary?: boolean;
+}
+
 export default function DietPlansPage() {
   const { t, language } = useTranslations();
-  const [dietPlans, setDietPlans] = useState<DietPlan[]>([]);
+  const { token } = useAuth();
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+  const [selectedMemberId, setSelectedMemberId] = useState<string>('');
+  const [selectedMember, setSelectedMember] = useState<FamilyMember | null>(null);
+  const [dietPlan, setDietPlan] = useState<DietPlan | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedDiet, setSelectedDiet] = useState<DietPlan | null>(null);
-  const [hasReports, setHasReports] = useState(true);
+  const [hasReports, setHasReports] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
+  // Fetch family members on mount
   useEffect(() => {
-    fetchDietPlans();
-  }, []);
+    fetchFamilyMembers();
+  }, [token]);
 
-  const fetchDietPlans = async () => {
+  // Fetch diet plan when selected member changes
+  useEffect(() => {
+    if (selectedMemberId) {
+      fetchDietPlan();
+    }
+  }, [selectedMemberId]);
+
+  const fetchFamilyMembers = async () => {
     try {
-      setLoading(true);
-      const token = localStorage.getItem('authToken');
-
-      if (!token) {
-        return;
-      }
+      if (!token) return;
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/diet-plans`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         }
       );
 
-      if (!response.ok) throw new Error('Failed to fetch');
+      if (!response.ok) throw new Error('Failed to fetch family members');
 
       const data = await response.json();
-      setDietPlans(data);
-      setHasReports(data.length > 0);
-      if (data.length > 0) {
-        setSelectedDiet(data[0]);
+      const members = data.family_members || [];
+      setFamilyMembers(members);
+
+      // Auto-select first member
+      if (members.length > 0) {
+        const primaryMember = members.find((m: FamilyMember) => m.is_primary) || members[0];
+        setSelectedMemberId(primaryMember.id);
+        setSelectedMember(primaryMember);
       }
     } catch (err) {
-      console.error('Error:', err);
+      console.error('Error fetching family members:', err);
     } finally {
       setLoading(false);
     }
   };
 
+  const fetchDietPlan = async () => {
+    try {
+      if (!token || !selectedMemberId) return;
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members/${selectedMemberId}/diet-plan`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (!response.ok) {
+        setHasReports(false);
+        setDietPlan(null);
+        return;
+      }
+
+      const data = await response.json();
+      setDietPlan(data);
+      setHasReports(true);
+    } catch (err) {
+      console.error('Error fetching diet plan:', err);
+      setHasReports(false);
+      setDietPlan(null);
+    }
+  };
+
+  const handleSelectMember = (member: FamilyMember) => {
+    setSelectedMemberId(member.id);
+    setSelectedMember(member);
+    setIsOpen(false);
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-          <p className="mt-4 text-gray-600">{t('loading')}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!hasReports) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex justify-between items-start mb-8">
-            <div>
-              <h1 className="text-4xl font-bold text-gray-800 mb-2">{t('dietPlan')}</h1>
-              <p className="text-gray-600">Get personalized nutrition based on your medical reports</p>
-            </div>
-            <LanguageSelector currentLanguage="english" />
-          </div>
-
-          <div className="bg-white rounded-lg shadow-lg p-12 text-center">
-            <Leaf className="h-20 w-20 text-green-500 mx-auto opacity-50 mb-6" />
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">{t('noReportsYet')}</h2>
-            <p className="text-gray-600 mb-8">Upload a medical report to get a personalized nutrition plan</p>
-
-            <Link
-              href="/reports/upload"
-              className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-green-700 transition"
-            >
-              <Upload className="h-5 w-5 mr-2" />
-              {t('uploadNow')}
-              <ArrowRight className="h-5 w-5 ml-2" />
-            </Link>
-          </div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">{t('loading')}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-start mb-8">
-          <h1 className="text-4xl font-bold text-gray-800">{t('dietPlan')}</h1>
-          <LanguageSelector currentLanguage="english" />
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-slate-900 dark:to-slate-800">
+      <Header title="Personalized Diet Plans" description="Nutrition recommendations based on your health data" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-md p-4 sticky top-8">
-              <h2 className="text-lg font-bold text-gray-800 mb-4">Plans</h2>
-              <div className="space-y-2">
-                {dietPlans.map((plan) => (
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Family Member Selector */}
+        <div className="mb-8">
+          <div className="relative inline-block w-full max-w-xs">
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="w-full px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg flex items-center justify-between hover:border-green-400 dark:hover:border-green-600 transition"
+            >
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-green-600 dark:text-green-400" />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {selectedMember?.name || 'Select member'}
+                </span>
+              </div>
+              <ChevronDown className={`h-4 w-4 text-gray-400 transition ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isOpen && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-xl z-50">
+                {familyMembers.map((member) => (
                   <button
-                    key={plan.id}
-                    onClick={() => setSelectedDiet(plan)}
-                    className={`w-full text-left px-4 py-3 rounded-lg transition ${
-                      selectedDiet?.id === plan.id
-                        ? 'bg-green-100 border-l-4 border-green-500'
-                        : 'hover:bg-gray-50'
+                    key={member.id}
+                    onClick={() => handleSelectMember(member)}
+                    className={`w-full text-left px-4 py-3 hover:bg-green-50 dark:hover:bg-green-900/20 transition border-b border-gray-100 dark:border-slate-700 last:border-b-0 ${
+                      selectedMember?.id === member.id ? 'bg-green-50 dark:bg-green-900/20' : ''
                     }`}
                   >
-                    <p className="font-semibold text-sm">{plan.title}</p>
-                    <p className="text-xs text-gray-500">{plan.daily_calories} cal/day</p>
+                    <p className="font-medium text-gray-900 dark:text-white">{member.name}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {member.display_name} {member.age && `• ${member.age} years`}
+                    </p>
                   </button>
                 ))}
               </div>
-            </div>
+            )}
           </div>
-
-          {selectedDiet && (
-            <div className="lg:col-span-3 space-y-6">
-              <div className="bg-white rounded-lg shadow-md p-8">
-                <h2 className="text-3xl font-bold text-gray-800 mb-3">{selectedDiet.title}</h2>
-                <p className="text-gray-600 mb-6">{selectedDiet.description}</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="bg-green-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">{t('dietType')}</p>
-                    <p className="text-lg font-bold text-green-600 capitalize">
-                      {selectedDiet.diet_type.replace(/_/g, ' ')}
-                    </p>
-                  </div>
-                  <div className="bg-blue-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">{t('dailyCalories')}</p>
-                    <p className="text-lg font-bold text-blue-600">{selectedDiet.daily_calories}</p>
-                  </div>
-                  <div className="bg-purple-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">Difficulty</p>
-                    <p className="text-lg font-bold text-purple-600 capitalize">{selectedDiet.difficulty_level}</p>
-                  </div>
-                  <div className="bg-orange-50 rounded-lg p-4">
-                    <p className="text-xs text-gray-500 uppercase">Created</p>
-                    <p className="text-lg font-bold text-orange-600">
-                      {new Date(selectedDiet.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-lg shadow-md p-8">
-                <h3 className="text-xl font-bold text-gray-800 mb-4">Macronutrients</h3>
-                <div className="grid grid-cols-3 gap-4">
-                  {[
-                    { label: 'Protein', percent: selectedDiet.macro_breakdown.protein_percent, color: 'red' },
-                    { label: 'Carbs', percent: selectedDiet.macro_breakdown.carbs_percent, color: 'blue' },
-                    { label: 'Fat', percent: selectedDiet.macro_breakdown.fat_percent, color: 'yellow' },
-                  ].map((macro) => (
-                    <div key={macro.label} className="text-center">
-                      <div className={`inline-flex items-center justify-center h-24 w-24 rounded-full bg-${macro.color}-100 mb-3`}>
-                        <span className={`text-2xl font-bold text-${macro.color}-600`}>{macro.percent}%</span>
-                      </div>
-                      <p className="font-semibold text-gray-800">{macro.label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white rounded-lg shadow-md p-8">
-                <h3 className="text-xl font-bold text-gray-800 mb-6">Sample Meals</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {selectedDiet.sample_meals.map((meal, idx) => (
-                    <div key={idx} className="border border-gray-200 rounded-lg p-4">
-                      <p className="font-semibold text-gray-800">{meal.meal_type}</p>
-                      <p className="text-sm text-gray-600 mt-1">{meal.description}</p>
-                      <div className="mt-3 flex justify-between text-sm">
-                        <span className="font-semibold text-orange-600">{meal.calories} cal</span>
-                        <span className="text-gray-500">P: {meal.macros.protein}g | C: {meal.macros.carbs}g | F: {meal.macros.fat}g</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-lg shadow-md p-8">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-                    <Apple className="h-5 w-5 text-green-500 mr-2" />
-                    {t('foodsToEat')}
-                  </h3>
-                  <div className="space-y-3">
-                    {selectedDiet.foods_to_eat.map((food, idx) => (
-                      <div key={idx} className="bg-green-50 rounded-lg p-4 border-l-4 border-green-500">
-                        <p className="font-semibold text-gray-800">{food.name}</p>
-                        <p className="text-sm text-gray-600 mt-1">{food.reason}</p>
-                        <p className="text-xs text-gray-500 mt-2">{food.servings_per_week}x per week</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow-md p-8">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-                    <Flame className="h-5 w-5 text-red-500 mr-2" />
-                    {t('foodsToAvoid')}
-                  </h3>
-                  <div className="space-y-3">
-                    {selectedDiet.foods_to_avoid.map((food, idx) => (
-                      <div key={idx} className="bg-red-50 rounded-lg p-4 border-l-4 border-red-500">
-                        <p className="font-semibold text-gray-800">{food.name}</p>
-                        <p className="text-sm text-gray-600 mt-1">{food.reason}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {selectedDiet.health_tips && (
-                <div className="bg-white rounded-lg shadow-md p-8">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">💡 {t('healthTips')}</h3>
-                  <div className="space-y-2">
-                    {selectedDiet.health_tips.split('\n').map((tip, idx) => (
-                      tip.trim() && <p key={idx} className="text-gray-700 leading-relaxed">{tip}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
         </div>
+
+        {/* No Reports State */}
+        {!hasReports ? (
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-12 text-center">
+            <Leaf className="h-20 w-20 text-green-500 dark:text-green-400 mx-auto opacity-50 mb-6" />
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">No Diet Plan Yet</h2>
+            <p className="text-gray-600 dark:text-gray-400 mb-8">
+              Upload a medical report for {selectedMember?.name} to get a personalized nutrition plan
+            </p>
+
+            <Link
+              href="/reports/upload"
+              className="inline-flex items-center px-8 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-lg transition"
+            >
+              <Upload className="h-5 w-5 mr-2" />
+              Upload Medical Report
+              <ArrowRight className="h-5 w-5 ml-2" />
+            </Link>
+          </div>
+        ) : dietPlan ? (
+          <div className="space-y-6">
+            {/* Header */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+              <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">{dietPlan.title}</h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">{dietPlan.description}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase">Diet Type</p>
+                  <p className="text-lg font-bold text-green-600 dark:text-green-400 capitalize">
+                    {dietPlan.diet_type.replace(/_/g, ' ')}
+                  </p>
+                </div>
+                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase">Daily Calories</p>
+                  <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{dietPlan.daily_calories}</p>
+                </div>
+                <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase">Difficulty</p>
+                  <p className="text-lg font-bold text-purple-600 dark:text-purple-400 capitalize">{dietPlan.difficulty_level}</p>
+                </div>
+                <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 uppercase">Created</p>
+                  <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
+                    {new Date(dietPlan.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Macronutrients */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-6">Macronutrients</h3>
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { label: 'Protein', percent: dietPlan.macro_breakdown.protein_percent, color: 'red' },
+                  { label: 'Carbs', percent: dietPlan.macro_breakdown.carbs_percent, color: 'blue' },
+                  { label: 'Fat', percent: dietPlan.macro_breakdown.fat_percent, color: 'yellow' },
+                ].map((macro) => (
+                  <div key={macro.label} className="text-center">
+                    <div className={`inline-flex items-center justify-center h-24 w-24 rounded-full bg-${macro.color}-100 dark:bg-${macro.color}-900/20 mb-3`}>
+                      <span className={`text-2xl font-bold text-${macro.color}-600 dark:text-${macro.color}-400`}>
+                        {macro.percent}%
+                      </span>
+                    </div>
+                    <p className="font-semibold text-gray-800 dark:text-white">{macro.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Foods to Eat */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                <Apple className="h-6 w-6 text-green-600 dark:text-green-400" />
+                Foods to Eat
+              </h3>
+              <div className="space-y-3">
+                {dietPlan.foods_to_eat.map((food, idx) => (
+                  <div key={idx} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                    <p className="font-semibold text-gray-800 dark:text-white">{food.name}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{food.reason}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-500">Servings/week: {food.servings_per_week}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Foods to Avoid */}
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                <Flame className="h-6 w-6 text-red-600 dark:text-red-400" />
+                Foods to Avoid
+              </h3>
+              <div className="space-y-3">
+                {dietPlan.foods_to_avoid.map((food, idx) => (
+                  <div key={idx} className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                    <p className="font-semibold text-gray-800 dark:text-white">{food.name}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{food.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Sample Meals */}
+            {dietPlan.sample_meals && dietPlan.sample_meals.length > 0 && (
+              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                  <Utensils className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                  Sample Meals
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {dietPlan.sample_meals.map((meal, idx) => (
+                    <div key={idx} className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                      <p className="font-semibold text-gray-800 dark:text-white capitalize">{meal.meal_type}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{meal.description}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">{meal.calories} calories</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Health Tips */}
+            {dietPlan.health_tips && (
+              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Health Tips</h3>
+                <p className="text-gray-600 dark:text-gray-400 whitespace-pre-wrap">{dietPlan.health_tips}</p>
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );
