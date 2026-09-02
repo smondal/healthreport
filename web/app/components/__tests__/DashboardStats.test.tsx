@@ -9,6 +9,10 @@ describe('DashboardStats', () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('renders skeleton while loading', () => {
     (global.fetch as jest.Mock).mockImplementation(() =>
       new Promise(() => {}) // Never resolves
@@ -58,6 +62,8 @@ describe('DashboardStats', () => {
     await waitFor(() => {
       const button = getByRole('button', { name: /find doctors/i });
       expect(button).toBeInTheDocument();
+      button.click();
+      expect(mockClick).toHaveBeenCalled();
     });
   });
 });

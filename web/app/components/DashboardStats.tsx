@@ -115,7 +115,7 @@ export function DashboardStats({ onFindDoctorsClick }: DashboardStatsProps) {
 
       {/* Find Doctors Button - Mobile Only */}
       <button
-        onClick={onFindDoctorsClick}
+        onClick={() => onFindDoctorsClick?.()}
         aria-label="Find Doctors"
         className="hidden md:hidden fixed bottom-6 right-6 bg-red-600 hover:bg-red-700 text-white rounded-full p-4 shadow-lg z-50 transition-colors duration-200"
       >
