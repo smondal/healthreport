@@ -23,13 +23,13 @@ module ReportAnalyzer
     protected
 
     def self.validate_params(content, content_type)
-      raise ClaudeVisionError, "content cannot be nil or empty" if content.blank?
-      raise ClaudeVisionError, "content_type cannot be nil or empty" if content_type.blank?
+      raise ReportAnalyzerError, "content cannot be nil or empty" if content.blank?
+      raise ReportAnalyzerError, "content_type cannot be nil or empty" if content_type.blank?
     end
 
     def self.handle_error(error, context)
       Rails.logger.error("#{context} error: #{error.message}")
-      raise ClaudeVisionError, error.message
+      raise ReportAnalyzerError, error.message
     end
   end
 end

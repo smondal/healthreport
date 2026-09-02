@@ -36,7 +36,7 @@ module ReportAnalyzer
     end
 
     def self.extract_labs(extracted_text)
-      raise ClaudeVisionError, "extracted_text cannot be nil or empty" if extracted_text.blank?
+      raise ReportAnalyzerError, "extracted_text cannot be nil or empty" if extracted_text.blank?
 
       client = AnthropicClientFactory.client
 
@@ -71,7 +71,7 @@ module ReportAnalyzer
       json_response["findings"]
     rescue JSON::ParserError => e
       Rails.logger.error("JSON parsing error in Claude response: #{e.message}")
-      raise ClaudeVisionError, "Failed to parse Claude's JSON response: #{e.message}"
+      raise ReportAnalyzerError, "Failed to parse Claude's JSON response: #{e.message}"
     end
   end
 end

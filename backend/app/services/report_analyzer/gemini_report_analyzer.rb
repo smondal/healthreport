@@ -8,7 +8,7 @@ module ReportAnalyzer
       validate_params(file_content, mime_type)
 
       api_key = ENV['GEMINI_API_KEY']
-      raise ClaudeVisionError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
+      raise ReportAnalyzerError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
 
       base64_content = Base64.strict_encode64(file_content)
 
@@ -39,10 +39,10 @@ module ReportAnalyzer
     end
 
     def self.extract_labs(extracted_text)
-      raise ClaudeVisionError, "extracted_text cannot be nil or empty" if extracted_text.blank?
+      raise ReportAnalyzerError, "extracted_text cannot be nil or empty" if extracted_text.blank?
 
       api_key = ENV['GEMINI_API_KEY']
-      raise ClaudeVisionError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
+      raise ReportAnalyzerError, "GEMINI_API_KEY environment variable is not set" if api_key.blank?
 
       prompt = "#{LAB_PARSING_PROMPT}#{extracted_text}"
 
@@ -96,7 +96,7 @@ module ReportAnalyzer
 
       if response.code != '200'
         error_msg = result['error']&.dig('message') || "Gemini API error: #{response.code}"
-        raise ClaudeVisionError, error_msg
+        raise ReportAnalyzerError, error_msg
       end
 
       result.dig('candidates', 0, 'content', 'parts', 0, 'text') || ''
@@ -107,7 +107,7 @@ module ReportAnalyzer
       json_response["findings"]
     rescue JSON::ParserError => e
       Rails.logger.error("JSON parsing error in Gemini response: #{e.message}")
-      raise ClaudeVisionError, "Failed to parse Gemini's JSON response: #{e.message}"
+      raise ReportAnalyzerError, "Failed to parse Gemini's JSON response: #{e.message}"
     end
   end
 end
