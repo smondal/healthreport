@@ -200,16 +200,16 @@ module Api
       def process_report_sync!(report, file_content)
         begin
 
-          # Extract text using Claude Vision
-          extracted_text = AIVisionClient.extract_text(
+          # Extract text using configured AI vision client
+          extracted_text = VisionClient.extract_text(
             file_content,
             report.mime_type || 'application/pdf'
           )
 
-          # Parse labs (hardcoded + Claude fallback)
+          # Parse labs (hardcoded + configured AI provider fallback)
           findings = LabParser.parse(extracted_text)
           if findings.length < 3
-            findings = AIVisionClient.extract_labs(extracted_text)
+            findings = VisionClient.extract_labs(extracted_text)
           end
 
           # Store findings
