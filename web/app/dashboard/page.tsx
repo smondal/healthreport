@@ -7,6 +7,7 @@ import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
 import LanguageSelector from '@/app/components/LanguageSelector';
 import ReportUploadModal from '@/app/components/ReportUploadModal';
+import { RecentReportCard } from '@/app/components/RecentReportCard';
 import { useAuthInit } from '@/lib/useAuthInit';
 import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
 import Header from '@/app/components/Header';
@@ -96,6 +97,9 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Recent Report Card */}
+        <RecentReportCard />
 
         {/* Stats Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
