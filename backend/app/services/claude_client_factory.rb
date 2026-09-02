@@ -1,4 +1,5 @@
-class AnthropicClientFactory
+# Factory for creating Claude API clients
+class ClaudeClientFactory
   def self.client
     # Ensure .env is loaded
     load_env_file

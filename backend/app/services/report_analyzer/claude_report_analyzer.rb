@@ -4,7 +4,7 @@ module ReportAnalyzer
       validate_params(file_content, mime_type)
 
       base64_content = Base64.strict_encode64(file_content)
-      client = AnthropicClientFactory.client
+      client = ClaudeClientFactory.client
 
       response = client.messages.create(
         model: "claude-opus-5",
@@ -38,7 +38,7 @@ module ReportAnalyzer
     def self.extract_labs(extracted_text)
       raise ReportAnalyzerError, "extracted_text cannot be nil or empty" if extracted_text.blank?
 
-      client = AnthropicClientFactory.client
+      client = ClaudeClientFactory.client
 
       response = client.messages.create(
         model: "claude-opus-5",

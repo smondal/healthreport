@@ -8,7 +8,7 @@ class AIService
       require 'google/generative_ai'
       init_gemini_client
     when 'claude'
-      AnthropicClientFactory.client
+      ClaudeClientFactory.client
     else
       raise "Unknown AI provider: #{provider}"
     end
@@ -43,7 +43,7 @@ class AIService
   end
 
   def self.call_claude(messages, model: nil, max_tokens: 1024)
-    client = AnthropicClientFactory.client
+    client = ClaudeClientFactory.client
     model ||= 'claude-opus-5'
 
     response = client.messages.create(
