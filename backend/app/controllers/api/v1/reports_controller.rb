@@ -201,7 +201,7 @@ module Api
         begin
 
           # Extract text using configured AI vision client
-          extracted_text = VisionClient.extract_text(
+          extracted_text = Ai::VisionClient.extract_text(
             file_content,
             report.mime_type || 'application/pdf'
           )
@@ -209,7 +209,7 @@ module Api
           # Parse labs (hardcoded + configured AI provider fallback)
           findings = LabParser.parse(extracted_text)
           if findings.length < 3
-            findings = VisionClient.extract_labs(extracted_text)
+            findings = Ai::VisionClient.extract_labs(extracted_text)
           end
 
           # Store findings
