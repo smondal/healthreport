@@ -5,6 +5,7 @@ class MedicalReport < ApplicationRecord
   has_many :report_findings, dependent: :destroy, foreign_key: :report_id
   has_one :report_analysis, dependent: :destroy, foreign_key: :report_id
   has_many :report_processing_jobs, dependent: :destroy, foreign_key: :report_id
+  has_many :report_sharings, dependent: :destroy, foreign_key: :medical_report_id
 
   enum :processing_status, { pending: 0, processing: 1, completed: 2, failed: 3 }
   enum :report_type, { general: 0, lab: 1, imaging: 2 }

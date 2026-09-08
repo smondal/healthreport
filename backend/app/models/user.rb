@@ -12,6 +12,7 @@ class User < ApplicationRecord
   has_many :shared_family_members, through: :family_sharings_shared_with, source: :family_member
   has_many :subscriptions, dependent: :destroy
   has_one :active_subscription, -> { where(status: 'active').order(created_at: :desc) }, class_name: 'Subscription'
+  has_many :report_sharings, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
