@@ -2,25 +2,34 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth';
 import Header from '@/app/components/Header';
 import PrescriptionsByDoctor from '@/app/components/PrescriptionsByDoctor';
 import { FileText, Plus } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PrescriptionsPage() {
-  const [token, setToken] = useState<string | null>(null);
+  const { token, isAuthenticated, isInitialized } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    const stored = localStorage.getItem('auth_token');
-    if (!stored) {
+    // Wait for auth to initialize, then check if authenticated
+    if (isInitialized && !isAuthenticated) {
       router.push('/');
-      return;
     }
-    setToken(stored);
-  }, [router]);
+  }, [isInitialized, isAuthenticated, router]);
 
-  if (!token) return <div className="text-center py-8">Loading...</div>;
+  if (!isInitialized) return <div className="text-center py-8">Loading...</div>;
+
+  if (!isAuthenticated || !token) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 text-lg">Please login to view prescriptions</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
