@@ -52,6 +52,7 @@ Rails.application.routes.draw do
       get 'reports/:id/dashboard', to: 'reports#dashboard'
       get 'reports/:id/download', to: 'reports#download'
       delete 'reports/:id', to: 'reports#destroy'
+      get 'doctors/:doctor_id/prescriptions', to: 'reports#prescriptions_by_doctor'
 
       # Quota routes (auth required)
       get 'quota-info', to: 'reports#quota_info'

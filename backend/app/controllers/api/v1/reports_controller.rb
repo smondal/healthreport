@@ -232,6 +232,32 @@ module Api
         render json: { error: e.message }, status: 422
       end
 
+      # GET /api/v1/doctors/:doctor_id/prescriptions
+      # Get all prescriptions linked to a specific doctor
+      def prescriptions_by_doctor
+        doctor_id = params[:doctor_id]
+        doctor = Doctor.find(doctor_id)
+
+        prescriptions = MedicalReport
+          .where(doctor_id: doctor_id)
+          .where(report_type: 'general')
+          .order(created_at: :desc)
+
+        render json: {
+          doctor: {
+            id: doctor.id,
+            name: doctor.name,
+            clinic: doctor.clinic_name,
+            phone: doctor.phone_number,
+            specialty: doctor.specialty&.name
+          },
+          prescriptions: prescriptions.map { |r| prescription_json(r) },
+          total_count: prescriptions.count
+        }
+      rescue ActiveRecord::RecordNotFound
+        render json: { error: 'Doctor not found' }, status: 404
+      end
+
       private
 
       def set_report
@@ -371,6 +397,19 @@ module Api
           has_analysis: report.report_analysis.present?,
           analysis_skipped: is_prescription || !report.report_analysis.present?,
           findings: report.report_findings.map { |f| finding_json(f) }
+        }
+      end
+
+      def prescription_json(report)
+        {
+          id: report.id,
+          filename: report.filename,
+          uploaded_at: report.created_at,
+          doctor_name: report.doctor_name,
+          doctor_phone: report.doctor_phone,
+          doctor_clinic: report.doctor_clinic,
+          extracted_at: report.extracted_at,
+          family_member: report.family_member&.name || current_user.name
         }
       end
 
