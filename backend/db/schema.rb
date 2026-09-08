@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -97,6 +97,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
     t.index ["shared_with_user_id"], name: "index_family_sharings_on_shared_with_user_id"
   end
 
+  create_table "foods", force: :cascade do |t|
+    t.decimal "calories_per_100g"
+    t.decimal "carbs_g"
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.decimal "fat_g"
+    t.decimal "fiber_g"
+    t.string "food_group"
+    t.integer "glycemic_index"
+    t.string "name"
+    t.decimal "protein_g"
+    t.text "suitable_for"
+    t.text "tags"
+    t.datetime "updated_at", null: false
+  end
+
   create_table "health_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date_of_birth"
@@ -124,6 +140,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
     t.datetime "updated_at", null: false
     t.integer "urgency"
     t.uuid "user_id", null: false
+  end
+
+  create_table "meals", force: :cascade do |t|
+    t.decimal "calories"
+    t.decimal "carbs_g"
+    t.datetime "created_at", null: false
+    t.string "cuisine"
+    t.text "description"
+    t.string "difficulty_level"
+    t.decimal "fat_g"
+    t.decimal "fiber_g"
+    t.text "ingredients"
+    t.string "name"
+    t.integer "preparation_time_minutes"
+    t.decimal "protein_g"
+    t.text "tags"
+    t.datetime "updated_at", null: false
   end
 
   create_table "medical_knowledge", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -166,6 +199,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
     t.datetime "updated_at", null: false
     t.string "url"
     t.index ["name"], name: "index_medical_sources_on_name", unique: true
+  end
+
+  create_table "nutrition_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "calories_consumed"
+    t.decimal "carbs_consumed"
+    t.datetime "created_at", null: false
+    t.date "date"
+    t.decimal "fat_consumed"
+    t.bigint "meal_id", null: false
+    t.decimal "protein_consumed"
+    t.time "time"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
   end
 
   create_table "plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -296,6 +342,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
   add_foreign_key "health_recommendations", "users"
   add_foreign_key "medical_reports", "family_members"
   add_foreign_key "medical_reports", "users"
+  add_foreign_key "nutrition_logs", "meals"
+  add_foreign_key "nutrition_logs", "users"
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"
   add_foreign_key "report_processing_jobs", "medical_reports", column: "report_id"

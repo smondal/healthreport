@@ -226,3 +226,7 @@ puts "✅ Seeded #{MedicalKnowledge.count} FREE medical articles from public sou
 puts "   Sources: WHO, Indian Health Ministry, NIH, Mayo Clinic"
 puts "   Coverage: #{MedicalKnowledge.group(:category).count.map { |cat, count| "#{count} #{cat}" }.join(', ')}"
 puts "💰 Cost: $0 (all public domain content)"
+
+
+# Seed foods database
+load(Rails.root.join('db/seeds/foods_seed.rb'))
