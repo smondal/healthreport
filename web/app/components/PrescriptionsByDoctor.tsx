@@ -138,13 +138,22 @@ export default function PrescriptionsByDoctor({ token }: Props) {
 
       if (!response.ok) throw new Error('Failed to delete report');
 
-      // Remove from list
-      setDoctorGroups(prev =>
-        prev.map(group => ({
+      // Remove from list and update stats
+      const updatedGroups = doctorGroups
+        .map(group => ({
           ...group,
           prescriptions: group.prescriptions.filter(rx => rx.id !== reportId)
-        })).filter(group => group.prescriptions.length > 0)
-      );
+        }))
+        .filter(group => group.prescriptions.length > 0);
+
+      setDoctorGroups(updatedGroups);
+      setFilteredGroups(updatedGroups);
+
+      // Update stats
+      setStats(prev => ({
+        ...prev,
+        totalPrescriptions: Math.max(0, prev.totalPrescriptions - 1)
+      }));
 
       alert('Report deleted successfully');
     } catch (err) {
