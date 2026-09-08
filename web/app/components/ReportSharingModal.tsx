@@ -54,7 +54,8 @@ export default function ReportSharingModal({ reportId, reportName, token, onClos
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || 'Failed to share report');
+        const errorMsg = data.error || data.message || (Array.isArray(data.errors) ? data.errors.join(', ') : 'Failed to share report');
+        throw new Error(errorMsg);
       }
 
       setShareLink(data.share_link);

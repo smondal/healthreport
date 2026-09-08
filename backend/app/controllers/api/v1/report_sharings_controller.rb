@@ -38,7 +38,8 @@ module Api
             share_link: sharing.share_link
           }, status: 201
         else
-          render json: { errors: sharing.errors }, status: 422
+          Rails.logger.error("ReportSharing save failed: #{sharing.errors.full_messages.inspect}")
+          render json: { errors: sharing.errors.full_messages }, status: 422
         end
       end
 
