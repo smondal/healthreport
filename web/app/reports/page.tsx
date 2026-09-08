@@ -9,7 +9,8 @@ import Header from '@/app/components/Header';
 import ReportUploadModal from '@/app/components/ReportUploadModal';
 import QuotaIndicator from '@/app/components/QuotaIndicator';
 import { useAuthInit } from '@/lib/useAuthInit';
-import { FileText, Upload, Calendar, CheckCircle, Clock, AlertCircle, AlertTriangle, ArrowRight, Filter, User, Trash2, RotateCcw, ChevronDown, Users, Beaker, ImageIcon, FileStack } from 'lucide-react';
+import { FileText, Upload, Calendar, CheckCircle, Clock, AlertCircle, AlertTriangle, ArrowRight, Filter, User, Trash2, RotateCcw, ChevronDown, Users, Beaker, ImageIcon, FileStack, Share2 } from 'lucide-react';
+import ReportSharingModal from '@/app/components/ReportSharingModal';
 
 interface Report {
   id: string;
@@ -44,6 +45,8 @@ export default function ReportsPage() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterType, setFilterType] = useState('all');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showSharingModal, setShowSharingModal] = useState(false);
+  const [selectedReportForSharing, setSelectedReportForSharing] = useState<Report | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const { isReady } = useAuthInit();
@@ -586,15 +589,27 @@ export default function ReportsPage() {
                         {formatDate(report.uploaded_at)}
                       </div>
                     </div>
-                    {(report.status !== 'completed' || report.report_type === 'general') && (
+                    <div className="flex items-center gap-2">
                       <button
-                        onClick={() => deleteReport(report.id)}
-                        className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
-                        title={report.status !== 'completed' ? 'Delete unprocessed report' : 'Delete prescription'}
+                        onClick={() => {
+                          setSelectedReportForSharing(report);
+                          setShowSharingModal(true);
+                        }}
+                        className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition"
+                        title="Share with doctor"
                       >
-                        <Trash2 className="h-5 w-5" />
+                        <Share2 className="h-5 w-5" />
                       </button>
-                    )}
+                      {(report.status !== 'completed' || report.report_type === 'general') && (
+                        <button
+                          onClick={() => deleteReport(report.id)}
+                          className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
+                          title={report.status !== 'completed' ? 'Delete unprocessed report' : 'Delete prescription'}
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Status & Type Badges */}
@@ -675,6 +690,19 @@ export default function ReportsPage() {
         onClose={() => setShowUploadModal(false)}
         onSuccess={handleUploadSuccess}
       />
+
+      {/* Sharing Modal */}
+      {selectedReportForSharing && (
+        <ReportSharingModal
+          reportId={selectedReportForSharing.id}
+          reportName={selectedReportForSharing.filename}
+          token={token || ''}
+          onClose={() => {
+            setShowSharingModal(false);
+            setSelectedReportForSharing(null);
+          }}
+        />
+      )}
     </div>
   );
 }
