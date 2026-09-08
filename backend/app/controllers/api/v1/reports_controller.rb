@@ -211,9 +211,9 @@ module Api
 
         # Allow deleting reports if:
         # 1. Status is not 'completed' (pending, processing, failed)
-        # 2. OR it's a prescription (report_type == 'general')
+        # 2. OR it's a prescription (report_type == 'general' or report_type is nil/null)
         is_unprocessed = @report.processing_status != 'completed'
-        is_prescription = @report.report_type == 'general'
+        is_prescription = @report.report_type == 'general' || @report.report_type.nil?
 
         Rails.logger.info("Delete Report: id=#{@report.id}, status=#{@report.processing_status}, type=#{@report.report_type}, unprocessed=#{is_unprocessed}, prescription=#{is_prescription}")
 
