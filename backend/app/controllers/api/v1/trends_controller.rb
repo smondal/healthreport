@@ -23,6 +23,13 @@ module Api
         trends = TrendsService.get_test_trends(current_user.id, test_name, start_date, end_date)
         render json: { test_name: test_name, data: trends }
       end
+
+      # GET /api/v1/trends/insights?test_name=HbA1c (optional)
+      def insights
+        test_name = params[:test_name]
+        insights = HealthInsightsService.generate_insights(current_user, test_name)
+        render json: insights
+      end
     end
   end
 end

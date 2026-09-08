@@ -7,7 +7,8 @@ import { ArrowLeft, TrendingUp, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import TrendChart from '@/app/components/TrendChart';
 import TimeRangeSelector from '@/app/components/TimeRangeSelector';
-import { getAvailableTests, getTrendData, TrendResponse, AvailableTest } from '@/lib/trendApi';
+import HealthInsightsComponent from '@/app/components/HealthInsights';
+import { getAvailableTests, getTrendData, TrendResponse, AvailableTest, getHealthInsights, HealthInsights } from '@/lib/trendApi';
 
 export default function HealthTimelinePage() {
   const router = useRouter();
@@ -15,9 +16,11 @@ export default function HealthTimelinePage() {
   const [availableTests, setAvailableTests] = useState<AvailableTest[]>([]);
   const [selectedTest, setSelectedTest] = useState<string | null>(null);
   const [trendData, setTrendData] = useState<TrendResponse | null>(null);
+  const [insights, setInsights] = useState<HealthInsights | null>(null);
   const [startDate, setStartDate] = useState<Date>(new Date(Date.now() - 365 * 24 * 60 * 60 * 1000));
   const [endDate, setEndDate] = useState<Date>(new Date());
   const [loading, setLoading] = useState(false);
+  const [insightsLoading, setInsightsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -72,6 +75,27 @@ export default function HealthTimelinePage() {
     loadTrendData();
   }, [selectedTest, startDate, endDate, token]);
 
+  // Load health insights
+  useEffect(() => {
+    if (!token) return;
+    const authToken = token;
+
+    const loadInsights = async () => {
+      try {
+        setInsightsLoading(true);
+        const data = await getHealthInsights(authToken);
+        setInsights(data);
+      } catch (err) {
+        console.error('Failed to load health insights:', err);
+        setInsights(null);
+      } finally {
+        setInsightsLoading(false);
+      }
+    };
+
+    loadInsights();
+  }, [token]);
+
   const handleRangeChange = (newStart: Date, newEnd: Date) => {
     setStartDate(newStart);
     setEndDate(newEnd);
@@ -106,6 +130,12 @@ export default function HealthTimelinePage() {
             <h1 className="text-4xl font-bold text-gray-900">Health Timeline</h1>
           </div>
           <p className="text-gray-600">Track how your health metrics change over time</p>
+        </div>
+
+        {/* Health Insights */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Health Insights</h2>
+          <HealthInsightsComponent insights={insights} loading={insightsLoading} />
         </div>
 
         {/* Medical disclaimer */}

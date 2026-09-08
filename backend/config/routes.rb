@@ -73,6 +73,7 @@ Rails.application.routes.draw do
 
       # Trends routes (auth required)
       get 'trends/available-tests', to: 'trends#available_tests'
+      get 'trends/insights', to: 'trends#insights'
       get 'trends/:test_name', to: 'trends#show'
 
       # Doctor Discovery routes (auth required)

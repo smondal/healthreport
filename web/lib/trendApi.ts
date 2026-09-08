@@ -69,3 +69,34 @@ export async function getAvailableTests(token: string): Promise<AvailableTest[]>
 
   return response.json();
 }
+
+export interface HealthInsights {
+  overall_health_status: 'stable' | 'improving' | 'concerning' | 'needs_attention';
+  trending_metrics: any[];
+  risk_alerts: any[];
+  recommendations: any[];
+  improvements: any[];
+  concerning_trends: any[];
+}
+
+export async function getHealthInsights(token: string, testName?: string): Promise<HealthInsights> {
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const url = testName
+    ? `${API_BASE}/api/v1/trends/insights?test_name=${encodeURIComponent(testName)}`
+    : `${API_BASE}/api/v1/trends/insights`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch health insights: ${response.statusText}`);
+  }
+
+  return response.json();
+}
