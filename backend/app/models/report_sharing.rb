@@ -7,7 +7,7 @@ class ReportSharing < ApplicationRecord
   validates :share_type, presence: true, inclusion: { in: %w(link doctor) }
   validates :medical_report_id, :user_id, presence: true
 
-  before_create :generate_share_token
+  before_validation :generate_share_token, if: :new_record?
 
   scope :active, -> { where(access_granted: true) }
   scope :link_shares, -> { where(share_type: 'link') }
