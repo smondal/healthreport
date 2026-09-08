@@ -223,7 +223,8 @@ export default function ReportsPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to delete report');
+        const debugInfo = data.report_status ? `\nStatus: ${data.report_status}\nType: ${data.report_type}` : '';
+        throw new Error((data.error || 'Failed to delete report') + debugInfo);
       }
 
       setReports(reports.filter(r => r.id !== reportId));
