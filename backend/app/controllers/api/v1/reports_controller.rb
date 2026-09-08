@@ -205,13 +205,18 @@ module Api
       end
 
       # DELETE /api/v1/reports/:id
-      # Delete a failed report
+      # Delete an unprocessed or prescription report
       def destroy
         authorize_report!(@report)
 
-        # Only allow deleting failed reports
-        unless @report.processing_status == 'failed'
-          return render json: { error: 'Can only delete failed reports' }, status: 422
+        # Allow deleting reports if:
+        # 1. Status is not 'completed' (pending, processing, failed)
+        # 2. OR it's a prescription (report_type == 'general')
+        is_unprocessed = @report.processing_status != 'completed'
+        is_prescription = @report.report_type == 'general'
+
+        unless is_unprocessed || is_prescription
+          return render json: { error: 'Can only delete unprocessed or prescription reports' }, status: 422
         end
 
         @report.destroy!
