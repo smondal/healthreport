@@ -4,7 +4,7 @@ class ReportSharing < ApplicationRecord
   belongs_to :doctor, optional: true
 
   validates :share_token, presence: true, uniqueness: true
-  validates :share_type, presence: true, inclusion: { in: %w(link doctor) }
+  validates :share_type, presence: true, inclusion: { in: %w(link email doctor) }
   validates :medical_report_id, :user_id, presence: true
 
   before_validation :generate_share_token, if: :new_record?
@@ -20,7 +20,8 @@ class ReportSharing < ApplicationRecord
   end
 
   def share_link
-    Rails.application.routes.url_helpers.shared_report_url(share_token, host: 'localhost:3000')
+    frontend_url = ENV['FRONTEND_URL'] || 'http://localhost:3000'
+    "#{frontend_url}/shared-reports/#{share_token}"
   end
 
   def record_view
