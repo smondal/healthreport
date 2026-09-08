@@ -55,6 +55,16 @@ Rails.application.routes.draw do
       delete 'reports/:id', to: 'reports#destroy'
       get 'doctors/:doctor_id/prescriptions', to: 'reports#prescriptions_by_doctor'
 
+      # Report Sharing routes (auth required)
+      post 'reports/:report_id/share', to: 'report_sharings#create'
+      get 'reports/:report_id/shares', to: 'report_sharings#index_by_report'
+      get 'user/shared-reports', to: 'report_sharings#index_as_doctor'
+      get 'user/my-shares', to: 'report_sharings#my_shares'
+      post 'report-sharings/:id/revoke', to: 'report_sharings#revoke'
+      post 'report-sharings/:id/grant', to: 'report_sharings#grant'
+      delete 'report-sharings/:id', to: 'report_sharings#destroy'
+      get 'report-sharings/:id', to: 'report_sharings#show'
+
       # Quota routes (auth required)
       get 'quota-info', to: 'reports#quota_info'
 
