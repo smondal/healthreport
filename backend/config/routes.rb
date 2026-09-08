@@ -63,9 +63,25 @@ Rails.application.routes.draw do
       # Diet Plans routes (auth required)
       get 'diet-plans', to: 'diet_plans#index'
       get 'diet-plans/:id', to: 'diet_plans#show'
+      post 'diet-plans', to: 'diet_plans#create'
       patch 'diet-plans/:id', to: 'diet_plans#update'
       delete 'diet-plans/:id', to: 'diet_plans#destroy'
+      get 'diet-plans/:id/weekly-plan', to: 'diet_plans#weekly_plan'
+      get 'diet-plans/:id/nutrition-summary', to: 'diet_plans#nutrition_summary'
       get 'reports/:report_id/diet-plan', to: 'diet_plans#by_report'
+
+      # Nutrition Logs routes (auth required)
+      get 'nutrition-logs', to: 'nutrition_logs#index'
+      get 'nutrition-logs/:id', to: 'nutrition_logs#show'
+      post 'nutrition-logs', to: 'nutrition_logs#create'
+      delete 'nutrition-logs/:id', to: 'nutrition_logs#destroy'
+      get 'nutrition-logs/weekly', to: 'nutrition_logs#weekly'
+      get 'nutrition-logs/progress', to: 'nutrition_logs#progress'
+
+      # Foods database (auth required)
+      get 'foods', to: 'foods#index'
+      get 'foods/:id', to: 'foods#show'
+      get 'foods/search', to: 'foods#search'
 
       # Language Preference routes (auth required)
       get 'language-preference', to: 'language_preferences#show'

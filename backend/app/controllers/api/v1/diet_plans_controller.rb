@@ -6,148 +6,109 @@ module Api
 
       # GET /api/v1/diet-plans
       def index
-        diet_plans = current_user.diet_plans.order(created_at: :desc)
-        render json: diet_plans.map { |dp| diet_plan_json(dp) }
-      end
-
-      # GET /api/v1/family-members/:family_member_id/diet-plan
-      def by_family_member
-        family_member = current_user.family_members.find(params[:family_member_id])
-
-        # Get latest diet plan for this family member
-        diet_plan = DietPlan
-          .joins(report: :family_member)
-          .where(user_id: current_user.id, family_members: { id: family_member.id })
-          .order(created_at: :desc)
-          .first
-
-        if diet_plan
-          render json: diet_plan_detailed_json(diet_plan, 'english')
-        else
-          render json: {
-            error: 'No diet plan found',
-            message: 'Upload a medical report for this family member to generate a diet plan'
-          }, status: 404
-        end
+        diet_plans = current_user.diet_plans
+        render json: diet_plans.map { |p| format_diet_plan(p) }
       end
 
       # GET /api/v1/diet-plans/:id
       def show
-        authorize_diet_plan!(@diet_plan)
-        render json: diet_plan_detailed_json(@diet_plan, 'english')
+        render json: format_diet_plan(@diet_plan)
       end
 
-      # GET /api/v1/reports/:report_id/diet-plan
-      def by_report
-        report = MedicalReport.find(params[:report_id])
-        authorize_report!(report)
+      # POST /api/v1/diet-plans
+      def create
+        health_goal = params[:health_goal] || 'general_wellness'
+        
+        # Generate personalized diet plan
+        plan_data = DietPlanGenerator.generate_plan(current_user, health_goal)
+        
+        diet_plan = current_user.diet_plans.create!(
+          health_goal: plan_data[:health_goal],
+          daily_calories: plan_data[:daily_calories],
+          protein_target: plan_data[:protein_target],
+          carb_target: plan_data[:carb_target],
+          fat_target: plan_data[:fat_target],
+          fiber_target: plan_data[:fiber_target],
+          restrictions: plan_data[:restrictions].join(','),
+          active: true
+        )
 
-        diet_plan = current_user.diet_plans.find_by(report_id: report.id)
+        # Deactivate other plans
+        current_user.diet_plans.where.not(id: diet_plan.id).update_all(active: false)
 
-        if diet_plan
-          render json: diet_plan_detailed_json(diet_plan, 'english')
-        else
-          render json: { error: 'Diet plan not found' }, status: 404
-        end
+        render json: {
+          diet_plan: format_diet_plan(diet_plan),
+          recommendations: plan_data[:recommendations],
+          meal_plan: MealPlanService.generate_weekly_plan(plan_data)
+        }, status: :created
       end
 
       # PATCH /api/v1/diet-plans/:id
       def update
-        authorize_diet_plan!(@diet_plan)
-
-        if @diet_plan.update(diet_plan_params)
-          render json: diet_plan_detailed_json(@diet_plan)
-        else
-          render json: { errors: @diet_plan.errors.full_messages }, status: 422
-        end
+        @diet_plan.update!(diet_plan_params)
+        render json: format_diet_plan(@diet_plan)
       end
 
       # DELETE /api/v1/diet-plans/:id
       def destroy
-        authorize_diet_plan!(@diet_plan)
         @diet_plan.destroy
         render json: { message: 'Diet plan deleted' }
+      end
+
+      # GET /api/v1/diet-plans/:id/weekly-plan
+      def weekly_plan
+        diet_plan = current_user.diet_plans.find(params[:id])
+        plan = MealPlanService.generate_weekly_plan({
+          daily_calories: diet_plan.daily_calories,
+          health_goal: diet_plan.health_goal,
+          restrictions: diet_plan.restrictions&.split(',')&.map(&:strip)
+        })
+        render json: plan
+      end
+
+      # GET /api/v1/diet-plans/:id/nutrition-summary
+      def nutrition_summary
+        diet_plan = current_user.diet_plans.find(params[:id])
+        summary = {
+          daily_targets: {
+            calories: diet_plan.daily_calories,
+            protein: diet_plan.protein_target,
+            carbs: diet_plan.carb_target,
+            fat: diet_plan.fat_target,
+            fiber: diet_plan.fiber_target
+          },
+          macros: {
+            protein_percent: ((diet_plan.protein_target * 4) / diet_plan.daily_calories * 100).round(1),
+            carbs_percent: ((diet_plan.carb_target * 4) / diet_plan.daily_calories * 100).round(1),
+            fat_percent: ((diet_plan.fat_target * 9) / diet_plan.daily_calories * 100).round(1)
+          },
+          restrictions: diet_plan.restrictions&.split(',')&.map(&:strip) || []
+        }
+        render json: summary
       end
 
       private
 
       def set_diet_plan
-        @diet_plan = DietPlan.find(params[:id])
-      rescue ActiveRecord::RecordNotFound
-        render json: { error: 'Diet plan not found' }, status: 404
-      end
-
-      def authorize_diet_plan!
-        render json: { error: 'Unauthorized' }, status: 403 unless @diet_plan.user_id == current_user.id
-      end
-
-      def authorize_report!(report)
-        render json: { error: 'Unauthorized' }, status: 403 unless report.user_id == current_user.id
+        @diet_plan = current_user.diet_plans.find(params[:id])
       end
 
       def diet_plan_params
-        params.require(:diet_plan).permit(:title, :description, :difficulty_level, :health_tips)
+        params.require(:diet_plan).permit(:health_goal, :daily_calories, :restrictions)
       end
 
-      def diet_plan_json(dp)
+      def format_diet_plan(plan)
         {
-          id: dp.id,
-          title: dp.title,
-          diet_type: dp.diet_type,
-          difficulty_level: dp.difficulty_level,
-          daily_calories: dp.daily_calories,
-          report_id: dp.report_id,
-          created_at: dp.created_at
-        }
-      end
-
-      def diet_plan_detailed_json(dp, language = 'english')
-        foods_to_eat = JSON.parse(dp.foods_to_eat || '[]')
-        foods_to_avoid = JSON.parse(dp.foods_to_avoid || '[]')
-        sample_meals = JSON.parse(dp.sample_meals || '[]')
-
-        # Translate if needed
-        if language != 'english'
-          foods_to_eat = foods_to_eat.map do |food|
-            {
-              'name' => TranslationService.translate(food['name'], language),
-              'reason' => TranslationService.translate(food['reason'], language),
-              'servings_per_week' => food['servings_per_week']
-            }
-          end
-
-          foods_to_avoid = foods_to_avoid.map do |food|
-            {
-              'name' => TranslationService.translate(food['name'], language),
-              'reason' => TranslationService.translate(food['reason'], language)
-            }
-          end
-
-          sample_meals = sample_meals.map do |meal|
-            {
-              'meal_type' => TranslationService.translate(meal['meal_type'], language),
-              'description' => TranslationService.translate(meal['description'], language),
-              'calories' => meal['calories'],
-              'macros' => meal['macros']
-            }
-          end
-        end
-
-        {
-          id: dp.id,
-          title: TranslationService.translate(dp.title, language),
-          description: TranslationService.translate(dp.description, language),
-          diet_type: dp.diet_type,
-          difficulty_level: dp.difficulty_level,
-          daily_calories: dp.daily_calories,
-          macro_breakdown: JSON.parse(dp.macro_breakdown || '{}'),
-          foods_to_eat: foods_to_eat,
-          foods_to_avoid: foods_to_avoid,
-          sample_meals: sample_meals,
-          health_tips: TranslationService.translate(dp.health_tips, language),
-          created_at: dp.created_at,
-          updated_at: dp.updated_at,
-          language: language
+          id: plan.id,
+          health_goal: plan.health_goal,
+          daily_calories: plan.daily_calories,
+          protein_target: plan.protein_target,
+          carb_target: plan.carb_target,
+          fat_target: plan.fat_target,
+          fiber_target: plan.fiber_target,
+          restrictions: plan.restrictions&.split(',')&.map(&:strip) || [],
+          active: plan.active,
+          created_at: plan.created_at
         }
       end
     end
