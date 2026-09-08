@@ -62,7 +62,8 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
         setStatus(prev => ({
           ...prev,
           progress: data.progress_percent,
-          skipAiAnalysis: data.skip_ai_analysis
+          // Keep skipAiAnalysis from previous state, update only if data has it
+          skipAiAnalysis: data.skip_ai_analysis !== undefined ? data.skip_ai_analysis : prev.skipAiAnalysis
         }));
 
         if (data.status === 'completed') {
@@ -179,7 +180,14 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       }
 
       if (data.status === 'processing') {
-        setStatus({ state: 'processing', reportId: data.id, progress: 10 });
+        // For prescriptions (general type), always skip AI analysis
+        const isPrescription = selectedReportType === 'general';
+        setStatus({
+          state: 'processing',
+          reportId: data.id,
+          progress: 10,
+          skipAiAnalysis: isPrescription || data.skip_ai_analysis
+        });
       } else {
         throw new Error('Unexpected response from server');
       }
