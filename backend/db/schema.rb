@@ -174,6 +174,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
 
   create_table "medical_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "doctor_clinic"
+    t.bigint "doctor_id"
+    t.string "doctor_name"
+    t.string "doctor_phone"
+    t.datetime "extracted_at"
     t.uuid "family_member_id"
     t.string "file_key"
     t.integer "file_size"
@@ -186,6 +191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.index ["created_at"], name: "index_medical_reports_on_created_at"
+    t.index ["doctor_id"], name: "index_medical_reports_on_doctor_id"
     t.index ["family_member_id"], name: "index_medical_reports_on_family_member_id"
     t.index ["processing_status"], name: "index_medical_reports_on_processing_status"
     t.index ["user_id"], name: "index_medical_reports_on_user_id"

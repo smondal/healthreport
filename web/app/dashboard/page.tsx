@@ -8,7 +8,7 @@ import Link from 'next/link';
 import ReportUploadModal from '@/app/components/ReportUploadModal';
 import { RecentReportCard } from '@/app/components/RecentReportCard';
 import { useAuthInit } from '@/lib/useAuthInit';
-import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
+import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart, Clipboard } from 'lucide-react';
 import Header from '@/app/components/Header';
 
 interface UserStats {
@@ -229,6 +229,22 @@ export default function DashboardPage() {
                 </p>
                 <div className="flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm group-hover:gap-2 transition-all">
                   View <ArrowRight className="h-4 w-4 ml-1" />
+                </div>
+              </div>
+            </Link>
+
+            {/* Prescriptions Card */}
+            <Link href="/prescriptions" className="group">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-purple-500 dark:hover:border-purple-400 transform hover:-translate-y-1">
+                <div className="bg-purple-100 dark:bg-purple-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Clipboard className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                </div>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Prescriptions</h4>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  View prescriptions by doctor
+                </p>
+                <div className="flex items-center text-purple-600 dark:text-purple-400 font-semibold text-sm group-hover:gap-2 transition-all">
+                  Browse <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>

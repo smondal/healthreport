@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       post 'reports', to: 'reports#create'
       get 'reports', to: 'reports#index'
       get 'reports/trends', to: 'reports#trends'
+      get 'prescriptions/by-doctor', to: 'reports#prescriptions_grouped_by_doctor'
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'

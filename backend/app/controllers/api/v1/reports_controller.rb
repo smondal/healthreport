@@ -233,15 +233,31 @@ module Api
       end
 
       # GET /api/v1/doctors/:doctor_id/prescriptions
-      # Get all prescriptions linked to a specific doctor
+      # Get all prescriptions linked to a specific doctor (with pagination & filtering)
       def prescriptions_by_doctor
         doctor_id = params[:doctor_id]
+        page = (params[:page] || 1).to_i
+        per_page = 20
+
         doctor = Doctor.find(doctor_id)
 
+        # Only show prescriptions for current user
         prescriptions = MedicalReport
+          .where(user_id: current_user.id)
           .where(doctor_id: doctor_id)
           .where(report_type: 'general')
-          .order(created_at: :desc)
+
+        # Filter by date range if provided
+        if params[:from].present?
+          prescriptions = prescriptions.where('created_at >= ?', Date.parse(params[:from]))
+        end
+        if params[:to].present?
+          prescriptions = prescriptions.where('created_at <= ?', Date.parse(params[:to]))
+        end
+
+        prescriptions = prescriptions.order(created_at: :desc)
+        total = prescriptions.count
+        prescriptions = prescriptions.limit(per_page).offset((page - 1) * per_page)
 
         render json: {
           doctor: {
@@ -252,10 +268,42 @@ module Api
             specialty: doctor.specialty&.name
           },
           prescriptions: prescriptions.map { |r| prescription_json(r) },
-          total_count: prescriptions.count
+          total_count: total,
+          page: page,
+          pages: (total.to_f / per_page).ceil
         }
       rescue ActiveRecord::RecordNotFound
         render json: { error: 'Doctor not found' }, status: 404
+      rescue ArgumentError => e
+        render json: { error: 'Invalid date format. Use YYYY-MM-DD' }, status: 422
+      end
+
+      # GET /api/v1/prescriptions/by-doctor
+      # Get all prescriptions grouped by doctor for current user
+      def prescriptions_grouped_by_doctor
+        prescriptions = MedicalReport
+          .where(user_id: current_user.id)
+          .where(report_type: 'general')
+          .includes(:doctor)
+          .order(created_at: :desc)
+
+        # Group by doctor
+        grouped = {}
+        prescriptions.each do |rx|
+          doctor_key = rx.doctor_id || 'unlinked'
+          grouped[doctor_key] ||= {
+            doctor: rx.doctor ? doctor_summary(rx.doctor) : unlinked_doctor_info(rx),
+            prescriptions: []
+          }
+          grouped[doctor_key][:prescriptions] << prescription_json(rx)
+        end
+
+        render json: {
+          doctors_with_prescriptions: grouped.values,
+          total_prescriptions: prescriptions.count,
+          total_doctors: grouped.keys.select { |k| k != 'unlinked' }.count,
+          unlinked_prescriptions: grouped['unlinked']&.dig(:prescriptions)&.count || 0
+        }
       end
 
       private
@@ -410,6 +458,30 @@ module Api
           doctor_clinic: report.doctor_clinic,
           extracted_at: report.extracted_at,
           family_member: report.family_member&.name || current_user.name
+        }
+      end
+
+      def doctor_summary(doctor)
+        {
+          id: doctor.id,
+          name: doctor.name,
+          clinic: doctor.clinic_name,
+          phone: doctor.phone_number,
+          specialty: doctor.specialty&.name,
+          verified: doctor.verified,
+          rating: doctor.rating
+        }
+      end
+
+      def unlinked_doctor_info(report)
+        {
+          id: nil,
+          name: report.doctor_name || 'Unknown Doctor',
+          clinic: report.doctor_clinic || 'Not specified',
+          phone: report.doctor_phone || 'Not specified',
+          specialty: nil,
+          verified: false,
+          extracted: true
         }
       end
 
