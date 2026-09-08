@@ -117,6 +117,14 @@ Rails.application.routes.draw do
 
       # Stripe webhook (no auth required)
       post 'subscriptions/webhook', to: 'subscriptions#webhook'
+
+      # Admin routes (auth + admin required)
+      namespace :admin do
+        post 'doctors', to: 'doctors#create'
+        patch 'doctors/:id', to: 'doctors#update'
+        delete 'doctors/:id', to: 'doctors#destroy'
+        post 'doctors/bulk-import', to: 'doctors#bulk_import'
+      end
     end
   end
 end
