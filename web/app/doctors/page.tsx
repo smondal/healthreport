@@ -84,6 +84,7 @@ export default function DoctorsPage() {
 
   // Autocomplete state
   const [cities, setCities] = useState<string[]>([]);
+  const [cityStats, setCityStats] = useState<Record<string, number>>({});
   const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [filteredCities, setFilteredCities] = useState<string[]>([]);
 
@@ -210,7 +211,7 @@ export default function DoctorsPage() {
     fetchSpecialties();
   }, [token]);
 
-  // Fetch all cities for autocomplete
+  // Fetch all cities for autocomplete with statistics
   useEffect(() => {
     const fetchCities = async () => {
       if (!token) return;
@@ -226,9 +227,15 @@ export default function DoctorsPage() {
 
         if (response.ok) {
           const data = await response.json();
-          // Extract unique cities and sort them
-          const uniqueCities = Array.from(new Set(data.doctors.map((d: Doctor) => d.city))).sort() as string[];
+          // Extract unique cities and count doctors
+          const cityCount: Record<string, number> = {};
+          data.doctors.forEach((d: Doctor) => {
+            cityCount[d.city] = (cityCount[d.city] || 0) + 1;
+          });
+
+          const uniqueCities = Object.keys(cityCount).sort() as string[];
           setCities(uniqueCities);
+          setCityStats(cityCount);
         }
       } catch (err: any) {
         console.error('Fetch cities error:', err);
@@ -425,6 +432,41 @@ export default function DoctorsPage() {
             Search and connect with qualified doctors in your area
           </p>
         </div>
+
+        {/* Cities Overview Section */}
+        {cities.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <MapPin className="h-6 w-6 text-indigo-600" />
+              Browse Doctors by Location
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {cities.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => {
+                    handleSelectCity(c);
+                    handleSearch();
+                  }}
+                  className="bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-lg p-4 transition transform hover:scale-105"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-2xl">📍</span>
+                    <span className="text-sm font-bold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full">
+                      {cityStats[c] || 0}
+                    </span>
+                  </div>
+                  <p className="font-bold text-slate-900 dark:text-white text-lg text-left">
+                    {c}
+                  </p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 text-left">
+                    {cityStats[c] || 0} doctor{(cityStats[c] || 0) !== 1 ? 's' : ''} available
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Report-Based Suggestion Card */}
         {suggestedSpecialty && (

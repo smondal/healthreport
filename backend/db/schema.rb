@@ -45,9 +45,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
 
   create_table "doctors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.text "address"
+    t.string "availability_status", default: "available"
+    t.time "available_from"
+    t.time "available_to"
+    t.string "booking_platform_url"
     t.string "city", null: false
     t.string "clinic_name"
     t.datetime "created_at", null: false
+    t.string "email"
     t.string "encrypted_phone"
     t.decimal "latitude", precision: 10, scale: 8
     t.decimal "longitude", precision: 11, scale: 8
@@ -58,11 +63,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
     t.string "state", null: false
     t.datetime "updated_at", null: false
     t.boolean "verified", default: false
+    t.string "whatsapp"
     t.integer "years_of_experience", default: 0
     t.index ["city", "specialty_id"], name: "index_doctors_on_city_and_specialty_id"
     t.index ["city"], name: "index_doctors_on_city"
+    t.index ["email"], name: "index_doctors_on_email"
     t.index ["latitude", "longitude"], name: "index_doctors_on_latitude_and_longitude"
     t.index ["specialty_id"], name: "index_doctors_on_specialty_id"
+    t.index ["whatsapp"], name: "index_doctors_on_whatsapp"
   end
 
   create_table "family_members", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
