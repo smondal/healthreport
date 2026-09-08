@@ -215,8 +215,14 @@ module Api
         is_unprocessed = @report.processing_status != 'completed'
         is_prescription = @report.report_type == 'general'
 
+        Rails.logger.info("Delete Report: id=#{@report.id}, status=#{@report.processing_status}, type=#{@report.report_type}, unprocessed=#{is_unprocessed}, prescription=#{is_prescription}")
+
         unless is_unprocessed || is_prescription
-          return render json: { error: 'Can only delete unprocessed or prescription reports' }, status: 422
+          return render json: {
+            error: 'Can only delete unprocessed or prescription reports',
+            report_status: @report.processing_status,
+            report_type: @report.report_type
+          }, status: 422
         end
 
         @report.destroy!
