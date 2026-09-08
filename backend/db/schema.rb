@@ -282,6 +282,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
     t.index ["status"], name: "index_report_processing_jobs_on_status"
   end
 
+  create_table "report_sharings", force: :cascade do |t|
+    t.boolean "access_granted", default: true
+    t.datetime "created_at", null: false
+    t.string "doctor_email"
+    t.bigint "doctor_id"
+    t.datetime "last_viewed_at"
+    t.uuid "medical_report_id", null: false
+    t.text "message"
+    t.string "share_token", null: false
+    t.string "share_type", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.integer "view_count", default: 0
+    t.index ["medical_report_id", "doctor_id"], name: "index_report_sharings_on_medical_report_id_and_doctor_id"
+    t.index ["share_token"], name: "index_report_sharings_on_share_token", unique: true
+    t.index ["user_id", "doctor_id"], name: "index_report_sharings_on_user_id_and_doctor_id"
+  end
+
   create_table "report_trends", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "dates", default: [], array: true
@@ -361,6 +379,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"
   add_foreign_key "report_processing_jobs", "medical_reports", column: "report_id"
+  add_foreign_key "report_sharings", "medical_reports"
+  add_foreign_key "report_sharings", "users"
   add_foreign_key "report_trends", "users"
   add_foreign_key "subscriptions", "plans"
   add_foreign_key "subscriptions", "users"

@@ -2,8 +2,8 @@ class CreateReportSharings < ActiveRecord::Migration[8.1]
   def change
     create_table :report_sharings do |t|
       t.uuid :medical_report_id, null: false
-      t.bigint :user_id, null: false
-      t.bigint :doctor_id, null: true  # If doctor registered
+      t.uuid :user_id, null: false
+      t.bigint :doctor_id, null: true  # If doctor registered (from doctors table)
       t.string :doctor_email, null: true  # For unregistered doctors
       t.string :share_token, null: false  # Unique share link token
       t.string :share_type, null: false  # 'link' or 'doctor'
@@ -11,8 +11,6 @@ class CreateReportSharings < ActiveRecord::Migration[8.1]
       t.integer :view_count, default: 0  # Track views
       t.datetime :last_viewed_at, null: true
       t.boolean :access_granted, default: true  # Can revoke access
-      t.datetime :created_at
-      t.datetime :updated_at
 
       t.timestamps
     end
