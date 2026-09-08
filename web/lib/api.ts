@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 interface ApiOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -12,7 +12,26 @@ class ApiClient {
   async request(path: string, options: ApiOptions = {}) {
     const { method = 'GET', body, headers = {} } = options;
 
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    // Get token from auth-store (auth context storage)
+    let token = null;
+    if (typeof window !== 'undefined') {
+      try {
+        const authStore = localStorage.getItem('auth-store');
+        if (authStore) {
+          const parsed = JSON.parse(authStore);
+          token = parsed.token;
+        }
+      } catch (e) {
+        console.error('[API] Error parsing auth-store:', e);
+      }
+    }
+
+    console.log(`[API] ${method} ${path}`, {
+      hasToken: !!token,
+      tokenLength: token?.length,
+      tokenPreview: token ? token.substring(0, 20) + '...' : 'NO TOKEN'
+    });
+
     const finalHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
       ...headers,
@@ -20,6 +39,8 @@ class ApiClient {
 
     if (token) {
       finalHeaders.Authorization = `Bearer ${token}`;
+    } else {
+      console.warn('[API] WARNING: No token found in localStorage!');
     }
 
     let response = await fetch(`${this.baseURL}${path}`, {
@@ -30,7 +51,19 @@ class ApiClient {
 
     // Handle token refresh on 401
     if (response.status === 401 && token) {
-      const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+      let refreshToken = null;
+      if (typeof window !== 'undefined') {
+        try {
+          const authStore = localStorage.getItem('auth-store');
+          if (authStore) {
+            const parsed = JSON.parse(authStore);
+            refreshToken = parsed.refreshToken;
+          }
+        } catch (e) {
+          console.error('[API] Error parsing auth-store for refresh:', e);
+        }
+      }
+
       if (refreshToken) {
         try {
           const refreshResponse = await fetch(`${this.baseURL}/auth/refresh`, {
@@ -42,8 +75,16 @@ class ApiClient {
           if (refreshResponse.ok) {
             const { token: newToken, refresh_token: newRefreshToken } = await refreshResponse.json();
             if (typeof window !== 'undefined') {
-              localStorage.setItem('token', newToken);
-              localStorage.setItem('refresh_token', newRefreshToken);
+              // Update auth-store with new tokens
+              const authStore = localStorage.getItem('auth-store');
+              if (authStore) {
+                const parsed = JSON.parse(authStore);
+                localStorage.setItem('auth-store', JSON.stringify({
+                  ...parsed,
+                  token: newToken,
+                  refreshToken: newRefreshToken
+                }));
+              }
             }
 
             finalHeaders.Authorization = `Bearer ${newToken}`;

@@ -32,8 +32,16 @@ export default function FamilyMemberSelector({
   const [selectedMember, setSelectedMember] = useState<FamilyMember | null>(null);
 
   useEffect(() => {
-    if (token && isAuthenticated) {
-      fetchFamilyMembers();
+    if (isAuthenticated) {
+      if (token) {
+        fetchFamilyMembers();
+      } else {
+        // Wait for token to be available
+        const timer = setTimeout(() => {
+          setLoading(false);
+        }, 1000);
+        return () => clearTimeout(timer);
+      }
     } else {
       setLoading(false);
     }
@@ -69,6 +77,11 @@ export default function FamilyMemberSelector({
       });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Authentication failed. Please log in again.');
+        } else if (response.status === 404) {
+          throw new Error('Family members endpoint not found.');
+        }
         throw new Error(`API error: ${response.status}`);
       }
 

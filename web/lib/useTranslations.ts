@@ -28,23 +28,9 @@ export function useTranslations() {
       }
       setIsLoaded(true);
 
-      // Poll for language changes
-      const interval = setInterval(() => {
-        const current = localStorage.getItem('language_preference');
-        const previousLang = languageRef.current;
-
-        if (current) {
-          console.log('🌐 [Poll] Current localStorage:', current, '| Ref:', previousLang, '| Match:', current === previousLang);
-        }
-
-        if (current && current !== previousLang && current in translations) {
-          console.log('🌐 [Poll] CHANGE DETECTED! Updating to:', current);
-          setLanguage(current as LanguageCode);
-          languageRef.current = current as LanguageCode;
-        }
-      }, 500); // Slower polling to see logs
-
-      return () => clearInterval(interval);
+      // Language polling disabled - will implement in future
+      // TODO: Re-enable language switching feature
+      // For now, using default English language
     }
   }, []);
 

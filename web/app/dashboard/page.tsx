@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import Link from 'next/link';
-import LanguageSelector from '@/app/components/LanguageSelector';
 import ReportUploadModal from '@/app/components/ReportUploadModal';
 import { RecentReportCard } from '@/app/components/RecentReportCard';
 import { useAuthInit } from '@/lib/useAuthInit';
@@ -14,6 +13,8 @@ import Header from '@/app/components/Header';
 
 interface UserStats {
   reportsCount: number;
+  doctorCount: number;
+  familyMembersCount: number;
 }
 
 export default function DashboardPage() {
@@ -21,7 +22,7 @@ export default function DashboardPage() {
   const { user, logout, token } = useAuth();
   const { isReady, isAuthenticated } = useAuthInit();
   const { t } = useTranslations();
-  const [stats, setStats] = useState<UserStats>({ reportsCount: 0 });
+  const [stats, setStats] = useState<UserStats>({ reportsCount: 0, doctorCount: 0, familyMembersCount: 0 });
   const [loading, setLoading] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
 
@@ -33,15 +34,31 @@ export default function DashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`, {
+      // Fetch reports
+      const reportsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (response.ok) {
-        const data = await response.json();
-        setStats({ reportsCount: Array.isArray(data) ? data.length : 0 });
-      }
+      const reportsData = await reportsResponse.json();
+      const reportsCount = Array.isArray(reportsData) ? reportsData.length : 0;
+
+      // Fetch family members
+      const familyResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const familyData = familyResponse.ok ? await familyResponse.json() : { family_members: [] };
+      const familyMembersCount = (familyData.family_members || []).length;
+
+      // Fetch doctors count
+      const doctorsResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctors`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const doctorsData = doctorsResponse.ok ? await doctorsResponse.json() : [];
+      const doctorCount = Array.isArray(doctorsData) ? doctorsData.length : 0;
+
+      setStats({ reportsCount, doctorCount, familyMembersCount });
     } catch (err) {
       console.error('Failed to fetch stats:', err);
+      setStats({ reportsCount: 0, doctorCount: 0, familyMembersCount: 0 });
     } finally {
       setLoading(false);
     }
@@ -66,79 +83,56 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Consistent Header */}
-      <Header title="Welcome to HealthReport" description="Your complete health management dashboard" />
+      <Header title="Welcome to HealthReport" description="Your health dashboard" />
 
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        {/* Hero Section */}
+        {/* Hero Section - Clean & Simple */}
         <div className="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 dark:from-indigo-900 dark:via-blue-900 dark:to-cyan-900 rounded-2xl shadow-lg p-8 text-white overflow-hidden relative">
           <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -mr-48 -mt-48 blur-3xl"></div>
           <div className="relative z-10">
-            <h2 className="text-4xl md:text-5xl font-bold mb-3">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold mb-3">
               Welcome back, {user?.name?.split(' ')[0]}! 👋
             </h2>
-            <p className="text-lg text-white/90 mb-6 max-w-2xl">
-              Your health dashboard is ready. Track your medical reports, get personalized recommendations, and find the right doctors for your needs.
+            <p className="text-sm sm:text-base lg:text-lg text-white/90 mb-6 max-w-2xl">
+              Manage your medical reports and get personalized health insights.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <button
-                onClick={() => setShowUploadModal(true)}
-                className="flex items-center gap-2 px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-slate-100 transition shadow-lg"
-              >
-                <Upload className="h-5 w-5" />
-                Upload New Report
-              </button>
-              <Link
-                href="/reports"
-                className="flex items-center gap-2 px-6 py-3 bg-white/20 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/30 transition"
-              >
-                <FileText className="h-5 w-5" />
-                View All Reports
-              </Link>
-            </div>
+            <button
+              onClick={() => setShowUploadModal(true)}
+              className="flex items-center gap-2 px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-slate-100 transition shadow-lg"
+            >
+              <Upload className="h-5 w-5" />
+              Upload New Report
+            </button>
           </div>
         </div>
 
         {/* Recent Report Card */}
         <RecentReportCard />
 
-        {/* Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-blue-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 dark:text-slate-400 font-medium mb-1">Medical Reports</p>
-                <p className="text-4xl font-bold text-slate-900 dark:text-white">
-                  {loading ? '...' : stats.reportsCount}
-                </p>
-              </div>
-              <div className="bg-blue-100 dark:bg-blue-900/30 p-4 rounded-lg">
-                <FileText className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
+        {/* Quick Stats - Clean & Simple */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          {/* Reports Card */}
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+            <p className="text-slate-600 dark:text-slate-400 text-sm font-medium mb-2">Reports Uploaded</p>
+            <p className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {loading ? '...' : stats.reportsCount}
+            </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-green-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 dark:text-slate-400 font-medium mb-1">Available Doctors</p>
-                <p className="text-4xl font-bold text-slate-900 dark:text-white">5+</p>
-              </div>
-              <div className="bg-green-100 dark:bg-green-900/30 p-4 rounded-lg">
-                <Stethoscope className="h-8 w-8 text-green-600 dark:text-green-400" />
-              </div>
-            </div>
+          {/* Doctors Card */}
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6 border-l-4 border-green-500">
+            <p className="text-slate-600 dark:text-slate-400 text-sm font-medium mb-2">Available Doctors</p>
+            <p className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {loading ? '...' : stats.doctorCount}
+            </p>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-purple-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 dark:text-slate-400 font-medium mb-1">Health Profile</p>
-                <p className="text-4xl font-bold text-slate-900 dark:text-white">Active</p>
-              </div>
-              <div className="bg-purple-100 dark:bg-purple-900/30 p-4 rounded-lg">
-                <CheckCircle className="h-8 w-8 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
+          {/* Family Members Card */}
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+            <p className="text-slate-600 dark:text-slate-400 text-sm font-medium mb-2">Family Members</p>
+            <p className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {loading ? '...' : stats.familyMembersCount}
+            </p>
           </div>
         </div>
 
@@ -155,102 +149,86 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Main Features Grid */}
+        {/* Key Features Grid - No Duplicates */}
         <div>
-          <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Explore Features</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Health Recommendations Card */}
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Quick Access</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+            {/* Reports Card */}
             <Link href="/reports" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-indigo-500 dark:hover:border-indigo-400">
-                <div className="bg-indigo-100 dark:bg-indigo-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Sparkles className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Get Recommendations</h4>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  View AI-powered health recommendations and personalized insights from your reports
-                </p>
-                <div className="flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  View Recommendations <ArrowRight className="h-4 w-4 ml-1" />
-                </div>
-              </div>
-            </Link>
-
-            {/* View Reports Card */}
-            <Link href="/reports" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1blue-500 dark:hover:border-blue-400 transform hover:-translate-y-1">
                 <div className="bg-blue-100 dark:bg-blue-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <FileText className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Your Reports</h4>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Reports</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  View all your uploaded reports and detailed health analysis
+                  View and manage all your medical reports
                 </p>
                 <div className="flex items-center text-blue-600 dark:text-blue-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  View Reports <ArrowRight className="h-4 w-4 ml-1" />
+                  Open <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
 
-            {/* Health Trends Card */}
+            {/* Trends Card */}
             <Link href="/reports/trends" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-green-500 dark:hover:border-green-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1green-500 dark:hover:border-green-400">
                 <div className="bg-green-100 dark:bg-green-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
                 </div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Health Trends</h4>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Trends</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Track your health metrics over time and visualize trends
+                  Track health metrics over time
                 </p>
                 <div className="flex items-center text-green-600 dark:text-green-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  View Trends <ArrowRight className="h-4 w-4 ml-1" />
+                  View <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
 
-            {/* Diet Plan Card */}
-            <Link href="/reports" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-orange-500 dark:hover:border-orange-400">
+            {/* Diet Plans Card */}
+            <Link href="/diet" className="group">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1orange-500 dark:hover:border-orange-400">
                 <div className="bg-orange-100 dark:bg-orange-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Utensils className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                 </div>
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Diet Plans</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Get personalized nutrition recommendations based on your health
+                  Get personalized nutrition plans
                 </p>
                 <div className="flex items-center text-orange-600 dark:text-orange-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  View Plans <ArrowRight className="h-4 w-4 ml-1" />
+                  Explore <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
 
-            {/* Find Doctors Card */}
+            {/* Doctors Card */}
             <Link href="/doctors" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-red-500 dark:hover:border-red-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1red-500 dark:hover:border-red-400">
                 <div className="bg-red-100 dark:bg-red-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Stethoscope className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Find Doctors</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Discover specialists based on your health condition and location
+                  Find specialists near you
                 </p>
                 <div className="flex items-center text-red-600 dark:text-red-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  Find Now <ArrowRight className="h-4 w-4 ml-1" />
+                  Search <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
 
-            {/* Profile Card */}
-            <Link href="/profile" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-violet-500 dark:hover:border-violet-400">
-                <div className="bg-violet-100 dark:bg-violet-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <User className="h-6 w-6 text-violet-600 dark:text-violet-400" />
+            {/* Recommendations Card */}
+            <Link href="/reports" className="group">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1indigo-500 dark:hover:border-indigo-400">
+                <div className="bg-indigo-100 dark:bg-indigo-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Sparkles className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
                 </div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">My Profile</h4>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Recommendations</h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Manage your personal health information and preferences
+                  Get personalized health recommendations
                 </p>
-                <div className="flex items-center text-violet-600 dark:text-violet-400 font-semibold text-sm group-hover:gap-2 transition-all">
-                  Edit Profile <ArrowRight className="h-4 w-4 ml-1" />
+                <div className="flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm group-hover:gap-2 transition-all">
+                  View <ArrowRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
             </Link>
@@ -315,63 +293,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Health Stats Summary */}
-        <div className="mt-8 bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-xl p-8 border border-slate-200 dark:border-slate-600">
-          <div className="flex items-center gap-3 mb-6">
-            <Heart className="h-8 w-8 text-red-500" />
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Your Health Overview</h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            {/* Stat 1 */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
-              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-2">{stats.reportsCount}</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Medical Reports Uploaded</p>
-              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">Ready for analysis</p>
-            </div>
-
-            {/* Stat 2 */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
-              <p className="text-3xl font-bold text-green-600 dark:text-green-400 mb-2">5+</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Specialist Doctors</p>
-              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">Available to consult</p>
-            </div>
-
-            {/* Stat 3 */}
-            <div className="bg-white dark:bg-slate-800 rounded-lg p-4 text-center">
-              <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">10+</p>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Medical Specialties</p>
-              <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">To explore</p>
-            </div>
-          </div>
-
-          <p className="text-slate-600 dark:text-slate-300 mb-4">
-            You're on track with your health journey. Continue uploading reports to get personalized insights and recommendations from our AI-powered system.
-          </p>
-
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/reports"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all"
-            >
-              <FileText className="h-5 w-5" />
-              View All Reports
-            </Link>
-            <Link
-              href="/doctors"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all"
-            >
-              <Stethoscope className="h-5 w-5" />
-              Find Doctors
-            </Link>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center py-8 text-slate-600 dark:text-slate-400 text-sm">
-          <p>HealthReport © 2026 | Your health, our priority</p>
-          <p className="mt-2">Questions? Contact our support team</p>
-        </div>
       </div>
 
       {/* Upload Modal */}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import Header from '@/app/components/Header';
@@ -26,6 +27,7 @@ export default function FamilyPage() {
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     relationship: 'self',
@@ -71,17 +73,18 @@ export default function FamilyPage() {
     if (!formData.name.trim()) return;
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ family_member: formData }),
-        }
-      );
+      const url = editingId
+        ? `${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members/${editingId}`
+        : `${process.env.NEXT_PUBLIC_API_URL}/api/v1/family-members`;
+
+      const response = await fetch(url, {
+        method: editingId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ family_member: formData }),
+      });
 
       if (response.ok) {
         setFormData({
@@ -92,11 +95,24 @@ export default function FamilyPage() {
           blood_type: '',
         });
         setShowAddForm(false);
+        setEditingId(null);
         fetchFamilyMembers();
       }
     } catch (err) {
-      console.error('Failed to add family member:', err);
+      console.error('Failed to save family member:', err);
     }
+  };
+
+  const handleEditMember = (member: FamilyMember) => {
+    setFormData({
+      name: member.name,
+      relationship: member.relationship,
+      date_of_birth: '',
+      gender: member.gender || '',
+      blood_type: member.blood_type || '',
+    });
+    setEditingId(member.id);
+    setShowAddForm(true);
   };
 
   const handleDeleteMember = async (memberId: string) => {
@@ -149,11 +165,11 @@ export default function FamilyPage() {
           </button>
         </div>
 
-        {/* Add Member Form */}
+        {/* Add/Edit Member Form */}
         {showAddForm && (
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 mb-8 border border-slate-200 dark:border-slate-700">
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
-              Add New Family Member
+              {editingId ? 'Edit Family Member' : 'Add New Family Member'}
             </h3>
             <form onSubmit={handleAddMember} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -248,11 +264,21 @@ export default function FamilyPage() {
                   type="submit"
                   className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
                 >
-                  Add Member
+                  {editingId ? 'Update Member' : 'Add Member'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowAddForm(false)}
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setEditingId(null);
+                    setFormData({
+                      name: '',
+                      relationship: 'self',
+                      date_of_birth: '',
+                      gender: '',
+                      blood_type: '',
+                    });
+                  }}
                   className="px-6 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition"
                 >
                   Cancel
@@ -269,11 +295,11 @@ export default function FamilyPage() {
             <p className="text-slate-600 dark:text-slate-400 mt-4">Loading family members...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {members.map((member) => (
               <div
                 key={member.id}
-                className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition"
+                className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition h-full flex flex-col"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between mb-4">
@@ -295,18 +321,28 @@ export default function FamilyPage() {
                       </p>
                     </div>
                   </div>
-                  {!member.is_primary && (
+                  <div className="flex gap-2">
                     <button
-                      onClick={() => handleDeleteMember(member.id)}
-                      className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
+                      onClick={() => handleEditMember(member)}
+                      className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition"
+                      title="Edit"
                     >
-                      <Trash2 className="h-5 w-5" />
+                      <Edit2 className="h-5 w-5" />
                     </button>
-                  )}
+                    {!member.is_primary && (
+                      <button
+                        onClick={() => handleDeleteMember(member.id)}
+                        className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Info */}
-                <div className="space-y-3">
+                <div className="space-y-3 flex-1">
                   {member.age && (
                     <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
                       <Calendar className="h-4 w-4" />
@@ -328,9 +364,12 @@ export default function FamilyPage() {
 
                 {/* View Reports Button */}
                 {member.reports_count > 0 && (
-                  <button className="w-full mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition">
+                  <Link
+                    href={`/reports?member=${member.id}`}
+                    className="w-full inline-block mt-6 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition text-center"
+                  >
                     View Reports & Trends
-                  </button>
+                  </Link>
                 )}
               </div>
             ))}

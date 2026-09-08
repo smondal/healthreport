@@ -6,7 +6,6 @@ import { ArrowRight, Upload, Leaf, Apple, Utensils, Flame, Users, ChevronDown } 
 import { useTranslations } from '@/lib/useTranslations';
 import { useAuth } from '@/lib/auth';
 import Header from '@/app/components/Header';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface DietPlan {
   id: string;

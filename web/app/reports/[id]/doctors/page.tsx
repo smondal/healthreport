@@ -17,7 +17,6 @@ import {
   ArrowRight,
   Stethoscope,
 } from 'lucide-react';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 // TypeScript Interfaces
 interface Specialty {
@@ -203,21 +202,11 @@ export default function ReportDoctorRecommendationsPage() {
             >
               {t('yourReports')}
             </Link>
-            <LanguageSelector />
           </div>
         </div>
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Back Button */}
-        <Link
-          href={`/reports/${params.id}`}
-          className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium mb-8 inline-flex items-center gap-2"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          Back to Report
-        </Link>
-
         {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-3">

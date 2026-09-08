@@ -1,114 +1,158 @@
-class RAGRetriever
-  # Retrieve relevant medical knowledge articles based on findings
-  # Returns structured knowledge context for AI prompts
-
-  def self.retrieve_for_findings(findings, limit: 10)
-    queries = extract_queries_from_findings(findings)
-    knowledge = retrieve_by_queries(queries, limit)
-    format_for_prompt(knowledge)
+class RagRetriever
+  # Retrieve medical knowledge for specific lab findings
+  # @param findings [Array<Hash>] Lab findings with test_name, value, unit
+  # @param limit [Integer] Number of articles to retrieve
+  # @return [String] Formatted context for AI prompt
+  def self.retrieve_for_findings(findings, limit: 5)
+    # Build query from findings
+    test_names = findings.map { |f| f['test_name'] || f[:test_name] }.compact.join(", ")
+    articles = retrieve_relevant_knowledge(test_names, limit:)
+    build_context(articles)
+  rescue => e
+    Rails.logger.warn("RAG retriever error: #{e.message}")
+    ""
   end
 
-  def self.retrieve_for_analysis(report_analysis, limit: 10)
-    queries = extract_queries_from_analysis(report_analysis)
-    knowledge = retrieve_by_queries(queries, limit)
-    format_for_prompt(knowledge)
+  # Search for relevant medical knowledge articles based on findings
+  # @param query [String] Lab findings or medical data to search for
+  # @param limit [Integer] Number of articles to retrieve
+  # @return [Array<Hash>] Relevant medical knowledge articles
+  def self.retrieve_relevant_knowledge(query, limit: 5)
+    # If no embedding available, return empty array (will use default analysis)
+    return [] if query.blank?
+
+    # Try to get embedding for the query
+    begin
+      embedding = generate_embedding(query)
+      
+      # If we have embeddings, search similar articles
+      if embedding.present?
+        search_articles_by_embedding(embedding, limit)
+      else
+        search_articles_by_keyword(query, limit)
+      end
+    rescue => e
+      Rails.logger.warn("RAG retriever error: #{e.message}")
+      # Fallback to keyword search
+      search_articles_by_keyword(query, limit)
+    end
   end
 
-  private
+  # Generate embedding for text using Claude (or fallback to semantic search)
+  # @param text [String] Text to embed
+  # @return [Array<Float>] Embedding vector or nil
+  def self.generate_embedding(text)
+    return nil if text.blank?
 
-  def self.extract_queries_from_findings(findings)
-    # Extract keywords from test names and conditions
-    queries = []
-
-    if findings.is_a?(Array)
-      findings.each do |finding|
-        if finding.is_a?(Hash)
-          queries << finding['test_name'] if finding['test_name']
-          queries << finding['status'] if finding['status']
-        end
+    # Use Claude API if available
+    if ENV['ANTHROPIC_API_KEY'].present?
+      begin
+        # For now, use a simpler approach - Claude doesn't have native embeddings
+        # We'll use keyword-based search instead
+        nil
+      rescue => e
+        Rails.logger.warn("Failed to generate embedding: #{e.message}")
+        nil
       end
     end
-
-    queries.compact.uniq.take(5)
+  rescue => e
+    Rails.logger.warn("Embedding generation failed: #{e.message}")
+    nil
   end
 
-  def self.extract_queries_from_analysis(analysis)
-    # Extract keywords from analysis summary and conditions
-    queries = []
+  # Search articles by embedding similarity (used on Supabase with pgvector)
+  # @param embedding [Array<Float>] Query embedding
+  # @param limit [Integer] Number of results
+  # @return [Array<Hash>] Relevant articles
+  def self.search_articles_by_embedding(embedding, limit)
+    # Convert embedding to pgvector format if needed
+    return [] if embedding.blank?
 
-    if analysis.is_a?(Hash)
-      # Get condition names if available
-      if analysis['possible_conditions'].is_a?(Array)
-        analysis['possible_conditions'].each do |condition|
-          queries << condition['name'] if condition.is_a?(Hash) && condition['name']
-          queries << condition['condition'] if condition.is_a?(Hash) && condition['condition']
-        end
-      end
-
-      # Get keywords from summary
-      if analysis['summary']
-        keywords = extract_keywords(analysis['summary'])
-        queries.concat(keywords)
-      end
+    begin
+      articles = MedicalKnowledge.verified
+        .search_similar(embedding, limit:, threshold: 0.5)
+        .map { |article| format_article(article) }
+      
+      Rails.logger.info("Found #{articles.length} relevant articles via embedding")
+      articles
+    rescue => e
+      Rails.logger.warn("Embedding search failed: #{e.message}, falling back to keyword search")
+      []
     end
-
-    queries.compact.uniq.take(5)
   end
 
-  def self.extract_keywords(text)
-    # Extract important medical keywords from text
-    medical_keywords = {
-      'diabetes' => 'diabetes',
-      'hypertension' => 'hypertension',
-      'heart' => 'cardiovascular',
-      'anemia' => 'anemia',
-      'thyroid' => 'thyroid',
-      'kidney' => 'kidney',
-      'glucose' => 'diabetes',
-      'cholesterol' => 'cholesterol',
-      'blood pressure' => 'hypertension',
-      'hemoglobin' => 'anemia'
+  # Keyword-based search for articles (local fallback)
+  # @param query [String] Search query
+  # @param limit [Integer] Number of results
+  # @return [Array<Hash>] Relevant articles
+  def self.search_articles_by_keyword(query, limit)
+    return [] if query.blank?
+
+    begin
+      # Search by category and content keywords
+      keywords = extract_keywords(query)
+      
+      articles = MedicalKnowledge.verified
+        .where("content ILIKE ? OR title ILIKE ?", "%#{keywords.first}%", "%#{keywords.first}%")
+        .limit(limit)
+        .map { |article| format_article(article) }
+      
+      Rails.logger.info("Found #{articles.length} relevant articles via keywords")
+      articles
+    rescue => e
+      Rails.logger.warn("Keyword search failed: #{e.message}")
+      []
+    end
+  end
+
+  # Format article for inclusion in AI prompt
+  # @param article [MedicalKnowledge] Article record
+  # @return [Hash] Formatted article
+  def self.format_article(article)
+    {
+      title: article.title,
+      category: article.category,
+      content: article.content,
+      source: article.source,
+      verified: article.verified_by.present?,
+      tags: article.tags
     }
+  end
 
+  # Extract key terms from medical findings
+  # @param text [String] Raw medical findings
+  # @return [Array<String>] Extracted keywords
+  def self.extract_keywords(text)
+    return [] if text.blank?
+
+    # Extract common medical test names and conditions
     keywords = []
-    medical_keywords.each do |pattern, keyword|
-      keywords << keyword if text.downcase.include?(pattern)
-    end
-
-    keywords.uniq
+    
+    # Look for test names
+    test_names = %w[HbA1c glucose hemoglobin hematocrit creatinine bilirubin ALT AST cholesterol triglycerides platelet RBC WBC]
+    keywords += test_names.select { |test| text.include?(test) }
+    
+    # If no test names found, use first few words
+    keywords = text.split.first(3) if keywords.empty?
+    
+    keywords
   end
 
-  def self.retrieve_by_queries(queries, limit)
-    return [] if queries.blank?
+  # Build context string for AI analysis
+  # @param articles [Array<Hash>] Retrieved articles
+  # @return [String] Formatted context for prompt
+  def self.build_context(articles)
+    return "" if articles.empty?
 
-    # Search by tags first (most relevant)
-    by_tags = MedicalKnowledge
-      .search_by_tags(queries)
-      .limit(limit / 2)
-
-    # Search by keyword as fallback
-    by_keyword = MedicalKnowledge
-      .search_by_keyword(queries.first)
-      .where.not(id: by_tags.map(&:id))
-      .limit(limit - by_tags.count)
-
-    (by_tags + by_keyword).uniq.take(limit)
-  end
-
-  def self.format_for_prompt(knowledge_articles)
-    # Format articles for inclusion in AI prompt
-    return "" if knowledge_articles.blank?
-
-    formatted = "## Medical Knowledge Context (from trusted sources):\n\n"
-
-    knowledge_articles.each_with_index do |article, index|
-      formatted += "### #{index + 1}. #{article.title}\n"
-      formatted += "**Source:** #{article.source.name if article.source}\n"
-      formatted += "**Category:** #{article.category}\n"
-      formatted += "**Tags:** #{article.tags.join(', ')}\n\n"
-      formatted += "#{article.content}\n\n"
+    context = "## Medical Knowledge Base Context\n\n"
+    context += "The following information from medical sources may be relevant:\n\n"
+    
+    articles.each_with_index do |article, index|
+      context += "### #{index + 1}. #{article[:title]} (#{article[:source]})\n"
+      context += "**Category:** #{article[:category]}\n"
+      context += "#{article[:content]}\n\n"
     end
-
-    formatted
+    
+    context
   end
 end

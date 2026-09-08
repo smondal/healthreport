@@ -7,7 +7,7 @@
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins ENV.fetch('CORS_ORIGINS', 'localhost:3001,localhost:3002,localhost:19000').split(',')
+    origins ENV.fetch('CORS_ORIGINS', 'localhost:3000,localhost:3001,localhost:3002,localhost:19000').split(',')
 
     resource "*",
       headers: :any,

@@ -161,14 +161,25 @@ export default function ProfilePage() {
       setIsLoading(true);
       const response = await apiClient.get('/profile');
 
+      console.log('Profile response:', response);
+
+      // Handle user profile
       if (response.user) {
         setUserProfile(response.user);
         setProfileForm({
           name: response.user.name || '',
           email: response.user.email || '',
         });
+      } else if (user) {
+        // Fallback to auth context user data
+        setUserProfile(user);
+        setProfileForm({
+          name: user.name || '',
+          email: user.email || '',
+        });
       }
 
+      // Handle health profile
       if (response.health_profile) {
         setHealthProfile(response.health_profile);
         setProfileForm((prev) => ({
@@ -194,8 +205,21 @@ export default function ProfilePage() {
         }));
       }
     } catch (error: any) {
-      addNotification('error', 'Failed to load profile data');
-      console.error('Error fetching profile:', error);
+      console.error('Error fetching profile:', {
+        status: error?.response?.status,
+        statusText: error?.response?.statusText,
+        data: error?.response?.data,
+        message: error?.message,
+      });
+
+      // Still allow profile page to load with empty/default data
+      if (user) {
+        setUserProfile(user);
+        setProfileForm({
+          name: user.name || '',
+          email: user.email || '',
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -261,7 +285,9 @@ export default function ProfilePage() {
       setIsEditing(false);
       addNotification('success', 'Profile updated successfully!');
     } catch (error: any) {
-      addNotification('error', error.error || 'Failed to update profile');
+      console.error('Profile update error:', error);
+      const errorMsg = error?.response?.data?.errors?.[0] || error?.message || error?.error || 'Failed to update profile';
+      addNotification('error', errorMsg);
     } finally {
       setIsSaving(false);
     }
@@ -285,16 +311,18 @@ export default function ProfilePage() {
 
     try {
       setIsSaving(true);
-      // This would typically go to a separate endpoint
-      // await apiClient.post('/auth/change-password', {
-      //   old_password: passwordForm.oldPassword,
-      //   new_password: passwordForm.newPassword,
-      // });
+      await apiClient.post('/auth/change-password', {
+        auth: {
+          old_password: passwordForm.oldPassword,
+          new_password: passwordForm.newPassword,
+          new_password_confirmation: passwordForm.confirmPassword,
+        },
+      });
 
       addNotification('success', 'Password changed successfully!');
       setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
     } catch (error: any) {
-      addNotification('error', 'Failed to change password');
+      addNotification('error', error.error || 'Failed to change password');
     } finally {
       setIsSaving(false);
     }
@@ -955,11 +983,30 @@ export default function ProfilePage() {
                     {/* Save Preferences Button */}
                     <div className="flex gap-3">
                       <button
-                        onClick={() => addNotification('success', 'Preferences updated successfully!')}
-                        className="flex items-center gap-2 px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+                        onClick={async () => {
+                          try {
+                            setIsSaving(true);
+                            await apiClient.patch('/profile/preferences', {
+                              preferences: {
+                                notifications_enabled: preferences.notificationsEnabled,
+                                weekly_digest: preferences.weeklyDigest,
+                                report_updates: preferences.reportUpdates,
+                                ai_analysis_consent: preferences.aiAnalysisConsent,
+                                data_storage_consent: preferences.dataStorageConsent,
+                              },
+                            });
+                            addNotification('success', 'Preferences updated successfully!');
+                          } catch (error: any) {
+                            addNotification('error', 'Failed to save preferences');
+                          } finally {
+                            setIsSaving(false);
+                          }
+                        }}
+                        disabled={isSaving}
+                        className="flex items-center gap-2 px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-lg transition"
                       >
                         <Save className="h-4 w-4" />
-                        Save Preferences
+                        {isSaving ? 'Saving...' : 'Save Preferences'}
                       </button>
                     </div>
                   </div>

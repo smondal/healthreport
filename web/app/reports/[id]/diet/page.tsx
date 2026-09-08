@@ -6,7 +6,6 @@ import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import { ArrowLeft, Upload, Leaf, Apple, Utensils, Flame, ShoppingCart, Clock, AlertCircle, ChevronDown } from 'lucide-react';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface DietPlan {
   id: string;
@@ -160,18 +159,6 @@ export default function ReportDietPage() {
             <Link href="/reports" className="text-slate-600 hover:text-emerald-600 font-medium transition">
               Reports
             </Link>
-            <LanguageSelector />
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Back button */}
-        <Link
-          href={`/reports/${params.id}`}
-          className="text-emerald-600 hover:text-emerald-700 font-medium mb-8 inline-flex items-center gap-2 transition"
-        >
-          <ArrowLeft className="h-4 w-4" />
           Back to Report
         </Link>
 

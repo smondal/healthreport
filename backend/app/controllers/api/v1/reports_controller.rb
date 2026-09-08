@@ -2,7 +2,7 @@ module Api
   module V1
     class ReportsController < ApplicationController
       before_action :authenticate_request!, except: []
-      before_action :set_report, only: [:show, :status, :dashboard, :destroy]
+      before_action :set_report, only: [:show, :status, :dashboard, :destroy, :download]
 
       # POST /api/v1/reports
       # Upload a medical report
@@ -41,6 +41,9 @@ module Api
         file_key = "reports/#{SecureRandom.uuid}/#{params[:file].original_filename}"
 
         # Create medical_report record with file_key and family_member_id
+        # Accept both camelCase (reportType) and snake_case (report_type)
+        report_type = params[:report_type] || params[:reportType] || 'general'
+
         @report = current_user.medical_reports.build(
           filename: params[:file].original_filename,
           file_key: file_key,
@@ -49,6 +52,22 @@ module Api
           processing_status: 'pending'
         )
         @report.family_member_id = family_member_id
+
+        # Explicitly assign enum value
+        @report.report_type = report_type if report_type.present?
+
+        # Check quota for non-prescription reports (skip check for prescriptions since they don't use AI)
+        if @report.report_type != 'general' && !current_user.can_analyze_report?
+          return render json: {
+            error: 'Monthly analysis quota exceeded',
+            quota_limit: current_user.get_monthly_quota_limit,
+            quota_used: current_user.analyses_used_this_month,
+            subscription_tier: current_user.subscription_tier,
+            message: "You've reached your #{current_user.get_monthly_quota_limit} analyses per month limit (#{current_user.subscription_tier} plan). Upgrade to analyze more reports.",
+            upgrade_url: '/upgrade'
+          }, status: 429
+        end
+
         @report.save!
 
         # Store file to R2
@@ -86,20 +105,69 @@ module Api
         authorize_report!(@report)
         job = @report.report_processing_jobs.order(created_at: :desc).first
 
+        # Check if this is a prescription (will skip AI analysis)
+        is_prescription = @report.report_type == 'general' || @report.report_type.nil? || @report.report_type.blank?
+
         if job
           render json: {
             id: @report.id,
             status: @report.processing_status,
             progress_percent: calculate_progress(job),
-            error: @report.processing_error
+            error: @report.processing_error,
+            skip_ai_analysis: is_prescription,
+            quota_usage: current_user.quota_usage_percent,
+            monthly_cost: current_user.monthly_api_cost,
+            total_cost: current_user.total_api_cost
           }
         else
           render json: {
             id: @report.id,
             status: @report.processing_status,
             progress_percent: @report.processing_status == 'completed' ? 100 : 0,
-            error: @report.processing_error
+            error: @report.processing_error,
+            skip_ai_analysis: is_prescription,
+            quota_usage: current_user.quota_usage_percent,
+            monthly_cost: current_user.monthly_api_cost,
+            total_cost: current_user.total_api_cost
           }
+        end
+      end
+
+      # GET /api/v1/quota-info
+      # Get user's quota and cost information
+      def quota_info
+        current_user.reset_quota_if_needed
+
+        render json: {
+          subscription_tier: current_user.subscription_tier,
+          quota_limit: current_user.get_monthly_quota_limit,
+          analyses_used_this_month: current_user.analyses_used_this_month,
+          quota_usage_percent: current_user.quota_usage_percent,
+          monthly_api_cost: current_user.monthly_api_cost.round(2),
+          total_api_cost: current_user.total_api_cost.round(2),
+          cost_threshold_exceeded: current_user.quota_exceeded_at.present?
+        }
+      end
+
+      # GET /api/v1/reports/:id/download
+      # Download report file
+      def download
+        begin
+          authorize_report!(@report)
+          file_content = R2Client.get(@report.file_key)
+
+          # Set response headers for file download
+          response.headers['Content-Type'] = @report.mime_type || 'application/octet-stream'
+          response.headers['Content-Disposition'] = "attachment; filename=\"#{@report.filename}\""
+          response.headers['Content-Length'] = file_content.bytesize.to_s
+          response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+
+          # Write binary data directly to response
+          self.response_body = file_content
+        rescue StandardError => e
+          Rails.logger.error("Download Error: #{e.class} - #{e.message}")
+          Rails.logger.error("Backtrace: #{e.backtrace.join("\n")}")
+          render json: { error: e.message }, status: 500
         end
       end
 
@@ -273,17 +341,24 @@ module Api
           filename: report.filename,
           uploaded_at: report.created_at,
           status: report.processing_status,
-          findings_count: report.report_findings.count
+          findings_count: report.report_findings.count,
+          family_member_id: report.family_member_id,
+          family_member_name: report.family_member&.name || current_user.name,
+          report_type: report.report_type || 'general'
         }
       end
 
       def report_detail_json(report)
+        is_prescription = report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
         {
           id: report.id,
           filename: report.filename,
           uploaded_at: report.created_at,
           status: report.processing_status,
           file_size: report.file_size,
+          report_type: report.report_type || 'general',
+          has_analysis: report.report_analysis.present?,
+          analysis_skipped: is_prescription || !report.report_analysis.present?,
           findings: report.report_findings.map { |f| finding_json(f) }
         }
       end
@@ -302,6 +377,9 @@ module Api
       def dashboard_json(report, language = 'english')
         findings = report.report_findings
         trends_data = report.user.report_trends.where(test_name: findings.pluck(:test_name))
+        # Check if analysis was skipped (for prescriptions)
+        is_prescription = report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
+        analysis_skipped = is_prescription || !report.report_analysis.present?
 
         {
           report: {
@@ -309,7 +387,9 @@ module Api
             uploaded_at: report.created_at,
             filename: report.filename,
             file_size: report.file_size,
-            processing_completed_at: report.processed_at
+            processing_completed_at: report.processed_at,
+            report_type: report.report_type || 'general',
+            analysis_skipped: analysis_skipped
           },
           findings: findings.map { |f| finding_json(f, language) },
           trends: trends_data.map { |t| trend_json(t, language) }.compact,

@@ -23,7 +23,6 @@ import {
   TrendingDown,
   ArrowLeft,
 } from 'lucide-react';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 // TypeScript Interfaces
 interface Recommendation {
@@ -373,18 +372,6 @@ export default function RecommendationsPage() {
             <Link href="/profile" className="text-slate-600 hover:text-indigo-600 font-medium transition">
               {t('profile')}
             </Link>
-            <LanguageSelector />
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Back button */}
-        <Link
-          href={`/reports/${params.id}`}
-          className="text-indigo-600 hover:text-indigo-700 font-medium mb-8 inline-flex items-center gap-2 transition"
-        >
-          <ArrowLeft className="h-4 w-4" />
           {t('back')}
         </Link>
 

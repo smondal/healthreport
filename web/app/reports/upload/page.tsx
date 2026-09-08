@@ -12,6 +12,7 @@ interface UploadStatus {
   progress?: number;
   reportId?: string;
   error?: string;
+  skipAiAnalysis?: boolean;
 }
 
 export default function ReportUploadPage() {
@@ -48,7 +49,8 @@ export default function ReportUploadPage() {
         const data = await response.json();
         setStatus(prev => ({
           ...prev,
-          progress: data.progress_percent
+          progress: data.progress_percent,
+          skipAiAnalysis: data.skip_ai_analysis
         }));
 
         if (data.status === 'completed') {
@@ -331,7 +333,7 @@ export default function ReportUploadPage() {
                   Processing Your Report
                 </h2>
                 <p className="text-sm text-blue-800 dark:text-blue-300 mb-4">
-                  Analyzing medical data using AI...
+                  {status.skipAiAnalysis ? 'Saving your prescription...' : 'Analyzing medical data using AI...'}
                 </p>
                 <div className="w-full bg-blue-200 dark:bg-blue-900 rounded-full h-3 max-w-xs mx-auto">
                   <div
@@ -355,7 +357,7 @@ export default function ReportUploadPage() {
                   Report Processed Successfully!
                 </h2>
                 <p className="text-sm text-green-800 dark:text-green-300">
-                  Your report has been analyzed. Redirecting...
+                  {status.skipAiAnalysis ? 'Your prescription has been saved. Redirecting...' : 'Your report has been analyzed. Redirecting...'}
                 </p>
               </div>
             </div>

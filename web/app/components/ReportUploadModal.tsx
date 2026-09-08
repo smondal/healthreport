@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { X, Upload, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Upload, CheckCircle, AlertCircle, Beaker, ImageIcon, FileStack } from 'lucide-react';
 import FamilyMemberSelector from './FamilyMemberSelector';
 
 interface UploadStatus {
@@ -11,6 +11,7 @@ interface UploadStatus {
   progress?: number;
   reportId?: string;
   error?: string;
+  skipAiAnalysis?: boolean;
 }
 
 interface ReportUploadModalProps {
@@ -25,6 +26,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFamilyMemberId, setSelectedFamilyMemberId] = useState<string>('');
+  const [selectedReportType, setSelectedReportType] = useState<string>('');
   const [status, setStatus] = useState<UploadStatus>({ state: 'idle' });
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -33,6 +35,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
     if (isOpen) {
       console.log('Modal opened, resetting state');
       setSelectedFile(null);
+      setSelectedReportType('');
       setStatus({ state: 'idle' });
       // Reset file input
       if (fileInputRef.current) {
@@ -58,7 +61,8 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
         const data = await response.json();
         setStatus(prev => ({
           ...prev,
-          progress: data.progress_percent
+          progress: data.progress_percent,
+          skipAiAnalysis: data.skip_ai_analysis
         }));
 
         if (data.status === 'completed') {
@@ -145,11 +149,15 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       const formData = new FormData();
       formData.append('file', selectedFile);
       formData.append('family_member_id', selectedFamilyMemberId);
+      if (selectedReportType) {
+        formData.append('report_type', selectedReportType);
+      }
 
       console.log('Uploading report:', {
         fileName: selectedFile.name,
         fileSize: selectedFile.size,
-        familyMemberId: selectedFamilyMemberId
+        familyMemberId: selectedFamilyMemberId,
+        reportType: selectedReportType || 'auto-detect'
       });
 
       const response = await fetch(
@@ -187,8 +195,8 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-50 p-4 animate-fadeIn">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto scale-95 sm:scale-100 transform transition-transform duration-200 ease-out">
         {/* Header */}
         <div className="sticky top-0 flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Upload Report</h2>
@@ -223,6 +231,51 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
 
           {(status.state === 'idle' || status.state === 'uploading') && (
             <form onSubmit={handleSubmit} className="space-y-3">
+              {/* Report Type Selector - Optional */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Report Type <span className="text-slate-500">(Optional - we'll auto-detect if not selected)</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReportType('lab')}
+                    className={`p-3 rounded-lg font-semibold transition flex flex-col items-center gap-1 ${
+                      selectedReportType === 'lab'
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+                    }`}
+                  >
+                    <Beaker className="h-5 w-5" />
+                    <span className="text-xs">Lab Test</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReportType('imaging')}
+                    className={`p-3 rounded-lg font-semibold transition flex flex-col items-center gap-1 ${
+                      selectedReportType === 'imaging'
+                        ? 'bg-orange-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+                    }`}
+                  >
+                    <ImageIcon className="h-5 w-5" />
+                    <span className="text-xs">Scans</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReportType('general')}
+                    className={`p-3 rounded-lg font-semibold transition flex flex-col items-center gap-1 ${
+                      selectedReportType === 'general'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+                    }`}
+                  >
+                    <FileStack className="h-5 w-5" />
+                    <span className="text-xs">Prescription</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Drag and Drop Area */}
               <div
                 onDragEnter={handleDrag}
@@ -288,6 +341,29 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
                 <p className="text-xs font-semibold text-blue-900 dark:text-blue-400">✓ PDF, JPG, PNG (Max 50MB)</p>
               </div>
 
+              {/* Cost Information */}
+              {(selectedReportType === 'lab' || selectedReportType === 'imaging') && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <p className="text-xs font-semibold text-amber-900 dark:text-amber-400 mb-1">
+                    💰 Analysis Cost
+                  </p>
+                  <p className="text-xs text-amber-800 dark:text-amber-300">
+                    This report will be analyzed by AI (estimated cost: ~$0.03-0.05)
+                  </p>
+                </div>
+              )}
+
+              {selectedReportType === 'general' && (
+                <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                  <p className="text-xs font-semibold text-green-900 dark:text-green-400">
+                    ✓ No Analysis Cost
+                  </p>
+                  <p className="text-xs text-green-800 dark:text-green-300">
+                    Prescriptions are stored without AI analysis
+                  </p>
+                </div>
+              )}
+
               {/* Upload Button */}
               <button
                 type="submit"
@@ -308,7 +384,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
                   Processing Report
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  Analyzing with AI...
+                  {status.skipAiAnalysis ? 'Saving report...' : 'Analyzing with AI...'}
                 </p>
                 <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                   <div
@@ -332,7 +408,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
                   Success!
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Report uploaded and analyzed
+                  {status.skipAiAnalysis ? 'Report uploaded' : 'Report uploaded and analyzed'}
                 </p>
               </div>
             </div>

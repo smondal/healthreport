@@ -94,6 +94,57 @@ export default function HealthTrendsPage() {
     { value: '1year', label: 'Last 1 Year' },
   ];
 
+  const exportToCSV = () => {
+    if (metrics.length === 0) return;
+
+    let csv = 'Health Trends Report\n';
+    csv += `Generated on: ${new Date().toLocaleDateString()}\n\n`;
+
+    metrics.forEach((metric) => {
+      csv += `${metric.name} (${metric.unit})\n`;
+      csv += 'Date,Value\n';
+      metric.dates.forEach((date, index) => {
+        csv += `${date},${metric.values[index]}\n`;
+      });
+      csv += `Average: ${metric.average.toFixed(1)}, Min: ${metric.min.toFixed(1)}, Max: ${metric.max.toFixed(1)}\n\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `health-trends-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportToPDF = () => {
+    if (metrics.length === 0) return;
+
+    // Create a simple text-based PDF representation
+    let pdfContent = 'Health Trends Report\n';
+    pdfContent += `Generated on: ${new Date().toLocaleDateString()}\n`;
+    pdfContent += `Period: ${timeFrameOptions.find(o => o.value === timeFrame)?.label || timeFrame}\n\n`;
+
+    metrics.forEach((metric) => {
+      pdfContent += `\n${metric.name} (${metric.unit})\n`;
+      pdfContent += `Status: ${metric.status === 'improving' ? '✓ Improving' : '⚠ Declining'} (${Math.abs(metric.change).toFixed(1)}%)\n`;
+      pdfContent += `Average: ${metric.average.toFixed(1)} | Min: ${metric.min.toFixed(1)} | Max: ${metric.max.toFixed(1)}\n`;
+    });
+
+    const blob = new Blob([pdfContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `health-trends-${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (!isAuthenticated) return null;
 
   return (
@@ -103,7 +154,7 @@ export default function HealthTrendsPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Time Frame Filter */}
-        <div className="mb-8 flex flex-wrap gap-3">
+        <div className="mb-8 flex flex-col sm:flex-row gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-slate-600 dark:text-slate-400" />
             <span className="text-slate-600 dark:text-slate-400 font-medium">Time Period:</span>
@@ -112,7 +163,7 @@ export default function HealthTrendsPage() {
             <button
               key={option.value}
               onClick={() => setTimeFrame(option.value)}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
+              className={`px-4 py-2 sm:py-2.5 rounded-lg font-medium transition min-h-10 sm:min-h-11 text-sm sm:text-base ${
                 timeFrame === option.value
                   ? 'bg-indigo-600 text-white'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-indigo-600 dark:hover:border-indigo-600'
@@ -129,10 +180,24 @@ export default function HealthTrendsPage() {
             <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-indigo-200 dark:border-indigo-800 border-t-indigo-600 dark:border-t-indigo-400 mb-4"></div>
             <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">Loading your health trends...</p>
           </div>
+        ) : metrics.length === 0 ? (
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-12 text-center border border-slate-200 dark:border-slate-700">
+            <BarChart3 className="h-16 w-16 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">No Health Data Yet</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6">
+              Start uploading your medical reports to see health trends over time
+            </p>
+            <button
+              onClick={() => router.push('/reports/upload')}
+              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+            >
+              Upload Your First Report
+            </button>
+          </div>
         ) : (
           <>
             {/* Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8 mb-8">
               {metrics.map((metric, index) => (
                 <div
                   key={index}
@@ -209,56 +274,80 @@ export default function HealthTrendsPage() {
             </div>
 
             {/* Export Section */}
-            <div className="bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-2xl border border-indigo-200 dark:border-indigo-800 p-8">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-2xl border border-indigo-200 dark:border-indigo-800 p-6 sm:p-8">
+              <div className="flex flex-col gap-4">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-1">
                     Export Your Health Data
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-400">
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
                     Download your trends data for further analysis or sharing with your doctor
                   </p>
                 </div>
-                <div className="flex gap-3">
-                  <button className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold rounded-lg hover:shadow-lg transition border border-slate-200 dark:border-slate-700">
+                <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+                  <button
+                    onClick={exportToPDF}
+                    className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold rounded-lg hover:shadow-lg transition border border-slate-200 dark:border-slate-700 min-h-11"
+                  >
                     <Download className="h-5 w-5" />
-                    PDF
+                    <span className="hidden sm:inline">PDF</span>
                   </button>
-                  <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow-lg">
+                  <button
+                    onClick={exportToCSV}
+                    className="flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition shadow-lg min-h-11"
+                  >
                     <Download className="h-5 w-5" />
-                    CSV
+                    <span className="hidden sm:inline">CSV</span>
                   </button>
                 </div>
               </div>
             </div>
 
             {/* Insights */}
-            <div className="mt-8 bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 border border-slate-200 dark:border-slate-700">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
-                <BarChart3 className="h-7 w-7 text-indigo-600" />
-                Key Insights
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="border-l-4 border-green-500 pl-4">
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Overall Progress</p>
-                  <p className="text-lg font-bold text-slate-900 dark:text-white">
-                    ✅ All metrics are showing positive trends
-                  </p>
-                  <p className="text-sm text-green-600 dark:text-green-400 mt-2">
-                    Your consistency in health management is paying off!
-                  </p>
-                </div>
-                <div className="border-l-4 border-blue-500 pl-4">
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Most Improved</p>
-                  <p className="text-lg font-bold text-slate-900 dark:text-white">
-                    Blood Glucose (-20.8%)
-                  </p>
-                  <p className="text-sm text-blue-600 dark:text-blue-400 mt-2">
-                    Excellent improvement! Keep up the current routine.
-                  </p>
-                </div>
+            {metrics.length > 0 && (
+              <div className="mt-8 bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 sm:p-8 border border-slate-200 dark:border-slate-700">
+                <h3 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+                  <BarChart3 className="h-7 w-7 text-indigo-600" />
+                  Key Insights
+                </h3>
+                {(() => {
+                  const improving = metrics.filter(m => m.status === 'improving').length;
+                  const total = metrics.length;
+                  const mostImproved = metrics.reduce((prev, current) =>
+                    Math.abs(current.change) > Math.abs(prev.change) ? current : prev
+                  );
+
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className={`border-l-4 pl-4 ${improving === total ? 'border-green-500' : 'border-yellow-500'}`}>
+                        <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Overall Progress</p>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                          {improving === total
+                            ? '✅ All metrics are showing positive trends'
+                            : `${improving}/${total} metrics improving`}
+                        </p>
+                        <p className={`text-sm mt-2 ${improving === total ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
+                          {improving === total
+                            ? 'Your consistency in health management is paying off!'
+                            : 'Keep pushing towards your health goals!'}
+                        </p>
+                      </div>
+                      <div className="border-l-4 border-blue-500 pl-4">
+                        <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">Most Improved</p>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                          {mostImproved.name} ({Math.abs(mostImproved.change).toFixed(1)}%)
+                        </p>
+                        <p className="text-sm text-blue-600 dark:text-blue-400 mt-2">
+                          {mostImproved.status === 'improving'
+                            ? 'Excellent improvement! Keep up the current routine.'
+                            : 'This metric needs attention. Adjust your routine!'}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
-            </div>
+            )}
           </>
         )}
       </div>

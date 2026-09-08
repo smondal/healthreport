@@ -430,6 +430,7 @@ GEM
       net-ssh (>= 2.8.0)
       ostruct
     standardwebhooks (1.1.0)
+    stripe (5.55.0)
     thor (1.5.0)
     thruster (0.1.26)
     thruster (0.1.26-aarch64-linux)
@@ -499,6 +500,7 @@ DEPENDENCIES
   solid_cable
   solid_cache
   solid_queue
+  stripe (~> 5.0)
   thruster
   tzinfo-data
   web-console
@@ -664,6 +666,7 @@ CHECKSUMS
   solid_queue (1.7.0) sha256=6566b70b801d1c317c81bba7bcdd5677c019afac584a30374b4164002ca356d3
   sshkit (1.25.1) sha256=be3f10b9d6eb0b44d5eaba3f7cbe41bc6bb894bce4339688ac20124391455b78
   standardwebhooks (1.1.0) sha256=356ba711c14def4fb27310e4163b26bd5cccf325212c3440cabadd825e4be11f
+  stripe (5.55.0) sha256=87236686116db65ce18b8490066afd27413fdb6cee4f9d93e36b80d10488e2a3
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   thruster (0.1.26) sha256=6e45e807086b29d51404841bd1ad493b67cd95892fd65dc5afcdd32e82e94ce8
   thruster (0.1.26-aarch64-linux) sha256=2171cb34928c0250830008f535c4ab2ee57846cc3f5d3e96c3475f7b3de7a541

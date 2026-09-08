@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_08_114304) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -130,15 +130,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
     t.string "category", null: false
     t.text "content", null: false
     t.datetime "created_at", null: false
-    t.uuid "source_id"
+    t.text "embeddings"
+    t.string "source", null: false
     t.string "tags", default: [], array: true
     t.string "title", null: false
     t.datetime "updated_at", null: false
-    t.string "verified_by", default: "peer-reviewed"
+    t.string "verified_by"
     t.integer "version", default: 1
-    t.index ["category"], name: "index_medical_knowledge_on_category"
-    t.index ["tags"], name: "index_medical_knowledge_on_tags", using: :gin
-    t.index ["title"], name: "index_medical_knowledge_on_title"
   end
 
   create_table "medical_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -164,10 +162,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "name", null: false
-    t.boolean "trustworthy", default: true
+    t.boolean "trustworthy", default: false
     t.datetime "updated_at", null: false
     t.string "url"
     t.index ["name"], name: "index_medical_sources_on_name", unique: true
+  end
+
+  create_table "plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.boolean "active", default: true
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.integer "monthly_analyses", null: false
+    t.string "name", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.string "stripe_price_id", null: false
+    t.integer "tier", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["stripe_price_id"], name: "index_plans_on_stripe_price_id", unique: true
   end
 
   create_table "report_analyses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -234,17 +245,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
     t.index ["name"], name: "index_specialties_on_name", unique: true
   end
 
+  create_table "subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "cancel_at"
+    t.datetime "canceled_at"
+    t.datetime "created_at", null: false
+    t.datetime "current_period_end", null: false
+    t.datetime "current_period_start", null: false
+    t.uuid "plan_id", null: false
+    t.string "status", default: "active"
+    t.string "stripe_subscription_id", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["status"], name: "index_subscriptions_on_status"
+    t.index ["stripe_subscription_id"], name: "index_subscriptions_on_stripe_subscription_id", unique: true
+    t.index ["user_id"], name: "index_subscriptions_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "analyses_used_this_month", default: 0
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.string "email", null: false
     t.string "language_preference", default: "english"
+    t.datetime "last_quota_reset", default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "last_sign_in_at"
+    t.decimal "monthly_api_cost", precision: 10, scale: 2, default: "0.0"
     t.string "name", null: false
     t.boolean "notification_emails_enabled", default: true
     t.jsonb "oauth_providers", default: {}
     t.string "password_digest", null: false
+    t.datetime "quota_exceeded_at"
     t.integer "role", default: 0, null: false
+    t.string "stripe_customer_id"
+    t.integer "subscription_tier", default: 0
+    t.decimal "total_api_cost", precision: 10, scale: 2, default: "0.0"
     t.datetime "updated_at", null: false
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -260,11 +294,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_02_000003) do
   add_foreign_key "family_sharings", "users", column: "shared_with_user_id"
   add_foreign_key "health_profiles", "users"
   add_foreign_key "health_recommendations", "users"
-  add_foreign_key "medical_knowledge", "medical_sources", column: "source_id"
   add_foreign_key "medical_reports", "family_members"
   add_foreign_key "medical_reports", "users"
   add_foreign_key "report_analyses", "medical_reports", column: "report_id"
   add_foreign_key "report_findings", "medical_reports", column: "report_id"
   add_foreign_key "report_processing_jobs", "medical_reports", column: "report_id"
   add_foreign_key "report_trends", "users"
+  add_foreign_key "subscriptions", "plans"
+  add_foreign_key "subscriptions", "users"
 end

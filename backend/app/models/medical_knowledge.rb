@@ -1,20 +1,35 @@
 class MedicalKnowledge < ApplicationRecord
   self.table_name = 'medical_knowledge'
 
-  belongs_to :source, class_name: 'MedicalSource', foreign_key: 'source_id', optional: true
+  belongs_to :medical_source, optional: true
 
-  validates :title, :content, :category, presence: true
-  validates :category, inclusion: { in: %w[test_explanation disease_education lifestyle diet] }
+  validates :title, :content, :category, :source, presence: true
 
-  scope :by_tags, ->(tags) { where('tags && ARRAY[?]::text[]', tags) }
-  scope :by_category, ->(cat) { where(category: cat) }
-  scope :trusted, -> { joins(:source).where('medical_sources.trustworthy = true') }
+  enum :category, { test_explanation: 0, disease_education: 1, lifestyle: 2 }, default: :test_explanation
 
-  def self.search_by_keyword(keyword)
-    where('title ILIKE ? OR content ILIKE ?', "%#{keyword}%", "%#{keyword}%")
-  end
+  CATEGORIES = {
+    test_explanation: "Test Explanation",
+    disease_education: "Disease Education",
+    lifestyle: "Lifestyle Guidance"
+  }.freeze
 
-  def self.search_by_tags(tag_list)
-    where('tags @> ARRAY[?]::text[]', tag_list)
+  SOURCES = {
+    who: "WHO",
+    indian_govt: "Indian Government Health Ministry",
+    nih: "NIH/PubMed Open Access",
+    mayo_clinic: "Mayo Clinic",
+    healthline: "Healthline"
+  }.freeze
+
+  scope :by_category, ->(cat) { where(category: cat) if cat.present? }
+  scope :verified, -> { where("verified_by IS NOT NULL") }
+  scope :by_source, ->(src) { where(source: src) if src.present? }
+
+  def self.search_similar(embedding, limit: 5, threshold: 0.5)
+    where("1=0")
+      .select("medical_knowledge.*, (embeddings <=> ?) as similarity", embedding)
+      .where("(embeddings <=> ?) > ?", embedding, threshold)
+      .order("similarity DESC")
+      .limit(limit)
   end
 end

@@ -1,0 +1,337 @@
+diff --git a/web/app/components/RecentReportCard.tsx b/web/app/components/RecentReportCard.tsx
+new file mode 100644
+index 0000000..f541dbd
+--- /dev/null
++++ b/web/app/components/RecentReportCard.tsx
+@@ -0,0 +1,145 @@
++'use client';
++
++import { useEffect, useState } from 'react';
++import Link from 'next/link';
++import { FileText, CheckCircle, ArrowRight } from 'lucide-react';
++
++interface Report {
++  id: string;
++  name: string;
++  created_at: string;
++  status: string;
++  key_findings: string[];
++  analysis_summary: string;
++}
++
++export function RecentReportCard() {
++  const [report, setReport] = useState<Report | null>(null);
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState<string | null>(null);
++
++  useEffect(() => {
++    const fetchReport = async () => {
++      try {
++        const response = await fetch('/api/v1/reports?limit=1&sort=created_at:desc');
++        if (!response.ok) {
++          throw new Error('Failed to fetch report');
++        }
++        const data = await response.json();
++        setReport(data);
++        setError(null);
++      } catch (err) {
++        setError(err instanceof Error ? err.message : 'Failed to fetch report');
++        setReport(null);
++      } finally {
++        setLoading(false);
++      }
++    };
++
++    fetchReport();
++  }, []);
++
++  // Loading state - skeleton
++  if (loading) {
++    return (
++      <div
++        data-testid="report-card-skeleton"
++        className="h-64 bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 animate-pulse"
++      >
++        <div className="h-6 bg-slate-200 dark:bg-slate-700 rounded w-1/3 mb-4"></div>
++        <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/2 mb-4"></div>
++        <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-full mb-4"></div>
++        <div className="h-10 bg-slate-200 dark:bg-slate-700 rounded w-1/4"></div>
++      </div>
++    );
++  }
++
++  // Error state
++  if (error) {
++    return (
++      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-red-500">
++        <p className="text-red-600 dark:text-red-400 text-sm mb-4">{error}</p>
++        <Link
++          href="/reports"
++          className="text-blue-600 dark:text-blue-400 text-sm hover:underline"
++        >
++          View all reports
++        </Link>
++      </div>
++    );
++  }
++
++  // Empty state
++  if (!report) {
++    return (
++      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-indigo-500 text-center">
++        <FileText className="w-12 h-12 text-indigo-600 dark:text-indigo-400 mx-auto mb-4" />
++        <p className="text-slate-700 dark:text-slate-300 mb-4">No reports yet</p>
++        <Link
++          href="/reports/upload"
++          className="inline-flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
++        >
++          Upload Report
++          <ArrowRight className="w-4 h-4" />
++        </Link>
++      </div>
++    );
++  }
++
++  // Success state - render report card
++  const formattedDate = new Date(report.created_at).toLocaleDateString('en-US', {
++    year: 'numeric',
++    month: 'short',
++    day: 'numeric',
++  });
++
++  return (
++    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-blue-500 hover:shadow-lg transition-shadow">
++      {/* Header Section */}
++      <div className="mb-6">
++        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
++          Latest Report
++        </h2>
++        <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">{report.name}</p>
++        <p className="text-xs text-slate-500 dark:text-slate-500 mb-3">{formattedDate}</p>
++
++        {/* Status Badge */}
++        <div className="inline-flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2.5 py-0.5 rounded-full text-xs font-medium">
++          <CheckCircle className="w-3 h-3" />
++          {report.status}
++        </div>
++      </div>
++
++      {/* Key Findings Section */}
++      <div className="mb-6">
++        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-3">
++          Key Metrics
++        </p>
++        <div className="flex flex-wrap gap-2">
++          {report.key_findings.slice(0, 3).map((finding, index) => (
++            <div
++              key={index}
++              className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
++            >
++              {finding}
++            </div>
++          ))}
++        </div>
++      </div>
++
++      {/* Analysis Summary */}
++      <p className="text-sm text-slate-700 dark:text-slate-300 mb-6 line-clamp-2">
++        {report.analysis_summary}
++      </p>
++
++      {/* CTA Button */}
++      <Link
++        href={`/reports/${report.id}`}
++        className="group inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:gap-2 transition-all font-medium"
++      >
++        View Full Analysis
++        <ArrowRight className="w-4 h-4" />
++      </Link>
++    </div>
++  );
++}
+diff --git a/web/app/components/__tests__/RecentReportCard.test.tsx b/web/app/components/__tests__/RecentReportCard.test.tsx
+new file mode 100644
+index 0000000..cf2a5c4
+--- /dev/null
++++ b/web/app/components/__tests__/RecentReportCard.test.tsx
+@@ -0,0 +1,53 @@
++import { render, screen, waitFor } from '@testing-library/react';
++import { RecentReportCard } from '../RecentReportCard';
++
++global.fetch = jest.fn();
++
++describe('RecentReportCard', () => {
++  beforeEach(() => {
++    jest.clearAllMocks();
++  });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
++  it('renders skeleton while loading', () => {
++    (global.fetch as jest.Mock).mockImplementation(() =>
++      new Promise(() => {})
++    );
++    render(<RecentReportCard />);
++    expect(screen.getByTestId('report-card-skeleton')).toBeInTheDocument();
++  });
++
++  it('renders recent report after loading', async () => {
++    (global.fetch as jest.Mock).mockResolvedValueOnce({
++      ok: true,
++      json: () =>
++        Promise.resolve({
++          id: '123',
++          name: 'Blood Test',
++          created_at: '2026-09-01',
++          status: 'Analysis Complete',
++          key_findings: ['Glucose: 120 mg/dL', 'BP: Normal'],
++          analysis_summary: 'Overall health is good',
++        }),
++    });
++    render(<RecentReportCard />);
++    await waitFor(() => {
++      expect(screen.getByText('Latest Report')).toBeInTheDocument();
++      expect(screen.getByText('Blood Test')).toBeInTheDocument();
++    });
++  });
++
++  it('renders "No reports" message when empty', async () => {
++    (global.fetch as jest.Mock).mockResolvedValueOnce({
++      ok: true,
++      json: () => Promise.resolve(null),
++    });
++    render(<RecentReportCard />);
++    await waitFor(() => {
++      expect(screen.getByText(/no reports yet/i)).toBeInTheDocument();
++    });
++  });
++});
+diff --git a/web/app/dashboard/page.tsx b/web/app/dashboard/page.tsx
+index c329a4c..e156f33 100644
+--- a/web/app/dashboard/page.tsx
++++ b/web/app/dashboard/page.tsx
+@@ -1,19 +1,20 @@
+ 'use client';
+ 
+ import React, { useState, useEffect } from 'react';
+ import { useRouter } from 'next/navigation';
+ import { useAuth } from '@/lib/auth';
+ import { useTranslations } from '@/lib/useTranslations';
+ import Link from 'next/link';
+ import LanguageSelector from '@/app/components/LanguageSelector';
+ import ReportUploadModal from '@/app/components/ReportUploadModal';
++import { RecentReportCard } from '@/app/components/RecentReportCard';
+ import { useAuthInit } from '@/lib/useAuthInit';
+ import { User, LogOut, Upload, FileText, TrendingUp, Utensils, Stethoscope, ArrowRight, CheckCircle, Clock, Lightbulb, AlertCircle, Award, Zap, Sparkles, Heart } from 'lucide-react';
+ import Header from '@/app/components/Header';
+ 
+ interface UserStats {
+   reportsCount: number;
+ }
+ 
+ export default function DashboardPage() {
+   const router = useRouter();
+@@ -90,20 +91,23 @@ export default function DashboardPage() {
+                 href="/reports"
+                 className="flex items-center gap-2 px-6 py-3 bg-white/20 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/30 transition"
+               >
+                 <FileText className="h-5 w-5" />
+                 View All Reports
+               </Link>
+             </div>
+           </div>
+         </div>
+ 
++        {/* Recent Report Card */}
++        <RecentReportCard />
++
+         {/* Stats Section */}
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+             <div className="flex items-center justify-between">
+               <div>
+                 <p className="text-slate-600 dark:text-slate-400 font-medium mb-1">Medical Reports</p>
+                 <p className="text-4xl font-bold text-slate-900 dark:text-white">
+                   {loading ? '...' : stats.reportsCount}
+                 </p>
+               </div>
+diff --git a/web/jest.config.js b/web/jest.config.js
+new file mode 100644
+index 0000000..84f3acd
+--- /dev/null
++++ b/web/jest.config.js
+@@ -0,0 +1,22 @@
++const nextJest = require('next/jest')
++
++const createJestConfig = nextJest({
++  // Provide the path to your Next.js app to load next.config.js and .env files in your test environment
++  dir: './',
++})
++
++// Add any custom config to be passed to Jest
++const customJestConfig = {
++  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
++  testEnvironment: 'jest-environment-jsdom',
++  moduleNameMapper: {
++    '^@/(.*)$': '<rootDir>/$1',
++  },
++  testMatch: [
++    '**/__tests__/**/*.test.{js,jsx,ts,tsx}',
++    '**/*.{spec,test}.{js,jsx,ts,tsx}',
++  ],
++}
++
++// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
++module.exports = createJestConfig(customJestConfig)
+diff --git a/web/jest.setup.js b/web/jest.setup.js
+new file mode 100644
+index 0000000..c44951a
+--- /dev/null
++++ b/web/jest.setup.js
+@@ -0,0 +1 @@
++import '@testing-library/jest-dom'
+diff --git a/web/package.json b/web/package.json
+index 0c1c2cd..d0e7211 100644
+--- a/web/package.json
++++ b/web/package.json
+@@ -1,31 +1,37 @@
+ {
+   "name": "web",
+   "version": "0.1.0",
+   "private": true,
+   "scripts": {
+     "dev": "next dev",
+     "build": "next build",
+     "start": "next start",
+-    "lint": "eslint"
++    "lint": "eslint",
++    "test": "jest"
+   },
+   "dependencies": {
+     "date-fns": "^2.30.0",
+     "html2canvas": "^1.4.1",
+     "jspdf": "^4.2.1",
+     "lucide-react": "^1.37.0",
+     "next": "16.3.3",
+     "react": "19.2.8",
+     "react-dom": "19.2.8",
+     "recharts": "2.10.0"
+   },
+   "devDependencies": {
+     "@tailwindcss/postcss": "^4",
++    "@testing-library/jest-dom": "^6.1.5",
++    "@testing-library/react": "^15.0.0",
++    "@types/jest": "^29.5.11",
+     "@types/node": "^20",
+     "@types/react": "^19",
+     "@types/react-dom": "^19",
+     "eslint": "^9",
+     "eslint-config-next": "16.3.3",
++    "jest": "^29.7.0",
++    "jest-environment-jsdom": "^29.7.0",
+     "tailwindcss": "^4",
+     "typescript": "^5"
+   }
+ }

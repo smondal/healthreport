@@ -2,6 +2,7 @@ module Api
   module V1
     class AuthController < ApplicationController
       skip_before_action :authenticate_request!, only: %i[signup login google refresh forgot_password reset_password verify_email]
+      before_action :authenticate_request!, only: %i[change_password]
 
       def signup
         user = User.new(signup_params)
@@ -51,6 +52,31 @@ module Api
 
       def logout
         render json: { message: 'Logged out successfully' }, status: :ok
+      end
+
+      def change_password
+        user = current_user
+
+        # Validate new password confirmation
+        if password_change_params[:new_password] != password_change_params[:new_password_confirmation]
+          return render json: { error: 'New passwords do not match' }, status: :unprocessable_entity
+        end
+
+        # Validate password length
+        if password_change_params[:new_password].length < 8
+          return render json: { error: 'Password must be at least 8 characters' }, status: :unprocessable_entity
+        end
+
+        # Verify old password
+        if user.authenticate(password_change_params[:old_password])
+          if user.update(password: password_change_params[:new_password])
+            render json: { message: 'Password changed successfully' }, status: :ok
+          else
+            render json: { error: user.errors.full_messages.join(', ') }, status: :unprocessable_entity
+          end
+        else
+          render json: { error: 'Current password is incorrect' }, status: :unauthorized
+        end
       end
 
       def verify_email
@@ -125,8 +151,13 @@ module Api
         params.require(:auth).permit(:token, :new_password, :new_password_confirmation)
       end
 
+      def password_change_params
+        params.require(:auth).permit(:old_password, :new_password, :new_password_confirmation)
+      end
+
       def decode_token(token)
-        JWT.decode(token, Rails.application.secrets.jwt_secret_key, true, { algorithm: 'HS256' }).first
+        secret = ENV['JWT_SECRET_KEY'] || Rails.application.credentials.dig(:jwt_secret_key) || 'development-secret-key-change-in-production'
+        JWT.decode(token, secret, true, { algorithm: 'HS256' }).first
       end
     end
   end

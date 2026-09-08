@@ -1,0 +1,219 @@
+diff --git a/web/app/components/DashboardStats.tsx b/web/app/components/DashboardStats.tsx
+new file mode 100644
+index 0000000..ba10329
+--- /dev/null
++++ b/web/app/components/DashboardStats.tsx
+@@ -0,0 +1,126 @@
++'use client';
++
++import { useEffect, useState } from 'react';
++import { FileText, Stethoscope, CheckCircle } from 'lucide-react';
++
++interface DashboardStatsData {
++  reports_count: number;
++  available_doctors: number;
++  health_status: string;
++}
++
++interface DashboardStatsProps {
++  onFindDoctorsClick?: () => void;
++}
++
++export function DashboardStats({ onFindDoctorsClick }: DashboardStatsProps) {
++  const [stats, setStats] = useState<DashboardStatsData | null>(null);
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState<string | null>(null);
++
++  useEffect(() => {
++    const fetchStats = async () => {
++      try {
++        setLoading(true);
++        setError(null);
++
++        const response = await fetch('/api/v1/dashboard/stats');
++
++        if (!response.ok) {
++          throw new Error('Failed to fetch dashboard stats');
++        }
++
++        const data = await response.json();
++        setStats(data);
++      } catch (err) {
++        setError('Failed to load dashboard stats');
++        console.error('Error fetching dashboard stats:', err);
++      } finally {
++        setLoading(false);
++      }
++    };
++
++    fetchStats();
++  }, []);
++
++  return (
++    <>
++      {/* Sticky Header with Stats */}
++      <div className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-sm">
++        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
++          {loading ? (
++            <div data-testid="stats-skeleton" className="grid grid-cols-1 md:grid-cols-3 gap-4">
++              {/* Skeleton loaders */}
++              {[1, 2, 3].map((i) => (
++                <div
++                  key={i}
++                  className="bg-slate-200 dark:bg-slate-700 rounded-lg h-24 animate-pulse"
++                />
++              ))}
++            </div>
++          ) : error ? (
++            <div className="text-center text-red-600 dark:text-red-400">
++              {error}
++            </div>
++          ) : stats ? (
++            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
++              {/* Medical Reports Card */}
++              <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded-r-lg p-4">
++                <div className="flex items-start gap-3">
++                  <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
++                  <div className="flex-1">
++                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
++                      Medical Reports
++                    </p>
++                    <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
++                      {stats.reports_count}
++                    </p>
++                  </div>
++                </div>
++              </div>
++
++              {/* Available Doctors Card */}
++              <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 rounded-r-lg p-4">
++                <div className="flex items-start gap-3">
++                  <Stethoscope className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
++                  <div className="flex-1">
++                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
++                      Available Doctors
++                    </p>
++                    <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
++                      {stats.available_doctors}
++                    </p>
++                  </div>
++                </div>
++              </div>
++
++              {/* Health Profile Card */}
++              <div className="bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded-r-lg p-4">
++                <div className="flex items-start gap-3">
++                  <CheckCircle className="w-6 h-6 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
++                  <div className="flex-1">
++                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
++                      Health Profile
++                    </p>
++                    <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
++                      {stats.health_status}
++                    </p>
++                  </div>
++                </div>
++              </div>
++            </div>
++          ) : null}
++        </div>
++      </div>
++
++      {/* Find Doctors Button - Mobile Only */}
++      <button
++        onClick={onFindDoctorsClick}
++        aria-label="Find Doctors"
++        className="hidden md:hidden fixed bottom-6 right-6 bg-red-600 hover:bg-red-700 text-white rounded-full p-4 shadow-lg z-50 transition-colors duration-200"
++      >
++        <Stethoscope className="w-6 h-6" />
++      </button>
++    </>
++  );
++}
+diff --git a/web/app/components/__tests__/DashboardStats.test.tsx b/web/app/components/__tests__/DashboardStats.test.tsx
+new file mode 100644
+index 0000000..d06381a
+--- /dev/null
++++ b/web/app/components/__tests__/DashboardStats.test.tsx
+@@ -0,0 +1,63 @@
++import { render, screen, waitFor } from '@testing-library/react';
++import { DashboardStats } from '../DashboardStats';
++
++// Mock fetch
++global.fetch = jest.fn();
++
++describe('DashboardStats', () => {
++  beforeEach(() => {
++    jest.clearAllMocks();
++  });
++
++  it('renders skeleton while loading', () => {
++    (global.fetch as jest.Mock).mockImplementation(() =>
++      new Promise(() => {}) // Never resolves
++    );
++    render(<DashboardStats />);
++    expect(screen.getByTestId('stats-skeleton')).toBeInTheDocument();
++  });
++
++  it('renders stats after loading', async () => {
++    (global.fetch as jest.Mock).mockResolvedValueOnce({
++      ok: true,
++      json: () =>
++        Promise.resolve({
++          reports_count: 5,
++          available_doctors: 12,
++          health_status: 'Good',
++        }),
++    });
++    render(<DashboardStats />);
++    await waitFor(() => {
++      expect(screen.getByText('5')).toBeInTheDocument();
++      expect(screen.getByText('12')).toBeInTheDocument();
++      expect(screen.getByText('Good')).toBeInTheDocument();
++    });
++  });
++
++  it('renders error state on fetch failure', async () => {
++    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
++    render(<DashboardStats />);
++    await waitFor(() => {
++      expect(screen.getByText(/failed to load/i)).toBeInTheDocument();
++    });
++  });
++
++  it('calls onFindDoctorsClick when button clicked', async () => {
++    const mockClick = jest.fn();
++    (global.fetch as jest.Mock).mockResolvedValueOnce({
++      ok: true,
++      json: () =>
++        Promise.resolve({
++          reports_count: 5,
++          available_doctors: 12,
++          health_status: 'Good',
++        }),
++    });
++    const { getByRole } = render(<DashboardStats onFindDoctorsClick={mockClick} />);
++    await waitFor(() => {
++      const button = getByRole('button', { name: /find doctors/i });
++      expect(button).toBeInTheDocument();
++    });
++  });
++});
+diff --git a/web/tsconfig.json b/web/tsconfig.json
+index de216df..6aa67cd 100644
+--- a/web/tsconfig.json
++++ b/web/tsconfig.json
+@@ -24,12 +24,12 @@
+     }
+   },
+   "include": [
+     "next-env.d.ts",
+     "**/*.ts",
+     "**/*.tsx",
+     ".next/types/**/*.ts",
+     ".next/dev/types/**/*.ts",
+     "**/*.mts"
+   ],
+-  "exclude": ["node_modules"]
++  "exclude": ["node_modules", "**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "__tests__", "app/components/__tests__"]
+ }

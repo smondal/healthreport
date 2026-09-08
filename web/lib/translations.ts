@@ -14,7 +14,8 @@ export const translations = {
     homeDisclaimer: '⚠️ Important: This AI analysis is not a medical diagnosis and does not replace consultation with qualified healthcare professionals.',
 
     uploadReports: 'Upload Reports',
-    uploadReportsDesc: 'Securely upload PDF or image reports for analysis',
+    // Description: Emphasizes intelligent analysis and personalized recommendations for medical documents
+    uploadReportsDesc: 'Share your medical documents for intelligent analysis and personalized recommendations',
     aiAnalysis: 'AI Analysis',
     aiAnalysisDesc: 'Get detailed explanations of your medical findings',
     findDoctors: 'Find Doctors',

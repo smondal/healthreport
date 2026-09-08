@@ -69,8 +69,9 @@ export default function Home() {
             <div className="bg-white dark:bg-slate-700 p-6 rounded-lg shadow hover:shadow-lg transition">
               <div className="text-4xl mb-3">📤</div>
               <h3 className="font-bold text-lg mb-2">Upload Reports</h3>
+              {/* Updated copy: Emphasizes intelligent analysis and personalized recommendations */}
               <p className="text-sm text-slate-600 dark:text-slate-300">
-                Securely upload PDF or image reports for analysis
+                Share your medical documents for intelligent analysis and personalized recommendations
               </p>
             </div>
 

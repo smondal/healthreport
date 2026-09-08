@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       post 'auth/verify-email', to: 'auth#verify_email'
       post 'auth/forgot-password', to: 'auth#forgot_password'
       post 'auth/reset-password', to: 'auth#reset_password'
+      post 'auth/change-password', to: 'auth#change_password'
 
       # Profile routes (auth required)
       get 'profile', to: 'profiles#show'
@@ -19,6 +20,7 @@ Rails.application.routes.draw do
       delete 'profile', to: 'profiles#destroy'
       get 'profile/data-export', to: 'profiles#data_export'
       post 'profile/revoke-consent', to: 'profiles#revoke_consent'
+      patch 'profile/preferences', to: 'profiles#update_preferences'
 
       # Family Members routes (auth required)
       get 'family-members', to: 'family_members#index'
@@ -48,7 +50,11 @@ Rails.application.routes.draw do
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'
+      get 'reports/:id/download', to: 'reports#download'
       delete 'reports/:id', to: 'reports#destroy'
+
+      # Quota routes (auth required)
+      get 'quota-info', to: 'reports#quota_info'
 
       # Recommendations routes (auth required)
       get 'recommendations', to: 'recommendations#index'
@@ -73,8 +79,23 @@ Rails.application.routes.draw do
       get 'specialties', to: 'specialties#index'
       get 'specialties/for-report/:report_id', to: 'specialties#for_report'
       get 'doctors', to: 'doctors#index'
+      get 'doctors/openstreetmap-search', to: 'doctors#openstreetmap_search'
+      get 'doctors/google-search', to: 'doctors#google_search'
       get 'doctors/search', to: 'doctors#search'
       get 'doctors/:id', to: 'doctors#show'
+
+      # Quota routes (auth required)
+      get 'quota-info', to: 'reports#quota_info'
+
+      # Subscription & Payment routes (auth required)
+      get 'plans', to: 'subscriptions#plans'
+      get 'subscriptions/current', to: 'subscriptions#current'
+      post 'subscriptions', to: 'subscriptions#create'
+      patch 'subscriptions/:id/update-plan', to: 'subscriptions#update_plan'
+      delete 'subscriptions/:id/cancel', to: 'subscriptions#cancel'
+
+      # Stripe webhook (no auth required)
+      post 'subscriptions/webhook', to: 'subscriptions#webhook'
     end
   end
 end

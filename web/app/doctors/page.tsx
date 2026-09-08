@@ -18,7 +18,6 @@ import {
   Loader,
   Stethoscope,
 } from 'lucide-react';
-import LanguageSelector from '@/app/components/LanguageSelector';
 import Header from '@/app/components/Header';
 
 // TypeScript Interfaces
@@ -88,12 +87,104 @@ export default function DoctorsPage() {
   const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [filteredCities, setFilteredCities] = useState<string[]>([]);
 
+  // Report-based suggestions
+  const [suggestedSpecialty, setSuggestedSpecialty] = useState<string | null>(null);
+  const [suggestedReason, setSuggestedReason] = useState<string | null>(null);
+  const [userCity, setUserCity] = useState<string | null>(null);
+
+  // Geolocation state
+  const [useGeolocation, setUseGeolocation] = useState(false);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  // Google search state
+  const [useGoogleSearch, setUseGoogleSearch] = useState(false);
+
   // Auth check
   useEffect(() => {
     if (!isAuthenticated) {
       router.push('/login');
     }
   }, [isAuthenticated, router]);
+
+  // Map health conditions/findings to specialists
+  const mapConditionToSpecialty = (findings: string[], analysisText?: string): { specialty: string; reason: string } | null => {
+    const text = (findings.join(' ') + ' ' + (analysisText || '')).toLowerCase();
+
+    const specialtyMappings = [
+      { specialty: 'Cardiologist', keywords: ['blood pressure', 'bp', 'heart', 'cardiac', 'cholesterol', 'ldl', 'triglycerides', 'cardiac risk'] },
+      { specialty: 'Endocrinologist', keywords: ['glucose', 'sugar', 'diabetes', 'thyroid', 'tsh', 'hormonal', 'metabolic'] },
+      { specialty: 'Nephrologist', keywords: ['creatinine', 'kidney', 'urea', 'bun', 'renal', 'protein urine'] },
+      { specialty: 'Gastroenterologist', keywords: ['liver', 'ast', 'alt', 'bilirubin', 'digestive', 'gerd', 'liver function'] },
+      { specialty: 'Pulmonologist', keywords: ['lung', 'respiratory', 'oxygen', 'chest', 'asthma', 'breathing'] },
+      { specialty: 'Neurologist', keywords: ['brain', 'neuro', 'headache', 'epilepsy', 'nerve', 'neurological'] },
+      { specialty: 'Orthopedist', keywords: ['bone', 'joint', 'fracture', 'arthritis', 'calcium', 'vitamin d'] },
+      { specialty: 'General Practitioner', keywords: ['routine', 'general', 'checkup', 'health'] }
+    ];
+
+    for (const mapping of specialtyMappings) {
+      const matchCount = mapping.keywords.filter(keyword => text.includes(keyword)).length;
+      if (matchCount > 0) {
+        const matchedKeywords = mapping.keywords.filter(keyword => text.includes(keyword));
+        return {
+          specialty: mapping.specialty,
+          reason: `Based on findings: ${matchedKeywords.slice(0, 2).join(', ')}`
+        };
+      }
+    }
+
+    return null;
+  };
+
+  // Fetch latest report for suggestions
+  useEffect(() => {
+    const fetchLatestReportAndProfile = async () => {
+      if (!token) return;
+
+      try {
+        // Fetch latest report
+        const reportResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports?limit=1&sort=created_at:desc`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        if (reportResponse.ok) {
+          const reportData = await reportResponse.json();
+          if (reportData && Array.isArray(reportData) && reportData.length > 0) {
+            const latestReport = reportData[0];
+
+            // Extract findings
+            const findings = latestReport.key_findings || [];
+            const analysis = latestReport.analysis_summary || '';
+
+            // Suggest specialty
+            const suggestion = mapConditionToSpecialty(findings, analysis);
+            if (suggestion) {
+              setSuggestedSpecialty(suggestion.specialty);
+              setSuggestedReason(suggestion.reason);
+            }
+          }
+        }
+
+        // Fetch user profile for city
+        const profileResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        if (profileResponse.ok) {
+          const profileData = await profileResponse.json();
+          if (profileData.city) {
+            setUserCity(profileData.city);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching suggestions:', err);
+      }
+    };
+
+    fetchLatestReportAndProfile();
+  }, [token]);
 
   // Fetch specialties and cities
   useEffect(() => {
@@ -147,28 +238,47 @@ export default function DoctorsPage() {
     fetchCities();
   }, [token]);
 
-  // Fetch doctors based on filters
+  // Fetch doctors based on filters (city or geolocation)
   const fetchDoctors = useCallback(
-    async (page: number = 1) => {
+    async (page: number = 1, lat?: number, lng?: number) => {
       if (!token) return;
 
       setLoading(true);
       setError(null);
 
       try {
+        let endpoint = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctors`;
         const params = new URLSearchParams();
-        params.append('page', page.toString());
 
-        if (city.trim()) {
-          params.append('city', city.trim());
+        if (lat !== undefined && lng !== undefined) {
+          // Geolocation-based search
+          endpoint = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctors/search`;
+          params.append('lat', lat.toString());
+          params.append('lng', lng.toString());
+          params.append('radius', '20'); // 20 km radius
+        } else {
+          // City-based search
+          params.append('page', page.toString());
+          if (city.trim()) {
+            params.append('city', city.trim());
+          }
         }
 
         if (selectedSpecialty) {
-          params.append('specialty', selectedSpecialty);
+          if (lat !== undefined && lng !== undefined) {
+            // Geolocation search uses specialty_id
+            const specialtyObj = specialties.find(s => s.name === selectedSpecialty);
+            if (specialtyObj) {
+              params.append('specialty_id', specialtyObj.id);
+            }
+          } else {
+            // City search uses specialty name
+            params.append('specialty', selectedSpecialty);
+          }
         }
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctors?${params.toString()}`,
+          `${endpoint}?${params.toString()}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -176,11 +286,21 @@ export default function DoctorsPage() {
 
         if (!response.ok) throw new Error('Failed to fetch doctors');
 
-        const data: DoctorListResponse = await response.json();
-        setDoctors(data.doctors);
-        setTotalPages(data.pages);
-        setTotalDoctors(data.total);
-        setCurrentPage(data.page);
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          // Geolocation response is an array
+          setDoctors(data);
+          setTotalPages(1);
+          setTotalDoctors(data.length);
+          setCurrentPage(1);
+        } else {
+          // City-based response is an object
+          setDoctors(data.doctors);
+          setTotalPages(data.pages);
+          setTotalDoctors(data.total);
+          setCurrentPage(data.page);
+        }
       } catch (err: any) {
         console.error('Fetch doctors error:', err);
         setError(err.message || 'Failed to load doctors. Please try again.');
@@ -190,6 +310,31 @@ export default function DoctorsPage() {
     },
     [token, city, selectedSpecialty]
   );
+
+  // Handle geolocation search
+  const handleGeolocationSearch = async () => {
+    setGeoLoading(true);
+    setGeoError(null);
+
+    if (!navigator.geolocation) {
+      setGeoError('Geolocation is not supported by your browser');
+      setGeoLoading(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        fetchDoctors(1, latitude, longitude);
+        setUseGeolocation(true);
+        setGeoLoading(false);
+      },
+      (error) => {
+        setGeoError(`Location access denied: ${error.message}`);
+        setGeoLoading(false);
+      }
+    );
+  };
 
   // Handle city input change with autocomplete
   const handleCityChange = (value: string) => {
@@ -281,8 +426,89 @@ export default function DoctorsPage() {
           </p>
         </div>
 
+        {/* Report-Based Suggestion Card */}
+        {suggestedSpecialty && (
+          <div className="mb-8 p-6 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/30 dark:to-blue-900/30 rounded-xl border-l-4 border-indigo-600 dark:border-indigo-400">
+            <div className="flex items-start gap-4">
+              <div className="text-3xl">💡</div>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                  Recommended Specialist
+                </h3>
+                <p className="text-slate-700 dark:text-slate-300 mb-3">
+                  Based on your latest medical report, we recommend visiting a <span className="font-semibold text-indigo-600 dark:text-indigo-400">{suggestedSpecialty}</span>
+                </p>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  {suggestedReason}
+                </p>
+                <button
+                  onClick={() => setSelectedSpecialty(suggestedSpecialty)}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition text-sm"
+                >
+                  Apply Suggestion
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Search and Filter Section */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 mb-8">
+          {/* Geolocation Search Option */}
+          {!useGeolocation && (
+            <div className="mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-slate-900 dark:text-white mb-1">
+                    📍 Search Nearby Doctors
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                    Find doctors within 20km of your current location
+                  </p>
+                </div>
+                <button
+                  onClick={handleGeolocationSearch}
+                  disabled={geoLoading}
+                  className="px-6 py-2.5 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-semibold rounded-lg transition flex items-center gap-2 whitespace-nowrap"
+                >
+                  {geoLoading ? (
+                    <>
+                      <Loader className="h-4 w-4 animate-spin" />
+                      Locating...
+                    </>
+                  ) : (
+                    <>
+                      📍 Use My Location
+                    </>
+                  )}
+                </button>
+              </div>
+              {geoError && (
+                <p className="text-sm text-red-600 dark:text-red-400 mt-2">{geoError}</p>
+              )}
+            </div>
+          )}
+
+          {useGeolocation && (
+            <div className="mb-6 pb-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+              <div>
+                <p className="text-sm font-semibold text-green-900 dark:text-green-300">
+                  ✓ Searching by your current location
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setUseGeolocation(false);
+                  setCity('');
+                }}
+                className="text-sm text-green-700 dark:text-green-400 hover:underline font-medium"
+              >
+                Clear & use city search
+              </button>
+            </div>
+          )}
+
+          {!useGeolocation && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {/* City Autocomplete Input */}
             <div className="relative city-dropdown-container">
@@ -370,6 +596,7 @@ export default function DoctorsPage() {
               </button>
             </div>
           </div>
+          )}
 
           {/* Results info */}
           {totalDoctors > 0 && !loading && (
@@ -422,10 +649,10 @@ export default function DoctorsPage() {
                     </div>
 
                     {/* Rating */}
-                    {doctor.rating !== null && (
+                    {doctor.rating !== null && doctor.rating !== undefined && (
                       <div className="flex items-center gap-2 bg-white/20 w-fit px-3 py-1 rounded-lg">
                         <Star className="h-4 w-4 text-yellow-300 fill-yellow-300" />
-                        <span className="font-bold">{doctor.rating.toFixed(1)}</span>
+                        <span className="font-bold">{Number(doctor.rating).toFixed(1)}</span>
                       </div>
                     )}
                   </div>

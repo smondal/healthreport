@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { LogOut, Home, FileText, Users, User, Menu, X } from 'lucide-react';
-import LanguageSelector from './LanguageSelector';
+import { LogOut, Home, FileText, Users, User, Menu, X, CreditCard } from 'lucide-react';
+// import LanguageSelector from './LanguageSelector'; // Disabled - will implement later
 import { useAuth } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -28,13 +28,14 @@ export default function Header({ title, description }: HeaderProps) {
     { href: '/reports', label: 'Reports', icon: FileText },
     { href: '/family', label: 'Family', icon: Users },
     { href: '/doctors', label: 'Doctors', icon: Users },
+    { href: '/pricing', label: 'Plans', icon: CreditCard },
     { href: '/profile', label: 'Profile', icon: User },
   ];
 
   return (
     <>
       {/* Main Header */}
-      <nav className="sticky top-0 z-50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-lg">
+      <nav className="sticky top-0 z-50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-md">
         <div className="max-w-7xl mx-auto px-4">
           <div className="py-4 flex justify-between items-center">
             {/* Logo Section */}
@@ -69,15 +70,16 @@ export default function Header({ title, description }: HeaderProps) {
 
             {/* Right Section */}
             <div className="flex items-center gap-2 sm:gap-4">
-              <LanguageSelector />
+              {/* Language selector disabled - will implement later */}
 
               {/* Logout Button */}
               <button
                 onClick={handleLogout}
-                className="p-2.5 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 rounded-lg border border-transparent hover:border-red-200 dark:hover:border-red-800"
+                className="hidden sm:flex items-center gap-2 px-4 py-2.5 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 rounded-lg border border-transparent hover:border-red-200 dark:hover:border-red-800 font-medium"
                 title="Logout"
               >
                 <LogOut className="h-5 w-5" />
+                <span className="hidden lg:inline">Logout</span>
               </button>
 
               {/* Mobile Menu Button */}
@@ -96,7 +98,7 @@ export default function Header({ title, description }: HeaderProps) {
 
           {/* Mobile Menu */}
           {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-slate-200 dark:border-slate-700 py-4 space-y-2">
+            <div className="sm:hidden border-t border-slate-200 dark:border-slate-700 py-4 space-y-2">
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -111,6 +113,16 @@ export default function Header({ title, description }: HeaderProps) {
                   </Link>
                 );
               })}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="flex items-center gap-3 w-full px-4 py-3 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium transition-all rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 border-t border-slate-200 dark:border-slate-700 mt-2 pt-4"
+              >
+                <LogOut className="h-5 w-5" />
+                Logout
+              </button>
             </div>
           )}
 
@@ -129,10 +141,6 @@ export default function Header({ title, description }: HeaderProps) {
                       {description}
                     </p>
                   )}
-                </div>
-                {/* Decorative accent */}
-                <div className="hidden md:block flex-shrink-0">
-                  <div className="h-16 w-1 bg-gradient-to-b from-indigo-600 to-blue-600 rounded-full opacity-40"></div>
                 </div>
               </div>
             </div>

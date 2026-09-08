@@ -54,19 +54,9 @@ export function RecentReportCard() {
     );
   }
 
-  // Error state
+  // Error state - return null (don't show error)
   if (error) {
-    return (
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md p-6 border-l-4 border-red-500">
-        <p className="text-red-600 dark:text-red-400 text-sm mb-4">{error}</p>
-        <Link
-          href="/reports"
-          className="text-blue-600 dark:text-blue-400 text-sm hover:underline"
-        >
-          View all reports
-        </Link>
-      </div>
-    );
+    return null;
   }
 
   // Empty state

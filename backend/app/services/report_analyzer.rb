@@ -1,6 +1,10 @@
+require_relative 'report_analyzer/base_report_analyzer'
+require_relative 'report_analyzer/claude_report_analyzer'
+require_relative 'report_analyzer/gemini_report_analyzer'
+
 # Medical Report Analyzer - Extracts text and lab results from medical documents
 # Supports multiple AI providers (Claude, Gemini)
-class ReportAnalyzer
+module ReportAnalyzer
   def self.extract_text(file_content, mime_type)
     provider.extract_text(file_content, mime_type)
   end
@@ -20,7 +24,7 @@ class ReportAnalyzer
     when 'claude'
       ReportAnalyzer::Claude
     else
-      raise ClaudeVisionError, "Unknown AI provider: #{ai_provider}"
+      raise ReportAnalyzerError, "Unknown AI provider: #{ai_provider}"
     end
   end
 end

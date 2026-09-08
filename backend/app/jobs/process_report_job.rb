@@ -11,43 +11,83 @@ class ProcessReportJob < ApplicationJob
     begin
       job_record.mark_processing!
 
-      # Download file from R2
+      # For prescriptions (general type), skip all AI processing
+      if report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
+        report.update(
+          processing_status: 'completed',
+          processed_at: Time.current
+        )
+        job_record.mark_completed!
+        ReportCompletionMailer.report_completed(report.id).deliver_later
+        return
+      end
+
+      # Download file from R2 ONLY for Lab/Imaging reports
       file_content = R2Client.get(report.file_key)
       mime_type = mime_type_for_file(report.filename)
 
       # Extract text from medical report using configured AI provider
       extracted_text = ReportAnalyzer.extract_text(file_content, mime_type)
 
-      # Parse labs (hardcoded patterns + AI provider fallback)
-      findings = LabParser.parse(extracted_text)
-      if findings.length < 3
-        findings = ReportAnalyzer.extract_labs(extracted_text)
+      # SKIP auto-detection if explicitly marked as 'general' (Prescription)
+      # Only auto-detect if report_type is nil or empty
+      if report.report_type.nil? || report.report_type.blank?
+        detect_and_set_report_type(report, extracted_text)
       end
 
-      # Store findings in database
-      ReportFinding.create_batch(report.id, findings)
+      # Check if this is a prescription/document (no lab data to analyze)
+      is_prescription_only = is_prescription_or_note?(report.report_type, extracted_text)
 
-      # Calculate trends
-      TrendCalculator.calculate(report.user, findings)
+      if is_prescription_only
+        # For prescriptions/notes: just store the document, skip analysis
+        Rails.logger.info("Prescription/note detected for report #{report.id} - skipping analysis")
+        report.update(
+          processing_status: 'completed',
+          processed_at: Time.current
+        )
+      else
+        # For lab reports with data: perform full analysis
+        begin
+          # Parse labs (hardcoded patterns + AI provider fallback)
+          findings = LabParser.parse(extracted_text)
+          if findings.length < 3
+            findings = ReportAnalyzer.extract_labs(extracted_text)
+          end
 
-      # Generate analysis using Claude
-      analysis = generate_analysis(extracted_text, findings)
+          # Store findings in database
+          ReportFinding.create_batch(report.id, findings)
 
-      report.create_report_analysis!(
-        analysis_text: analysis[:summary],
-        possible_conditions: analysis[:conditions].to_json,
-        urgency_recommendation: analysis[:urgency],
-        risk_level: map_urgency_to_risk(analysis[:urgency])
-      )
+          # Calculate trends
+          TrendCalculator.calculate(report.user, findings)
 
-      # Generate health recommendations
-      RecommendationGenerator.generate(report.id)
+          # Generate analysis using AI and track cost
+          analysis, api_cost = generate_analysis_with_cost_tracking(extracted_text, findings, report.user)
 
-      # Generate personalized diet plan
-      DietPlanGenerator.generate(report.id)
+          report.create_report_analysis!(
+            analysis_text: analysis[:summary],
+            possible_conditions: analysis[:conditions].to_json,
+            urgency_recommendation: analysis[:urgency],
+            risk_level: map_urgency_to_risk(analysis[:urgency])
+          )
 
-      # Mark report as completed
-      report.update(processing_status: 'completed', processed_at: Time.current)
+          # Generate health recommendations
+          RecommendationGenerator.generate(report.id)
+
+          # Generate personalized diet plan
+          DietPlanGenerator.generate(report.id)
+        rescue StandardError => e
+          # If AI analysis fails (quota exceeded, API down, etc), skip it gracefully
+          Rails.logger.warn("Analysis failed for report #{report.id}: #{e.message}")
+
+          # Still store the extracted findings if we have them
+          if defined?(findings) && findings.any?
+            ReportFinding.create_batch(report.id, findings)
+          end
+        end
+
+        # Mark report as completed (with or without full analysis)
+        report.update(processing_status: 'completed', processed_at: Time.current)
+      end
       job_record.mark_completed!
 
       # Send completion email
@@ -77,6 +117,26 @@ class ProcessReportJob < ApplicationJob
     else
       'application/pdf'
     end
+  end
+
+  def generate_analysis_with_cost_tracking(extracted_text, findings, user)
+    analysis = generate_analysis(extracted_text, findings)
+
+    # Track API cost (~$0.03-0.05 per analysis)
+    api_cost = 0.04
+    user.add_api_cost(api_cost)
+    user.increment_analysis_count
+
+    Rails.logger.info("📊 Analysis cost tracked: $#{api_cost.round(2)} for user #{user.email}")
+
+    [analysis, api_cost]
+  rescue StandardError => e
+    Rails.logger.error("Error in cost tracking: #{e.message}")
+    [{
+      summary: 'Unable to generate analysis at this time.',
+      conditions: [],
+      urgency: 'routine'
+    }, 0.0]
   end
 
   def generate_analysis(extracted_text, findings)
@@ -157,5 +217,57 @@ class ProcessReportJob < ApplicationJob
     else
       'low'
     end
+  end
+
+  def is_prescription_or_note?(report_type, extracted_text)
+    # Check if this is a prescription or doctor's note (text-only, no lab data)
+    # NOTE: 'general' type = Prescription (no analysis required)
+
+    return true if report_type == 'general' || report_type.nil?
+
+    # Check for lab data patterns in text
+    has_lab_data = extracted_text.match?(/\d+\.?\d*\s*(mg|g|mmol|mL|IU|%|gm\/dL|mg\/dL|ng\/mL|μIU|mIU)/i)
+
+    # If it's marked as 'lab' or 'imaging' but has no actual data, it might be a note
+    if !has_lab_data && (report_type == 'lab' || report_type == 'imaging')
+      # Additional check: see if it looks like a prescription/note
+      extracted_text.match?(/prescription|prescribed|dosage|take|medication|patient report|doctor note|medical summary|discharge/i)
+    else
+      false
+    end
+  end
+
+  def detect_and_set_report_type(report, extracted_text)
+    # Use AI to detect report type from extracted text
+    prompt = <<~PROMPT
+      Analyze this medical report text and determine what type it is.
+      Return ONLY the type as one word: "lab", "imaging", or "general"
+
+      Medical Report:
+      #{extracted_text.first(1000)}
+    PROMPT
+
+    response_text = AIService.call(
+      [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      max_tokens: 50
+    )
+
+    detected_type = response_text.strip.downcase
+    valid_types = ['lab', 'imaging', 'general']
+
+    if valid_types.include?(detected_type)
+      report.update(report_type: detected_type)
+      Rails.logger.info("Auto-detected report type as '#{detected_type}' for report #{report.id}")
+    else
+      Rails.logger.warn("Could not auto-detect report type for report #{report.id}, keeping as 'general'")
+    end
+  rescue StandardError => e
+    Rails.logger.error("Error auto-detecting report type: #{e.message}")
+    # Gracefully fall back to 'general' if detection fails
   end
 end

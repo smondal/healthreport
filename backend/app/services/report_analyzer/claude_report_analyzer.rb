@@ -56,7 +56,60 @@ module ReportAnalyzer
       handle_error(e, "Claude lab parsing")
     end
 
+    # Generate AI analysis with RAG (Retrieval Augmented Generation)
+    # Retrieves relevant medical knowledge and includes it in the analysis prompt
+    def self.analyze_with_rag(lab_data, medical_history = nil)
+      raise ReportAnalyzerError, "lab_data cannot be nil" if lab_data.blank?
+
+      # Retrieve relevant medical knowledge based on lab data
+      query = build_query_from_labs(lab_data)
+      relevant_articles = RagRetriever.retrieve_relevant_knowledge(query, limit: 5)
+      context = RagRetriever.build_context(relevant_articles)
+
+      client = ClaudeClientFactory.client
+
+      analysis_prompt = <<~PROMPT
+        You are a medical analysis assistant. Analyze the following lab findings and provide insights.
+
+        #{context}
+
+        Lab Findings:
+        #{lab_data.to_json}
+
+        #{medical_history ? "Patient History: #{medical_history}" : ""}
+
+        Provide:
+        1. Key findings summary (2-3 sentences)
+        2. Potential concerns (if any)
+        3. Lifestyle recommendations
+        4. When to see a doctor
+
+        Be evidence-based, cite the knowledge base sources, and remind that this is not medical advice.
+      PROMPT
+
+      response = client.messages.create(
+        model: "claude-opus-5",
+        max_tokens: 1500,
+        messages: [
+          {
+            role: "user",
+            content: analysis_prompt
+          }
+        ]
+      )
+
+      extract_text_from_response(response)
+    rescue StandardError => e
+      handle_error(e, "RAG analysis")
+    end
+
     private
+
+    # Build search query from lab findings
+    def self.build_query_from_labs(lab_data)
+      keys = Array(lab_data).first.keys rescue []
+      keys.join(" ").truncate(200)
+    end
 
     def self.extract_text_from_response(response)
       text_block = response.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }

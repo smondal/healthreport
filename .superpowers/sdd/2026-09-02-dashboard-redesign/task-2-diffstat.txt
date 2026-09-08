@@ -1,0 +1,7 @@
+ web/app/components/RecentReportCard.tsx            | 145 +++++++++++++++++++++
+ .../components/__tests__/RecentReportCard.test.tsx |  53 ++++++++
+ web/app/dashboard/page.tsx                         |   4 +
+ web/jest.config.js                                 |  22 ++++
+ web/jest.setup.js                                  |   1 +
+ web/package.json                                   |   8 +-
+ 6 files changed, 232 insertions(+), 1 deletion(-)

@@ -6,7 +6,6 @@ import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
 import { AlertCircle, CheckCircle, AlertTriangle, Heart, TrendingUp, TrendingDown } from 'lucide-react';
-import LanguageSelector from '@/app/components/LanguageSelector';
 
 interface Finding {
   test_name: string;
@@ -38,6 +37,8 @@ interface ReportData {
     uploaded_at: string;
     file_size: number;
     processing_completed_at: string;
+    report_type?: string;
+    analysis_skipped?: boolean;
   };
   findings: Finding[];
   trends: Trend[];
@@ -172,63 +173,53 @@ export default function ReportDetailPage() {
             <Link href="/dashboard" className="text-slate-600 hover:text-indigo-600 font-medium transition">Dashboard</Link>
             <Link href="/reports" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('yourReports')}</Link>
             <Link href="/profile" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('profile')}</Link>
-            <LanguageSelector />
+            {error && <p className="text-red-800 font-medium">{error}</p>}
           </div>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Back button */}
-        <Link href="/reports" className="text-indigo-600 hover:text-indigo-700 font-medium mb-8 inline-block">
-          ← {t('back')}
-        </Link>
+      {/* Loading state */}
+      {loading && (
+        <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600"></div>
+          <p className="mt-4 text-slate-600 font-medium">{t('loading')}</p>
+        </div>
+      )}
 
-        {/* Error state */}
-        {error && (
-          <div className="mb-8 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start gap-3">
-            <AlertCircle className="h-6 w-6 text-red-600 flex-shrink-0 mt-0.5" />
-            <p className="text-red-800 font-medium">{error}</p>
-          </div>
-        )}
-
-        {/* Loading state */}
-        {loading && (
-          <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600"></div>
-            <p className="mt-4 text-slate-600 font-medium">{t('loading')}</p>
-          </div>
-        )}
-
-        {/* Report Content */}
-        {!loading && data && (
-          <>
-            {/* Health Status Overview */}
+      {/* Report Content */}
+      {!loading && data && (
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          {/* Health Status Overview - Only for analyzed reports */}
+          {!data.report.analysis_skipped && (
             <div className={`bg-gradient-to-r ${getHealthColor()} rounded-2xl shadow-xl p-8 text-white mb-8`}>
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <p className="text-white/80 text-sm uppercase tracking-wider font-medium">Health Status</p>
-                  <h1 className="text-4xl font-bold mt-2">{getHealthStatus()}</h1>
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <p className="text-white/80 text-sm uppercase tracking-wider font-medium">Health Status</p>
+                    <h1 className="text-4xl font-bold mt-2">{getHealthStatus()}</h1>
+                  </div>
+                  <Heart className="h-16 w-16 text-white/30" />
                 </div>
-                <Heart className="h-16 w-16 text-white/30" />
+                <p className="text-white/90">Last analyzed: {formatDate(data.report.processing_completed_at)}</p>
               </div>
-              <p className="text-white/90">Last analyzed: {formatDate(data.report.processing_completed_at)}</p>
-            </div>
+            )}
 
-            {/* Key Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
-                <p className="text-slate-600 text-sm font-medium uppercase">Total Tests</p>
-                <p className="text-3xl font-bold text-indigo-600 mt-2">{data.findings.length}</p>
+            {/* Key Metrics - Only for analyzed reports */}
+            {!data.report.analysis_skipped && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-600">
+                  <p className="text-slate-600 text-sm font-medium uppercase">Total Tests</p>
+                  <p className="text-3xl font-bold text-indigo-600 mt-2">{data.findings.length}</p>
+                </div>
+                <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-600">
+                  <p className="text-slate-600 text-sm font-medium uppercase">Abnormal Results</p>
+                  <p className="text-3xl font-bold text-orange-600 mt-2">{abnormalFindings.length}</p>
+                </div>
+                <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-600">
+                  <p className="text-slate-600 text-sm font-medium uppercase">Normal Results</p>
+                  <p className="text-3xl font-bold text-green-600 mt-2">{normalFindings.length}</p>
+                </div>
               </div>
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-600">
-                <p className="text-slate-600 text-sm font-medium uppercase">Abnormal Results</p>
-                <p className="text-3xl font-bold text-orange-600 mt-2">{abnormalFindings.length}</p>
-              </div>
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-600">
-                <p className="text-slate-600 text-sm font-medium uppercase">Normal Results</p>
-                <p className="text-3xl font-bold text-green-600 mt-2">{normalFindings.length}</p>
-              </div>
-            </div>
+            )}
 
             {/* Medical Disclaimer */}
             <div className="bg-amber-50 border-l-4 border-amber-500 rounded-xl p-6 mb-8 flex gap-4">
@@ -238,6 +229,61 @@ export default function ReportDetailPage() {
                 <p className="text-amber-800">This AI-generated analysis is for informational purposes only and should not be considered a medical diagnosis. Always consult with a qualified healthcare professional to discuss these results and any concerns.</p>
               </div>
             </div>
+
+            {/* Prescription/Note Message - No Analysis Available */}
+            {data.report.analysis_skipped && (
+              <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 mb-8">
+                <div className="flex gap-4">
+                  <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-bold text-blue-900 mb-2">ℹ️ Document Stored Successfully</p>
+                    <p className="text-blue-800 mb-3">This is a prescription or medical document, so detailed AI analysis is not available. Your document has been securely saved and you can view it anytime.</p>
+                    <p className="text-sm text-blue-700 mb-4">💡 <strong>Tip:</strong> For detailed AI analysis and personalized recommendations, please upload lab reports (blood tests) or imaging scans (X-ray, MRI, etc.)</p>
+                    <button
+                      onClick={() => {
+                        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/download`, {
+                          headers: { Authorization: `Bearer ${token}` }
+                        })
+                        .then(async res => {
+                          if (!res.ok) {
+                            const errorText = await res.text();
+                            console.error('Server error response:', errorText);
+                            try {
+                              const errorJson = JSON.parse(errorText);
+                              throw new Error(errorJson.error || errorText);
+                            } catch {
+                              throw new Error(errorText || `HTTP ${res.status}`);
+                            }
+                          }
+                          return res.blob();
+                        })
+                        .then(blob => {
+                          // Create object URL with proper blob type
+                          const url = window.URL.createObjectURL(blob);
+                          const link = document.createElement('a');
+                          link.href = url;
+                          link.download = data.report.filename;
+                          document.body.appendChild(link);
+                          link.click();
+                          // Cleanup
+                          setTimeout(() => {
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(link);
+                          }, 100);
+                        })
+                        .catch(err => {
+                          console.error('Download error:', err);
+                          alert('Failed to download document: ' + err.message);
+                        });
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
+                    >
+                      ⬇️ Download Document
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* AI Analysis */}
             {data.analysis && (
@@ -417,69 +463,68 @@ export default function ReportDetailPage() {
             )}
 
             {/* Recommendations */}
-            <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl shadow-lg p-8 text-white mb-8">
-              <h2 className="text-3xl font-bold mb-6">Next Steps</h2>
-              <ul className="space-y-4">
-                <li className="flex gap-4 items-start">
-                  <span className="text-2xl">1️⃣</span>
-                  <div>
-                    <p className="font-bold">Find Recommended Specialists</p>
-                    <p className="text-indigo-50">View AI-recommended specialists based on your findings and connect with doctors in your area.</p>
-                    <Link
-                      href={`/reports/${params.id}/doctors`}
-                      className="inline-block mt-2 px-4 py-2 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition"
-                    >
-                      View Recommended Specialists →
-                    </Link>
-                  </div>
-                </li>
-                <li className="flex gap-4 items-start">
-                  <span className="text-2xl">2️⃣</span>
-                  <div>
-                    <p className="font-bold">Review Your Diet Plan</p>
-                    <p className="text-indigo-50">Check your personalized nutrition recommendations.</p>
-                  </div>
-                </li>
-                <li className="flex gap-4 items-start">
-                  <span className="text-2xl">3️⃣</span>
-                  <div>
-                    <p className="font-bold">Track Your Progress</p>
-                    <p className="text-indigo-50">Upload follow-up reports to monitor changes over time.</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
+          <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl shadow-lg p-8 text-white mb-8">
+            <h2 className="text-3xl font-bold mb-6">Next Steps</h2>
+            <ul className="space-y-4">
+              <li className="flex gap-4 items-start">
+                <span className="text-2xl">1️⃣</span>
+                <div>
+                  <p className="font-bold">Find Recommended Specialists</p>
+                  <p className="text-indigo-50">View AI-recommended specialists based on your findings and connect with doctors in your area.</p>
+                  <Link
+                    href={`/reports/${params.id}/doctors`}
+                    className="inline-block mt-2 px-4 py-2 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-indigo-50 transition"
+                  >
+                    View Recommended Specialists →
+                  </Link>
+                </div>
+              </li>
+              <li className="flex gap-4 items-start">
+                <span className="text-2xl">2️⃣</span>
+                <div>
+                  <p className="font-bold">Review Your Diet Plan</p>
+                  <p className="text-indigo-50">Check your personalized nutrition recommendations.</p>
+                </div>
+              </li>
+              <li className="flex gap-4 items-start">
+                <span className="text-2xl">3️⃣</span>
+                <div>
+                  <p className="font-bold">Track Your Progress</p>
+                  <p className="text-indigo-50">Upload follow-up reports to monitor changes over time.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
 
-            {/* Action buttons */}
-            <div className="flex flex-wrap gap-4 justify-center mb-8">
-              <Link
-                href="/reports"
-                className="px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-bold rounded-lg transition shadow-lg"
-              >
-                ← Back to Reports
-              </Link>
-              <Link
-                href={`/reports/${params.id}/doctors`}
-                className="px-8 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold rounded-lg transition shadow-lg"
-              >
-                👨‍⚕️ Find Specialists
-              </Link>
-              <Link
-                href={`/reports/${params.id}/diet`}
-                className="px-8 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-lg transition shadow-lg"
-              >
-                🥗 View Diet Plan
-              </Link>
-              <Link
-                href="/reports/upload"
-                className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition shadow-lg"
-              >
-                + Upload Another Report
-              </Link>
-            </div>
-          </>
-        )}
-      </div>
+          {/* Action buttons */}
+          <div className="flex flex-wrap gap-4 justify-center mb-8">
+            <Link
+              href="/reports"
+              className="px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-bold rounded-lg transition shadow-lg"
+            >
+              ← Back to Reports
+            </Link>
+            <Link
+              href={`/reports/${params.id}/doctors`}
+              className="px-8 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold rounded-lg transition shadow-lg"
+            >
+              👨‍⚕️ Find Specialists
+            </Link>
+            <Link
+              href={`/reports/${params.id}/diet`}
+              className="px-8 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-lg transition shadow-lg"
+            >
+              🥗 View Diet Plan
+            </Link>
+            <Link
+              href="/reports/upload"
+              className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition shadow-lg"
+            >
+              + Upload Another Report
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

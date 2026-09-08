@@ -1,0 +1,4 @@
+ web/app/components/DashboardStats.tsx              | 126 +++++++++++++++++++++
+ .../components/__tests__/DashboardStats.test.tsx   |  69 +++++++++++
+ web/tsconfig.json                                  |   2 +-
+ 3 files changed, 196 insertions(+), 1 deletion(-)

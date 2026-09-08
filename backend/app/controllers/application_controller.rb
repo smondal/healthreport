@@ -11,13 +11,16 @@ class ApplicationController < ActionController::API
 
   def authenticate_request!
     token = extract_token_from_headers
-    return if token.nil?
+
+    if token.nil?
+      return render json: { error: 'Missing authorization token' }, status: :unauthorized
+    end
 
     decoded = decode_token(token)
     @current_user = User.find(decoded['user_id'])
-  rescue JWT::DecodeError
-    render json: { error: 'Invalid token' }, status: :unauthorized
-  rescue ActiveRecord::RecordNotFound
+  rescue JWT::DecodeError => e
+    render json: { error: 'Invalid token', details: e.message }, status: :unauthorized
+  rescue ActiveRecord::RecordNotFound => e
     render json: { error: 'User not found' }, status: :unauthorized
   end
 
@@ -29,7 +32,7 @@ class ApplicationController < ActionController::API
   end
 
   def decode_token(token)
-    secret = ENV['JWT_SECRET_KEY'] || 'development-secret-key-change-in-production'
+    secret = ENV['JWT_SECRET_KEY'] || Rails.application.credentials.dig(:jwt_secret_key) || 'development-secret-key-change-in-production'
     JWT.decode(token, secret, true, { algorithm: 'HS256' }).first
   end
 
