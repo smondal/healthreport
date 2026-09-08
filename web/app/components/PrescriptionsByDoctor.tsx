@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { FileText, Phone, MapPin, Star, Download, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { FileText, Phone, MapPin, Star, Download, Trash2, ChevronDown, ChevronUp, Search } from 'lucide-react';
 
 interface Doctor {
   id: number | null;
@@ -35,8 +35,11 @@ interface Props {
 
 export default function PrescriptionsByDoctor({ token }: Props) {
   const [doctorGroups, setDoctorGroups] = useState<DoctorGroup[]>([]);
+  const [filteredGroups, setFilteredGroups] = useState<DoctorGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const [expandedDoctors, setExpandedDoctors] = useState<Set<number | null>>(new Set());
+  const [stats, setStats] = useState({ totalPrescriptions: 0, totalDoctors: 0, unlinked: 0 });
 
   useEffect(() => {
     if (!token) return;
@@ -50,6 +53,12 @@ export default function PrescriptionsByDoctor({ token }: Props) {
         if (!response.ok) throw new Error('Failed to fetch prescriptions');
         const data = await response.json();
         setDoctorGroups(data.doctors_with_prescriptions || []);
+        setFilteredGroups(data.doctors_with_prescriptions || []);
+        setStats({
+          totalPrescriptions: data.total_prescriptions || 0,
+          totalDoctors: data.total_doctors || 0,
+          unlinked: data.unlinked_prescriptions || 0
+        });
       } catch (err) {
         console.error('Failed to load prescriptions:', err);
       } finally {
@@ -59,6 +68,23 @@ export default function PrescriptionsByDoctor({ token }: Props) {
 
     fetchPrescriptions();
   }, [token]);
+
+  // Filter doctors by search query
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setFilteredGroups(doctorGroups);
+      return;
+    }
+
+    const query = searchQuery.toLowerCase();
+    const filtered = doctorGroups.filter(group =>
+      group.doctor.name.toLowerCase().includes(query) ||
+      group.doctor.clinic?.toLowerCase().includes(query) ||
+      group.doctor.specialty?.toLowerCase().includes(query) ||
+      group.doctor.phone?.includes(query)
+    );
+    setFilteredGroups(filtered);
+  }, [searchQuery, doctorGroups]);
 
   const toggleExpand = (doctorId: number | null) => {
     const newExpanded = new Set(expandedDoctors);
@@ -82,10 +108,51 @@ export default function PrescriptionsByDoctor({ token }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-2xl font-bold text-gray-900 mb-6">Prescriptions by Doctor</h3>
+    <div className="space-y-6">
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
+          <p className="text-sm font-medium text-blue-700 mb-1">Total Prescriptions</p>
+          <p className="text-3xl font-bold text-blue-900">{stats.totalPrescriptions}</p>
+        </div>
+        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
+          <p className="text-sm font-medium text-green-700 mb-1">Doctors</p>
+          <p className="text-3xl font-bold text-green-900">{stats.totalDoctors}</p>
+        </div>
+        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-6 border border-yellow-200">
+          <p className="text-sm font-medium text-yellow-700 mb-1">Unlinked Prescriptions</p>
+          <p className="text-3xl font-bold text-yellow-900">{stats.unlinked}</p>
+        </div>
+      </div>
 
-      {doctorGroups.map((group, idx) => {
+      {/* Search Bar */}
+      <div className="relative">
+        <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search by doctor name, clinic, specialty, or phone..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Results count */}
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-bold text-gray-900">
+          {searchQuery ? `Found ${filteredGroups.length} doctor${filteredGroups.length !== 1 ? 's' : ''}` : 'All Doctors'}
+        </h3>
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery('')}
+            className="text-sm text-blue-600 hover:text-blue-700"
+          >
+            Clear search
+          </button>
+        )}
+      </div>
+
+      {filteredGroups.map((group, idx) => {
         const doctorId = group.doctor.id;
         const isExpanded = expandedDoctors.has(doctorId);
 
