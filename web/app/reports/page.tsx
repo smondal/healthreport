@@ -581,13 +581,15 @@ export default function ReportsPage() {
                         {formatDate(report.uploaded_at)}
                       </div>
                     </div>
-                    <button
-                      onClick={() => deleteReport(report.id)}
-                      className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
-                      title="Delete report"
-                    >
-                      <Trash2 className="h-5 w-5" />
-                    </button>
+                    {(report.status !== 'completed' || report.report_type === 'general') && (
+                      <button
+                        onClick={() => deleteReport(report.id)}
+                        className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
+                        title={report.status !== 'completed' ? 'Delete unprocessed report' : 'Delete prescription'}
+                      >
+                        <Trash2 className="h-5 w-5" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Status & Type Badges */}
