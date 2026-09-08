@@ -155,7 +155,7 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
             {/* Reports Card */}
             <Link href="/reports" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1blue-500 dark:hover:border-blue-400 transform hover:-translate-y-1">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400 transform hover:-translate-y-1">
                 <div className="bg-blue-100 dark:bg-blue-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <FileText className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                 </div>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
 
             {/* Trends Card */}
             <Link href="/reports/trends" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1green-500 dark:hover:border-green-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-green-500 dark:hover:border-green-400 transform hover:-translate-y-1">
                 <div className="bg-green-100 dark:bg-green-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
                 </div>
@@ -187,7 +187,7 @@ export default function DashboardPage() {
 
             {/* Diet Plans Card */}
             <Link href="/diet" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1orange-500 dark:hover:border-orange-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-orange-500 dark:hover:border-orange-400 transform hover:-translate-y-1">
                 <div className="bg-orange-100 dark:bg-orange-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Utensils className="h-6 w-6 text-orange-600 dark:text-orange-400" />
                 </div>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
 
             {/* Doctors Card */}
             <Link href="/doctors" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1red-500 dark:hover:border-red-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-red-500 dark:hover:border-red-400 transform hover:-translate-y-1">
                 <div className="bg-red-100 dark:bg-red-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Stethoscope className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
@@ -219,7 +219,7 @@ export default function DashboardPage() {
 
             {/* Recommendations Card */}
             <Link href="/reports" className="group">
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border- transform hover:-translate-y-1indigo-500 dark:hover:border-indigo-400">
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 h-full border-2 border-transparent hover:border-indigo-500 dark:hover:border-indigo-400 transform hover:-translate-y-1">
                 <div className="bg-indigo-100 dark:bg-indigo-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Sparkles className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
                 </div>
