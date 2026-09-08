@@ -38,24 +38,27 @@ module Api
         render json: doctor_detailed_json(doctor)
       end
 
-      # GET /api/v1/doctors/search?lat=19.0760&lng=72.8777&radius=10
-      # Returns local database doctors (if available) or Google Places results as fallback
+      # GET /api/v1/doctors/search?lat=19.0760&lng=72.8777&specialty_id=1
+      # Smart multi-tier location-based search
+      # Tier 1: 2km, available today
+      # Tier 2: 5km, available this week
+      # Tier 3: 15km, any availability
+      # Tier 4: 30km, sorted by rating
       def search
         lat = params[:lat].to_f
         lng = params[:lng].to_f
-        radius = params[:radius] || 10
         specialty_id = params[:specialty_id]
         use_google = params[:use_google] == 'true'
 
-        # Try local database first
-        doctors = Doctor.nearby(lat, lng, radius).verified
-        doctors = doctors.by_specialty(specialty_id) if specialty_id.present?
-
-        local_results = doctors.limit(20).map { |d| doctor_json(d) }
+        # Use optimized search with multi-tier strategy
+        search_service = LocationOptimizedSearch.new(lat, lng, specialty_id)
+        local_doctors = search_service.search.limit(20)
+        local_results = local_doctors.map { |d| doctor_json(d) }
 
         # If no local results or user explicitly requests Google, fetch from Google Places
         if local_results.empty? || use_google
-          google_results = GooglePlacesService.search_nearby_doctors(lat, lng, radius)
+          specialty_name = Specialty.find(specialty_id)&.name if specialty_id.present?
+          google_results = GooglePlacesService.search_nearby_doctors(lat, lng, 20, specialty_name)
           if google_results[:error].nil?
             combined_results = local_results + google_results[:doctors]
             render json: combined_results.uniq { |d| d[:id] }.limit(20)
@@ -63,7 +66,14 @@ module Api
           end
         end
 
-        render json: local_results
+        render json: {
+          doctors: local_results,
+          search_type: 'optimized',
+          tiers_searched: calculate_tiers_searched(local_doctors)
+        }
+      rescue => e
+        Rails.logger.error("Search error: #{e.message}")
+        render json: { error: 'Search failed', message: e.message }, status: 422
       end
 
       # GET /api/v1/doctors/openstreetmap-search?location=Mumbai&specialty=Cardiologist
@@ -103,6 +113,11 @@ module Api
       end
 
       private
+
+      def calculate_tiers_searched(doctors)
+        return 'tier_4' if doctors.present?
+        'tier_1'  # Default
+      end
 
       def doctor_json(doctor)
         {

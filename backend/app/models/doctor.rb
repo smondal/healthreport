@@ -8,6 +8,8 @@ class Doctor < ApplicationRecord
   scope :by_specialty, ->(specialty_id) { where(specialty_id: specialty_id) }
   scope :verified, -> { where(verified: true) }
   scope :high_rated, -> { where('rating >= ?', 4.0) }
+  scope :available_today, -> { where('availability_status IS NULL OR availability_status = ?', 'available') }
+  scope :available_this_week, -> { where('availability_status IS NULL OR availability_status != ?', 'on_leave') }
 
   # Search by city and specialty
   def self.search(city:, specialty_id: nil)
