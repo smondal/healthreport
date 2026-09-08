@@ -39,7 +39,8 @@ export default function MealPlanView({ token, dietPlanId }: Props) {
 
     const fetchPlan = async () => {
       try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
         const response = await fetch(`${API_URL}/api/v1/diet-plans/${dietPlanId}/weekly-plan`, {
           headers: { Authorization: `Bearer ${token}` }
         });

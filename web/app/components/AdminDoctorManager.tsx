@@ -30,7 +30,8 @@ export default function AdminDoctorManager({ token }: Props) {
   const [importStatus, setImportStatus] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
 
   const handleAddDoctor = async (e: React.FormEvent) => {
     e.preventDefault();

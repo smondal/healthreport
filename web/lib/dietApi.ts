@@ -1,4 +1,8 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+if (!API_BASE_URL) {
+  throw new Error('NEXT_PUBLIC_API_URL environment variable is not set. Please check .env.local');
+}
 
 export async function getDietPlans(token: string) {
   const response = await fetch(`${API_BASE_URL}/api/v1/diet-plans`, {

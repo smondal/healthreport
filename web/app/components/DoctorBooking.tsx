@@ -33,7 +33,8 @@ export default function DoctorBooking({ doctorId, doctorName, token }: Props) {
 
   const fetchBookingOptions = async () => {
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+      const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
       const response = await fetch(
         `${API_URL}/api/v1/doctors/${doctorId}/booking-options`,
         {
@@ -54,7 +55,8 @@ export default function DoctorBooking({ doctorId, doctorName, token }: Props) {
   const handleBook = async (method: string) => {
     setBookingInProgress(true);
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+      const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
       const response = await fetch(
         `${API_URL}/api/v1/doctors/${doctorId}/book`,
         {
