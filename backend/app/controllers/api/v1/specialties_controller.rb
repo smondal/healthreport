@@ -15,12 +15,28 @@ module Api
         report = MedicalReport.find(params[:report_id])
         authorize_user_owns_report!(report)
 
-        analysis = report.report_analysis
-        recommended_specialties = recommend_specialties(analysis)
+        # Use SmartSpecialtyMatcher for intelligent recommendations
+        matcher = SmartSpecialtyMatcher.new(report)
+        recommended_names = matcher.match_specialties
+
+        # Get specialty records
+        recommended_specialties = Specialty.where(name: recommended_names).order_by_name(recommended_names)
 
         render json: {
+          report_id: report.id,
           recommended: recommended_specialties.map { |s| specialty_json(s) },
+          recommended_count: recommended_specialties.count,
           all_specialties: Specialty.all.order(:name).map { |s| specialty_json(s) }
+        }
+      rescue => e
+        Rails.logger.error("Specialty matching error: #{e.message}")
+        # Fallback: return all specialties if matching fails
+        render json: {
+          report_id: params[:report_id],
+          recommended: [],
+          recommended_count: 0,
+          all_specialties: Specialty.all.order(:name).map { |s| specialty_json(s) },
+          error: 'Could not determine recommended specialties'
         }
       end
 
