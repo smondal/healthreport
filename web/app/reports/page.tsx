@@ -209,7 +209,7 @@ export default function ReportsPage() {
   };
 
   const deleteReport = async (reportId: string) => {
-    if (!confirm('Are you sure you want to delete this failed report?')) return;
+    if (!confirm('Are you sure you want to delete this report?')) return;
 
     try {
       const response = await fetch(
@@ -220,7 +220,11 @@ export default function ReportsPage() {
         }
       );
 
-      if (!response.ok) throw new Error('Failed to delete report');
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to delete report');
+      }
 
       setReports(reports.filter(r => r.id !== reportId));
     } catch (err: any) {
