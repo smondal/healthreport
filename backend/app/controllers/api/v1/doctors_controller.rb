@@ -112,6 +112,48 @@ module Api
         end
       end
 
+      # GET /api/v1/doctors/:id/booking-options
+      # Get available booking methods for a doctor
+      def booking_options
+        doctor = Doctor.find(params[:id])
+        appointment_datetime = params[:datetime] ? DateTime.parse(params[:datetime]) : DateTime.now + 1.day
+
+        service = DoctorBookingService.new(doctor, appointment_datetime, params[:notes])
+
+        render json: {
+          doctor_id: doctor.id,
+          doctor_name: doctor.name,
+          appointment_datetime: appointment_datetime,
+          available_methods: service.available_methods,
+          recommended_method: service.recommended_method
+        }
+      rescue ArgumentError => e
+        render json: { error: 'Invalid datetime format' }, status: 422
+      end
+
+      # POST /api/v1/doctors/:id/book
+      # Get booking confirmation for selected method
+      def book
+        doctor = Doctor.find(params[:id])
+        appointment_datetime = DateTime.parse(params[:datetime])
+        method = params[:method]
+        notes = params[:notes]
+
+        service = DoctorBookingService.new(doctor, appointment_datetime, notes)
+        confirmation = service.generate_booking_confirmation(method)
+
+        if confirmation[:error]
+          render json: confirmation, status: 422
+        else
+          render json: confirmation
+        end
+      rescue ArgumentError => e
+        render json: { error: 'Invalid datetime format' }, status: 422
+      rescue StandardError => e
+        Rails.logger.error("Booking error: #{e.message}")
+        render json: { error: 'Booking failed' }, status: 422
+      end
+
       private
 
       def calculate_tiers_searched(doctors)

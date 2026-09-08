@@ -102,6 +102,8 @@ Rails.application.routes.draw do
       get 'doctors/google-search', to: 'doctors#google_search'
       get 'doctors/search', to: 'doctors#search'
       get 'doctors/:id', to: 'doctors#show'
+      get 'doctors/:id/booking-options', to: 'doctors#booking_options'
+      post 'doctors/:id/book', to: 'doctors#book'
 
       # Quota routes (auth required)
       get 'quota-info', to: 'reports#quota_info'
