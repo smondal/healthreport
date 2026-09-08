@@ -97,6 +97,62 @@ export default function PrescriptionsByDoctor({ token }: Props) {
     setExpandedDoctors(newExpanded);
   };
 
+  const handleDownload = async (reportId: string, filename: string) => {
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL;
+      if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
+
+      const response = await fetch(`${API_URL}/api/v1/reports/${reportId}/download`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!response.ok) throw new Error('Failed to download report');
+
+      // Get the file blob
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename || 'report.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Download failed:', err);
+      alert('Failed to download report');
+    }
+  };
+
+  const handleDelete = async (reportId: string, filename: string) => {
+    if (!confirm(`Delete "${filename}"? This action cannot be undone.`)) return;
+
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL;
+      if (!API_URL) throw new Error('NEXT_PUBLIC_API_URL not set');
+
+      const response = await fetch(`${API_URL}/api/v1/reports/${reportId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!response.ok) throw new Error('Failed to delete report');
+
+      // Remove from list
+      setDoctorGroups(prev =>
+        prev.map(group => ({
+          ...group,
+          prescriptions: group.prescriptions.filter(rx => rx.id !== reportId)
+        })).filter(group => group.prescriptions.length > 0)
+      );
+
+      alert('Report deleted successfully');
+    } catch (err) {
+      console.error('Delete failed:', err);
+      alert('Failed to delete report');
+    }
+  };
+
   if (loading) return <div className="text-center py-8">Loading prescriptions...</div>;
 
   if (doctorGroups.length === 0) {
@@ -235,10 +291,18 @@ export default function PrescriptionsByDoctor({ token }: Props) {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition">
+                      <button
+                        onClick={() => handleDownload(rx.id, rx.filename)}
+                        className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition"
+                        title="Download prescription"
+                      >
                         <Download className="h-4 w-4" />
                       </button>
-                      <button className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition">
+                      <button
+                        onClick={() => handleDelete(rx.id, rx.filename)}
+                        className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition"
+                        title="Delete prescription"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
