@@ -11,8 +11,8 @@ class ProcessReportJob < ApplicationJob
     begin
       job_record.mark_processing!
 
-      # For prescriptions (general type), skip all AI processing
-      if report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
+      # Skip all AI processing if user opted out or it's a prescription
+      if report.skip_ai_analysis || report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
         report.update(
           processing_status: 'completed',
           processed_at: Time.current

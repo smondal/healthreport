@@ -57,8 +57,14 @@ module Api
         # Explicitly assign enum value
         @report.report_type = report_type if report_type.present?
 
+        # Set skip_ai_analysis flag if user chose not to analyze
+        # For prescriptions (general), always skip
+        # For lab/imaging, skip if user didn't enable AI analysis
+        skip_ai = params[:skip_ai_analysis] == 'true' || @report.report_type == 'general'
+        @report.skip_ai_analysis = skip_ai
+
         # Check quota for non-prescription reports (skip check for prescriptions since they don't use AI)
-        if @report.report_type != 'general' && !current_user.can_analyze_report?
+        if @report.report_type != 'general' && !skip_ai && !current_user.can_analyze_report?
           return render json: {
             error: 'Monthly analysis quota exceeded',
             quota_limit: current_user.get_monthly_quota_limit,
