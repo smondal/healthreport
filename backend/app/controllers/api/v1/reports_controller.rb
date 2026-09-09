@@ -2,7 +2,7 @@ module Api
   module V1
     class ReportsController < ApplicationController
       before_action :authenticate_request!, except: [:download]
-      before_action :set_report, only: [:show, :status, :dashboard, :destroy, :download]
+      before_action :set_report, only: [:show, :status, :dashboard, :destroy, :download, :analyze]
       before_action :check_share_token_for_download, only: [:download]
 
       # POST /api/v1/reports
@@ -305,6 +305,26 @@ module Api
           total_doctors: grouped.keys.select { |k| k != 'unlinked' }.count,
           unlinked_prescriptions: grouped['unlinked']&.dig(:prescriptions)&.count || 0
         }
+      end
+
+      # POST /api/v1/reports/:id/analyze
+      # Analyze a report that was previously skipped
+      def analyze
+        authorize_report!(@report)
+
+        # Check if report was actually skipped
+        unless @report.report_type == 'general'
+          return render json: { error: 'Report has already been analyzed or is not eligible' }, status: 422
+        end
+
+        # Queue the analysis job
+        begin
+          AnalyzeReportJob.perform_later(@report.id)
+          render json: { status: 'processing', message: 'Report analysis queued' }
+        rescue StandardError => e
+          Rails.logger.error("Failed to queue analysis: #{e.message}")
+          render json: { error: 'Failed to start analysis' }, status: 422
+        end
       end
 
       private

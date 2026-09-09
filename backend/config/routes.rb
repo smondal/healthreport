@@ -51,6 +51,7 @@ Rails.application.routes.draw do
       get 'reports/:id', to: 'reports#show'
       get 'reports/:id/status', to: 'reports#status'
       get 'reports/:id/dashboard', to: 'reports#dashboard'
+      post 'reports/:id/analyze', to: 'reports#analyze'
       get 'reports/:id/download', to: 'reports#download'
       delete 'reports/:id', to: 'reports#destroy'
       get 'doctors/:doctor_id/prescriptions', to: 'reports#prescriptions_by_doctor'

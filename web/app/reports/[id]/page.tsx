@@ -53,6 +53,8 @@ export default function ReportDetailPage() {
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisComplete, setAnalysisComplete] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -156,6 +158,34 @@ export default function ReportDetailPage() {
     return 'from-green-500 to-green-600';
   };
 
+  const handleAnalyzeWithAi = async () => {
+    if (!params.id || !token) return;
+
+    setAnalyzing(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/analyze`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+
+      if (!response.ok) throw new Error('Failed to start analysis');
+
+      // Refresh the page data after analysis starts
+      setTimeout(() => {
+        window.location.reload();
+      }, 2000);
+
+      setAnalysisComplete(true);
+    } catch (err) {
+      console.error('Analysis error:', err);
+      alert('Failed to start analysis. Please try again.');
+      setAnalyzing(false);
+    }
+  };
+
   const abnormalFindings = data?.findings.filter(f => f.status !== 'normal') || [];
   const normalFindings = data?.findings.filter(f => f.status === 'normal') || [];
 
@@ -231,14 +261,21 @@ export default function ReportDetailPage() {
             </div>
 
             {/* Prescription/Note Message - No Analysis Available */}
-            {data.report.analysis_skipped && (
+            {data.report.analysis_skipped && !analysisComplete && (
               <div className="bg-blue-50 border-l-4 border-blue-500 rounded-xl p-6 mb-8">
                 <div className="flex gap-4">
                   <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <p className="font-bold text-blue-900 mb-2">ℹ️ Document Stored Successfully</p>
-                    <p className="text-blue-800 mb-3">This is a prescription or medical document, so detailed AI analysis is not available. Your document has been securely saved and you can view it anytime.</p>
-                    <p className="text-sm text-blue-700 mb-4">💡 <strong>Tip:</strong> For detailed AI analysis and personalized recommendations, please upload lab reports (blood tests) or imaging scans (X-ray, MRI, etc.)</p>
+                    <p className="text-blue-800 mb-3">Your document has been securely saved. You can now analyze it with AI to get insights and recommendations.</p>
+                    <p className="text-sm text-blue-700 mb-4">💡 <strong>Analyze with AI:</strong> Get detailed findings, personalized recommendations, and health insights (estimated cost: ~$0.03-0.05)</p>
+                    <button
+                      onClick={handleAnalyzeWithAi}
+                      disabled={analyzing}
+                      className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium transition mb-3"
+                    >
+                      {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
+                    </button>
                     <button
                       onClick={() => {
                         fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/download`, {
