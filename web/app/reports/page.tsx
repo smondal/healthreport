@@ -646,10 +646,16 @@ export default function ReportsPage() {
                       {(report.status !== 'completed' || report.report_type === 'general') && (
                         <button
                           onClick={() => deleteReport(report.id)}
-                          className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
-                          title={report.status !== 'completed' ? 'Delete unprocessed report' : 'Delete prescription'}
+                          className="px-3 py-1.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition text-xs font-semibold flex items-center gap-1"
+                          title={
+                            report.status === 'processing' ? 'Cancel processing & delete' :
+                            report.status === 'failed' ? 'Delete failed report' :
+                            report.report_type === 'general' ? 'Delete prescription' :
+                            'Delete unprocessed report'
+                          }
                         >
-                          <Trash2 className="h-5 w-5" />
+                          <Trash2 className="h-4 w-4" />
+                          Delete
                         </button>
                       )}
                     </div>
