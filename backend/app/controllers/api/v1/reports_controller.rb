@@ -3,6 +3,7 @@ module Api
     class ReportsController < ApplicationController
       before_action :authenticate_request!, except: [:download]
       before_action :set_report, only: [:show, :status, :dashboard, :destroy, :download, :analyze]
+      before_action :authenticate_for_download, only: [:download]
       before_action :check_share_token_for_download, only: [:download]
 
       # POST /api/v1/reports
@@ -355,6 +356,16 @@ module Api
         render json: { error: 'Unauthorized' }, status: 403 unless is_owner || is_shared_public
       end
 
+      def authenticate_for_download
+        # Try to authenticate user from token, but don't fail if not present
+        # (they might be using a share token instead)
+        begin
+          authenticate_request!
+        rescue StandardError
+          # Not authenticated, will check for share token instead
+        end
+      end
+
       def check_share_token_for_download
         # Allow public download if share token is valid, otherwise require auth
         if params[:share_token].present?
@@ -365,7 +376,7 @@ module Api
 
           render json: { error: 'Invalid or expired share link' }, status: 403 unless @share_token_valid
         elsif !current_user
-          render json: { error: 'Missing authorization token' }, status: 401
+          render json: { error: 'Missing authorization token or share link' }, status: 401
         else
           authorize_report!(@report)
         end
