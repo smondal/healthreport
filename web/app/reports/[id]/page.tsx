@@ -229,11 +229,15 @@ export default function ReportDetailPage() {
             <Link href="/reports" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('yourReports')}</Link>
             <Link href="/profile" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('profile')}</Link>
             {error && <p className="text-red-800 font-medium">{error}</p>}
-            {!loading && data && (data.report.status !== 'completed' || data.report.report_type === 'general') && (
+            {!loading && data && data.report.can_delete && (
               <button
                 onClick={handleDeleteReport}
                 className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 rounded-lg font-medium transition flex items-center gap-2"
-                title={data.report.status !== 'completed' ? 'Delete unprocessed report' : 'Delete prescription'}
+                title={
+                  data.report.status !== 'completed' ? 'Delete unprocessed report' :
+                  data.report.report_type === 'general' ? 'Delete prescription' :
+                  'Delete (Admin only)'
+                }
               >
                 <Trash2 className="h-5 w-5" />
                 Delete

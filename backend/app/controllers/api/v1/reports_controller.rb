@@ -218,19 +218,24 @@ module Api
         authorize_report!(@report)
 
         # Allow deleting reports if:
-        # 1. Status is not 'completed' (pending, processing, failed)
-        # 2. OR it's a prescription (report_type == 'general' or report_type is nil/null)
+        # 1. Status is not 'completed' (pending, processing, failed) - anyone can delete
+        # 2. OR it's a prescription (report_type == 'general') - anyone can delete
+        # 3. OR it's a processed lab/imaging report AND user is admin
         is_unprocessed = @report.processing_status != 'completed'
         is_prescription = @report.report_type == 'general' || @report.report_type.nil?
+        is_admin = current_user.admin?
+        is_processed_lab = @report.processing_status == 'completed' && (@report.report_type == 'lab' || @report.report_type == 'imaging')
 
-        Rails.logger.info("Delete Report: id=#{@report.id}, status=#{@report.processing_status}, type=#{@report.report_type}, unprocessed=#{is_unprocessed}, prescription=#{is_prescription}")
+        Rails.logger.info("Delete Report: id=#{@report.id}, status=#{@report.processing_status}, type=#{@report.report_type}, unprocessed=#{is_unprocessed}, prescription=#{is_prescription}, is_admin=#{is_admin}")
 
-        unless is_unprocessed || is_prescription
+        # Allow deletion if unprocessed, prescription, or (processed lab AND admin)
+        unless is_unprocessed || is_prescription || (is_processed_lab && is_admin)
           return render json: {
-            error: 'Can only delete unprocessed or prescription reports',
+            error: 'Only admins can delete AI-processed lab and scan reports',
             report_status: @report.processing_status,
-            report_type: @report.report_type
-          }, status: 422
+            report_type: @report.report_type,
+            required_role: 'admin'
+          }, status: 403
         end
 
         @report.destroy!
@@ -507,8 +512,16 @@ module Api
         }
       end
 
-      def report_detail_json(report)
+      def report_detail_json(report, user = nil)
+        user ||= current_user
         is_prescription = report.report_type == 'general' || report.report_type.nil? || report.report_type.blank?
+
+        # Determine if user can delete this report
+        is_unprocessed = report.processing_status != 'completed'
+        is_admin = user&.admin?
+        is_processed_lab = report.processing_status == 'completed' && (report.report_type == 'lab' || report.report_type == 'imaging')
+        can_delete = is_unprocessed || is_prescription || (is_processed_lab && is_admin)
+
         {
           id: report.id,
           filename: report.filename,
@@ -518,6 +531,7 @@ module Api
           report_type: report.report_type || 'general',
           has_analysis: report.report_analysis.present?,
           analysis_skipped: is_prescription || !report.report_analysis.present?,
+          can_delete: can_delete,
           findings: report.report_findings.map { |f| finding_json(f) }
         }
       end
