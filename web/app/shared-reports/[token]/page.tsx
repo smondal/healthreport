@@ -265,8 +265,19 @@ export default function SharedReportPage({ params }: { params: Promise<{ token: 
           <div className="p-6 bg-gray-50 dark:bg-slate-700/50">
             <button
               onClick={() => {
+                const token = resolvedParams?.token || params?.token;
+                console.log('Download button clicked, token:', token);
+
+                if (!token) {
+                  alert('Error: Share token not found');
+                  return;
+                }
+
+                const downloadUrl = `${API_URL}/api/v1/reports/${reportData.id}/download?share_token=${encodeURIComponent(token)}`;
+                console.log('Download URL:', downloadUrl);
+
                 const link = document.createElement('a');
-                link.href = `${API_URL}/api/v1/reports/${reportData.id}/download?share_token=${resolvedParams.token}`;
+                link.href = downloadUrl;
                 link.download = reportData.file_name;
                 document.body.appendChild(link);
                 link.click();
