@@ -250,7 +250,7 @@ export default function SharedReportPage({ params }: { params: Promise<{ token: 
             <button
               onClick={() => {
                 const link = document.createElement('a');
-                link.href = `${API_URL}/api/v1/reports/${reportData.id}/download`;
+                link.href = `${API_URL}/api/v1/reports/${reportData.id}/download?share_token=${resolvedParams.token}`;
                 link.download = reportData.file_name;
                 document.body.appendChild(link);
                 link.click();

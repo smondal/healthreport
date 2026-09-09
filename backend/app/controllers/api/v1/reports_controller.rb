@@ -1,8 +1,9 @@
 module Api
   module V1
     class ReportsController < ApplicationController
-      before_action :authenticate_request!, except: []
+      before_action :authenticate_request!, except: [:download]
       before_action :set_report, only: [:show, :status, :dashboard, :destroy, :download]
+      before_action :check_share_token_for_download, only: [:download]
 
       # POST /api/v1/reports
       # Upload a medical report
@@ -315,7 +316,37 @@ module Api
       end
 
       def authorize_report!(report)
-        render json: { error: 'Unauthorized' }, status: 403 unless report.user_id == current_user.id
+        # Allow if user is the owner or accessing via valid share token
+        is_owner = current_user && report.user_id == current_user.id
+        is_shared_public = has_valid_share_token?(report)
+
+        render json: { error: 'Unauthorized' }, status: 403 unless is_owner || is_shared_public
+      end
+
+      def check_share_token_for_download
+        # Allow public download if share token is valid, otherwise require auth
+        if params[:share_token].present?
+          @share_token_valid = ReportSharing.find_by(
+            share_token: params[:share_token],
+            medical_report_id: @report.id
+          )&.access_granted?
+
+          render json: { error: 'Invalid or expired share link' }, status: 403 unless @share_token_valid
+        elsif !current_user
+          render json: { error: 'Missing authorization token' }, status: 401
+        else
+          authorize_report!(@report)
+        end
+      end
+
+      def has_valid_share_token?(report)
+        return false unless params[:share_token].present?
+
+        ReportSharing.find_by(
+          share_token: params[:share_token],
+          medical_report_id: report.id,
+          access_granted: true
+        ).present?
       end
 
       def validate_file!(file)
