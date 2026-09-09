@@ -302,16 +302,26 @@ export default function ReportDetailPage() {
                   <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <p className="font-bold text-blue-900 mb-2">ℹ️ Document Stored Successfully</p>
-                    <p className="text-blue-800 mb-3">Your document has been securely saved. You can now analyze it with AI to get insights and recommendations.</p>
-                    <p className="text-sm text-blue-700 mb-4">💡 <strong>Analyze with AI:</strong> Get detailed findings, personalized recommendations, and health insights (estimated cost: ~$0.03-0.05)</p>
+                    {data.report.report_type === 'general' ? (
+                      <>
+                        <p className="text-blue-800 mb-3">Your prescription or document has been securely saved and is ready for use.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-blue-800 mb-3">Your document has been securely saved. You can now analyze it with AI to get insights and recommendations.</p>
+                        <p className="text-sm text-blue-700 mb-4">💡 <strong>Analyze with AI:</strong> Get detailed findings, personalized recommendations, and health insights (estimated cost: ~$0.03-0.05)</p>
+                      </>
+                    )}
                     <div className="flex gap-3 flex-wrap">
-                      <button
-                        onClick={handleAnalyzeWithAi}
-                        disabled={analyzing}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium transition"
-                      >
-                        {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
-                      </button>
+                      {data.report.report_type !== 'general' && (
+                        <button
+                          onClick={handleAnalyzeWithAi}
+                          disabled={analyzing}
+                          className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium transition"
+                        >
+                          {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
+                        </button>
+                      )}
                       <button
                         onClick={() => {
                           fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/download`, {
