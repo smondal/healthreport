@@ -27,6 +27,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFamilyMemberId, setSelectedFamilyMemberId] = useState<string>('');
   const [selectedReportType, setSelectedReportType] = useState<string>('');
+  const [enableAiAnalysis, setEnableAiAnalysis] = useState(false);
   const [status, setStatus] = useState<UploadStatus>({ state: 'idle' });
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -36,6 +37,7 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       console.log('Modal opened, resetting state');
       setSelectedFile(null);
       setSelectedReportType('');
+      setEnableAiAnalysis(false);
       setStatus({ state: 'idle' });
       // Reset file input
       if (fileInputRef.current) {
@@ -43,6 +45,13 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       }
     }
   }, [isOpen]);
+
+  // Reset AI analysis checkbox when report type changes
+  useEffect(() => {
+    if (selectedReportType === 'general') {
+      setEnableAiAnalysis(false);
+    }
+  }, [selectedReportType]);
 
   useEffect(() => {
     if (status.state !== 'processing' || !status.reportId) return;
@@ -154,11 +163,22 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
         formData.append('report_type', selectedReportType);
       }
 
+      // Add skip_ai_analysis flag
+      // For prescriptions (general), always skip AI
+      // For lab/imaging, skip only if user didn't enable it
+      const isPrescription = selectedReportType === 'general';
+      const shouldSkipAi = isPrescription || !enableAiAnalysis;
+      if (shouldSkipAi) {
+        formData.append('skip_ai_analysis', 'true');
+      }
+
       console.log('Uploading report:', {
         fileName: selectedFile.name,
         fileSize: selectedFile.size,
         familyMemberId: selectedFamilyMemberId,
-        reportType: selectedReportType || 'auto-detect'
+        reportType: selectedReportType || 'auto-detect',
+        skipAiAnalysis: shouldSkipAi,
+        enableAiAnalysis: enableAiAnalysis
       });
 
       const response = await fetch(
@@ -180,13 +200,14 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       }
 
       if (data.status === 'processing') {
-        // For prescriptions (general type), always skip AI analysis
+        // Determine if AI was skipped
         const isPrescription = selectedReportType === 'general';
+        const skippedAi = isPrescription || !enableAiAnalysis;
         setStatus({
           state: 'processing',
           reportId: data.id,
           progress: 10,
-          skipAiAnalysis: isPrescription || data.skip_ai_analysis
+          skipAiAnalysis: skippedAi
         });
       } else {
         throw new Error('Unexpected response from server');
@@ -349,15 +370,28 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
                 <p className="text-xs font-semibold text-blue-900 dark:text-blue-400">✓ PDF, JPG, PNG (Max 50MB)</p>
               </div>
 
-              {/* Cost Information */}
+              {/* AI Analysis Checkbox - for Lab and Imaging */}
               {(selectedReportType === 'lab' || selectedReportType === 'imaging') && (
-                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
-                  <p className="text-xs font-semibold text-amber-900 dark:text-amber-400 mb-1">
-                    💰 Analysis Cost
-                  </p>
-                  <p className="text-xs text-amber-800 dark:text-amber-300">
-                    This report will be analyzed by AI (estimated cost: ~$0.03-0.05)
-                  </p>
+                <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={enableAiAnalysis}
+                      onChange={(e) => setEnableAiAnalysis(e.target.checked)}
+                      className="w-4 h-4 text-indigo-600 rounded"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold text-indigo-900 dark:text-indigo-300">
+                        🤖 Analyze with AI
+                      </p>
+                      <p className="text-xs text-indigo-800 dark:text-indigo-400">
+                        {enableAiAnalysis
+                          ? 'This report will be analyzed by AI (~$0.03-0.05)'
+                          : 'Store without analysis (free)'
+                        }
+                      </p>
+                    </div>
+                  </label>
                 </div>
               )}
 
