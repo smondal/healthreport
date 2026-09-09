@@ -42,26 +42,33 @@ export default function SharedReportPage({ params }: { params: { token: string }
       }
 
       try {
-        const response = await fetch(
-          `${API_URL}/api/v1/report-sharings/${params.token}`,
-          {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json'
-            }
+        const url = `${API_URL}/api/v1/report-sharings/${params.token}`;
+        console.log('Fetching from:', url);
+
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
           }
-        );
+        });
+
+        console.log('Response status:', response.status);
 
         if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          console.error('Error response:', errorData);
+
           if (response.status === 404) {
             throw new Error('Shared report not found or link has expired');
           }
-          throw new Error('Failed to load shared report');
+          throw new Error(errorData.error || 'Failed to load shared report');
         }
 
         const data = await response.json();
+        console.log('Report data received:', data);
         setReport(data);
       } catch (err) {
+        console.error('Fetch error:', err);
         setError(err instanceof Error ? err.message : 'Failed to load report');
       } finally {
         setLoading(false);
