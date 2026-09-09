@@ -1,7 +1,7 @@
 module Api
   module V1
     class ReportSharingsController < ApplicationController
-      before_action :authenticate_request!
+      before_action :authenticate_request!, except: [:show]
       before_action :set_report, only: [:create, :index_by_report]
       before_action :set_sharing, only: [:show, :destroy, :revoke, :grant]
 
@@ -148,10 +148,13 @@ module Api
       end
 
       def authorize_sharing_viewer!(sharing)
-        # Allow if user is owner, doctor, or viewing via public link
-        is_owner = sharing.user_id == current_user.id
-        is_doctor = sharing.doctor_id && sharing.doctor_id == current_user.id
-        is_public_link = params[:id] && !params[:id].to_i.to_s.eql?(params[:id]) # Token-based
+        # Allow if:
+        # 1. User is owner
+        # 2. User is the doctor it's shared with
+        # 3. Accessing via public token (no authentication needed)
+        is_owner = current_user && sharing.user_id == current_user.id
+        is_doctor = current_user && sharing.doctor_id && sharing.doctor_id == current_user.id
+        is_public_link = params[:id] && !params[:id].to_i.to_s.eql?(params[:id]) # Token-based, not a UUID
 
         render json: { error: 'Unauthorized' }, status: 403 unless is_owner || is_doctor || is_public_link
       end
@@ -176,16 +179,17 @@ module Api
 
       def shared_report_json(sharing)
         report = sharing.medical_report
+        analysis = report.report_analysis
 
         {
           id: sharing.id,
           report: {
             id: report.id,
             report_type: report.report_type,
-            file_name: report.file_name,
-            status: report.status,
-            key_findings: report.key_findings,
-            analysis_summary: report.analysis_summary,
+            file_name: report.filename,
+            status: report.processing_status,
+            key_findings: analysis&.possible_conditions,
+            analysis_summary: analysis&.analysis_text,
             uploaded_at: report.created_at
           },
           shared_by: {
