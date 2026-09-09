@@ -168,6 +168,23 @@ export default function ReportsPage() {
     }
   };
 
+  const groupReportsByType = (reportsToGroup: Report[]) => {
+    const grouped: Record<string, Report[]> = {
+      lab: [],
+      imaging: [],
+      general: []
+    };
+
+    reportsToGroup.forEach(report => {
+      const type = report.report_type || 'general';
+      if (type in grouped) {
+        grouped[type].push(report);
+      }
+    });
+
+    return grouped;
+  };
+
   const getReportTypeColor = (type: string) => {
     switch (type) {
       case 'lab':
@@ -567,10 +584,36 @@ export default function ReportsPage() {
               </div>
             )}
 
-            {/* Reports Grid */}
-            {filteredReports.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filteredReports.map(report => (
+            {/* Reports Organized by Type */}
+            {filteredReports.length > 0 && (() => {
+              const groupedReports = groupReportsByType(filteredReports);
+              const typeSections = [
+                { key: 'lab', label: 'Lab Tests', icon: Beaker, color: 'purple' },
+                { key: 'imaging', label: 'Scans', icon: ImageIcon, color: 'orange' },
+                { key: 'general', label: 'Prescriptions', icon: FileStack, color: 'blue' }
+              ];
+
+              return (
+                <div className="space-y-12">
+                  {typeSections.map(section => {
+                    const sectionReports = groupedReports[section.key as keyof typeof groupedReports];
+                    if (sectionReports.length === 0) return null;
+
+                    return (
+                      <div key={section.key}>
+                        <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-3">
+                          {React.createElement(section.icon, { className: 'h-6 w-6' })}
+                          {section.label}
+                          <span className={`text-base px-3 py-1 rounded-full font-semibold text-white ${
+                            section.color === 'purple' ? 'bg-purple-600' :
+                            section.color === 'orange' ? 'bg-orange-600' :
+                            'bg-blue-600'
+                          }`}>
+                            {sectionReports.length}
+                          </span>
+                        </h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                          {sectionReports.map(report => (
                 <div
                   key={report.id}
                   className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 group"
@@ -676,10 +719,15 @@ export default function ReportsPage() {
                       </div>
                     </div>
                   )}
+                        </div>
+                      ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
-            )}
+              );
+            })()}
           </>
         )}
       </div>
