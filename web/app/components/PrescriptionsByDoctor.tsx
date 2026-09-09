@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { FileText, Phone, MapPin, Star, Download, Trash2, ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { FileText, Phone, MapPin, Star, Download, Trash2, ChevronDown, ChevronUp, Search, Share2 } from 'lucide-react';
+import ReportSharingModal from './ReportSharingModal';
 
 interface Doctor {
   id: number | null;
@@ -40,6 +41,9 @@ export default function PrescriptionsByDoctor({ token }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedDoctors, setExpandedDoctors] = useState<Set<number | null>>(new Set());
   const [stats, setStats] = useState({ totalPrescriptions: 0, totalDoctors: 0, unlinked: 0 });
+  const [sharingModal, setSharingModal] = useState<{ open: boolean; reportId?: string; reportName?: string }>({
+    open: false
+  });
 
   useEffect(() => {
     if (!token) return;
@@ -301,6 +305,13 @@ export default function PrescriptionsByDoctor({ token }: Props) {
                     </div>
                     <div className="flex items-center gap-2">
                       <button
+                        onClick={() => setSharingModal({ open: true, reportId: rx.id, reportName: rx.filename })}
+                        className="p-2 text-green-600 hover:bg-green-100 rounded-lg transition"
+                        title="Share prescription"
+                      >
+                        <Share2 className="h-4 w-4" />
+                      </button>
+                      <button
                         onClick={() => handleDownload(rx.id, rx.filename)}
                         className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition"
                         title="Download prescription"
@@ -322,6 +333,16 @@ export default function PrescriptionsByDoctor({ token }: Props) {
           </div>
         );
       })}
+
+      {/* Sharing Modal */}
+      {sharingModal.open && sharingModal.reportId && (
+        <ReportSharingModal
+          reportId={sharingModal.reportId}
+          reportName={sharingModal.reportName || 'Prescription'}
+          token={token}
+          onClose={() => setSharingModal({ open: false })}
+        />
+      )}
     </div>
   );
 }
