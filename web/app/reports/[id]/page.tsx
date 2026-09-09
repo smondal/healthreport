@@ -304,54 +304,63 @@ export default function ReportDetailPage() {
                     <p className="font-bold text-blue-900 mb-2">ℹ️ Document Stored Successfully</p>
                     <p className="text-blue-800 mb-3">Your document has been securely saved. You can now analyze it with AI to get insights and recommendations.</p>
                     <p className="text-sm text-blue-700 mb-4">💡 <strong>Analyze with AI:</strong> Get detailed findings, personalized recommendations, and health insights (estimated cost: ~$0.03-0.05)</p>
-                    <button
-                      onClick={handleAnalyzeWithAi}
-                      disabled={analyzing}
-                      className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium transition mb-3"
-                    >
-                      {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/download`, {
-                          headers: { Authorization: `Bearer ${token}` }
-                        })
-                        .then(async res => {
-                          if (!res.ok) {
-                            const errorText = await res.text();
-                            console.error('Server error response:', errorText);
-                            try {
-                              const errorJson = JSON.parse(errorText);
-                              throw new Error(errorJson.error || errorText);
-                            } catch {
-                              throw new Error(errorText || `HTTP ${res.status}`);
+                    <div className="flex gap-3 flex-wrap">
+                      <button
+                        onClick={handleAnalyzeWithAi}
+                        disabled={analyzing}
+                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium transition"
+                      >
+                        {analyzing ? '🔄 Analyzing...' : '🤖 Analyze with AI'}
+                      </button>
+                      <button
+                        onClick={() => {
+                          fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}/download`, {
+                            headers: { Authorization: `Bearer ${token}` }
+                          })
+                          .then(async res => {
+                            if (!res.ok) {
+                              const errorText = await res.text();
+                              console.error('Server error response:', errorText);
+                              try {
+                                const errorJson = JSON.parse(errorText);
+                                throw new Error(errorJson.error || errorText);
+                              } catch {
+                                throw new Error(errorText || `HTTP ${res.status}`);
+                              }
                             }
-                          }
-                          return res.blob();
-                        })
-                        .then(blob => {
-                          // Create object URL with proper blob type
-                          const url = window.URL.createObjectURL(blob);
-                          const link = document.createElement('a');
-                          link.href = url;
-                          link.download = data.report.filename;
-                          document.body.appendChild(link);
-                          link.click();
-                          // Cleanup
-                          setTimeout(() => {
-                            window.URL.revokeObjectURL(url);
-                            document.body.removeChild(link);
-                          }, 100);
-                        })
-                        .catch(err => {
-                          console.error('Download error:', err);
-                          alert('Failed to download document: ' + err.message);
-                        });
-                      }}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
-                    >
-                      ⬇️ Download Document
-                    </button>
+                            return res.blob();
+                          })
+                          .then(blob => {
+                            // Create object URL with proper blob type
+                            const url = window.URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = data.report.filename;
+                            document.body.appendChild(link);
+                            link.click();
+                            // Cleanup
+                            setTimeout(() => {
+                              window.URL.revokeObjectURL(url);
+                              document.body.removeChild(link);
+                            }, 100);
+                          })
+                          .catch(err => {
+                            console.error('Download error:', err);
+                            alert('Failed to download document: ' + err.message);
+                          });
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
+                      >
+                        ⬇️ Download Document
+                      </button>
+                      <button
+                        onClick={handleDeleteReport}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        Delete Report
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
