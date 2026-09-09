@@ -25,7 +25,8 @@ interface SharedReport {
   shared_at: string;
 }
 
-export default function SharedReportPage({ params }: { params: { token: string } }) {
+export default function SharedReportPage({ params }: { params: Promise<{ token: string }> }) {
+  const resolvedParams = React.use(params);
   const [report, setReport] = useState<SharedReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -42,7 +43,7 @@ export default function SharedReportPage({ params }: { params: { token: string }
       }
 
       try {
-        const url = `${API_URL}/api/v1/report-sharings/${params.token}`;
+        const url = `${API_URL}/api/v1/report-sharings/${resolvedParams.token}`;
         console.log('Fetching from:', url);
 
         const response = await fetch(url, {
@@ -76,7 +77,7 @@ export default function SharedReportPage({ params }: { params: { token: string }
     };
 
     fetchSharedReport();
-  }, [params.token, API_URL]);
+  }, [resolvedParams.token, API_URL]);
 
   if (loading) {
     return (
