@@ -318,13 +318,19 @@ module Api
       def analyze
         authorize_report!(@report)
 
-        # Check if report was actually skipped
-        unless @report.report_type == 'general'
-          return render json: { error: 'Report has already been analyzed or is not eligible' }, status: 422
+        # Only allow analysis for non-prescription reports that were skipped
+        if @report.report_type == 'general'
+          return render json: { error: 'Prescriptions cannot be analyzed with AI' }, status: 422
+        end
+
+        unless @report.skip_ai_analysis
+          return render json: { error: 'Report has already been analyzed' }, status: 422
         end
 
         # Queue the analysis job
         begin
+          # Clear the skip flag so we don't analyze twice
+          @report.update(skip_ai_analysis: false)
           AnalyzeReportJob.perform_later(@report.id)
           render json: { status: 'processing', message: 'Report analysis queued' }
         rescue StandardError => e
