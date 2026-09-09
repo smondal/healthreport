@@ -85,6 +85,7 @@ export default function SharedReportPage({ params }: { params: Promise<{ token: 
         <div className="text-center">
           <Loader className="h-8 w-8 animate-spin text-indigo-600 mx-auto mb-4" />
           <p className="text-gray-600 dark:text-gray-300">Loading shared report...</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">If this takes too long, check browser console (F12) for errors</p>
         </div>
       </div>
     );
@@ -179,31 +180,40 @@ export default function SharedReportPage({ params }: { params: Promise<{ token: 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">File Name</p>
-                <p className="text-gray-900 dark:text-white font-medium">{reportData.file_name}</p>
+                <p className="text-gray-900 dark:text-white font-medium break-all">{reportData.file_name || 'Unknown'}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Report Type</p>
                 <p className="text-gray-900 dark:text-white font-medium capitalize">
-                  {reportData.report_type}
+                  {reportData.report_type ? reportData.report_type : 'General'}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-sm font-medium">
-                  {reportData.status}
+                <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                  reportData.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                  reportData.status === 'processing' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300' :
+                  reportData.status === 'failed' ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' :
+                  'bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-300'
+                }`}>
+                  {reportData.status ? reportData.status.charAt(0).toUpperCase() + reportData.status.slice(1) : 'Unknown'}
                 </span>
               </div>
               <div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Uploaded</p>
                 <p className="text-gray-900 dark:text-white font-medium">
-                  {new Date(reportData.uploaded_at).toLocaleDateString()}
+                  {new Date(reportData.uploaded_at).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
                 </p>
               </div>
             </div>
           </div>
 
           {/* Summary Section */}
-          {(reportData.key_findings || reportData.analysis_summary) && (
+          {(reportData.key_findings || reportData.analysis_summary) ? (
             <div className="p-6 border-b border-gray-200 dark:border-slate-700">
               <button
                 onClick={() => setShowSummary(!showSummary)}
@@ -242,6 +252,12 @@ export default function SharedReportPage({ params }: { params: Promise<{ token: 
                   )}
                 </div>
               )}
+            </div>
+          ) : (
+            <div className="p-6 border-b border-gray-200 dark:border-slate-700 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <p className="text-sm text-blue-800 dark:text-blue-300">
+                ℹ️ Analysis summary will be available once the report has been processed.
+              </p>
             </div>
           )}
 
