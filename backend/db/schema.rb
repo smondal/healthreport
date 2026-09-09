@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_09_054921) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -195,7 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_08_120505) do
     t.datetime "processed_at"
     t.text "processing_error"
     t.integer "processing_status", default: 0
-    t.string "report_type", default: "general"
+    t.integer "report_type", default: 0
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.index ["created_at"], name: "index_medical_reports_on_created_at"
