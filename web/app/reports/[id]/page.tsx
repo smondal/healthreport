@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTranslations } from '@/lib/useTranslations';
-import { AlertCircle, CheckCircle, AlertTriangle, Heart, TrendingUp, TrendingDown } from 'lucide-react';
+import { AlertCircle, CheckCircle, AlertTriangle, Heart, TrendingUp, TrendingDown, Trash2, Download } from 'lucide-react';
 
 interface Finding {
   test_name: string;
@@ -186,6 +186,31 @@ export default function ReportDetailPage() {
     }
   };
 
+  const handleDeleteReport = async () => {
+    if (!params.id || !token) return;
+
+    const confirmDelete = confirm('Are you sure you want to delete this report? This action cannot be undone.');
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/reports/${params.id}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+
+      if (!response.ok) throw new Error('Failed to delete report');
+
+      alert('Report deleted successfully');
+      router.push('/reports');
+    } catch (err) {
+      console.error('Delete error:', err);
+      alert('Failed to delete report. Please try again.');
+    }
+  };
+
   const abnormalFindings = data?.findings.filter(f => f.status !== 'normal') || [];
   const normalFindings = data?.findings.filter(f => f.status === 'normal') || [];
 
@@ -204,6 +229,16 @@ export default function ReportDetailPage() {
             <Link href="/reports" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('yourReports')}</Link>
             <Link href="/profile" className="text-slate-600 hover:text-indigo-600 font-medium transition">{t('profile')}</Link>
             {error && <p className="text-red-800 font-medium">{error}</p>}
+            {!loading && data && (
+              <button
+                onClick={handleDeleteReport}
+                className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 rounded-lg font-medium transition flex items-center gap-2"
+                title="Delete this report"
+              >
+                <Trash2 className="h-5 w-5" />
+                Delete
+              </button>
+            )}
           </div>
         </div>
       </nav>
