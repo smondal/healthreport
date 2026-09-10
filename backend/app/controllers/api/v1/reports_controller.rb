@@ -58,6 +58,11 @@ module Api
         # Explicitly assign enum value
         @report.report_type = report_type if report_type.present?
 
+        # Store doctor information for prescriptions
+        @report.doctor_name = params[:doctor_name] if params[:doctor_name].present?
+        @report.doctor_phone = params[:doctor_phone] if params[:doctor_phone].present?
+        @report.doctor_clinic = params[:doctor_clinic] if params[:doctor_clinic].present?
+
         # Set skip_ai_analysis flag if user chose not to analyze
         # For prescriptions (general), always skip
         # For lab/imaging, skip if user didn't enable AI analysis
@@ -508,7 +513,11 @@ module Api
           findings_count: report.report_findings.count,
           family_member_id: report.family_member_id,
           family_member_name: report.family_member&.name || current_user.name,
-          report_type: report.report_type || 'general'
+          report_type: report.report_type || 'general',
+          # Include doctor/lab information for all report types
+          doctor_name: report.doctor_name,
+          doctor_phone: report.doctor_phone,
+          doctor_clinic: report.doctor_clinic
         }
       end
 
@@ -522,7 +531,7 @@ module Api
         is_processed_lab = report.processing_status == 'completed' && (report.report_type == 'lab' || report.report_type == 'imaging')
         can_delete = is_unprocessed || is_prescription || (is_processed_lab && is_admin)
 
-        {
+        detail = {
           id: report.id,
           filename: report.filename,
           uploaded_at: report.created_at,
@@ -532,8 +541,14 @@ module Api
           has_analysis: report.report_analysis.present?,
           analysis_skipped: is_prescription || !report.report_analysis.present?,
           can_delete: can_delete,
-          findings: report.report_findings.map { |f| finding_json(f) }
+          findings: report.report_findings.map { |f| finding_json(f) },
+          # Include doctor information for ALL report types
+          doctor_name: report.doctor_name,
+          doctor_phone: report.doctor_phone,
+          doctor_clinic: report.doctor_clinic
         }
+
+        detail
       end
 
       def prescription_json(report)

@@ -52,16 +52,9 @@ plan_records = plans.map { |p| Plan.create!(p) }
 puts "✅ Created #{plan_records.count} pricing plans"
 
 # Create specialties
-puts "\n📋 Creating specialties..."
-specialties = [
-  { name: "Cardiologist" },
-  { name: "Endocrinologist" },
-  { name: "Nephrologist" },
-  { name: "Neurologist" },
-  { name: "Pulmonologist" },
-]
-
-specialty_records = specialties.map { |s| Specialty.create!(s) }
+puts "\n📋 Creating all specialties..."
+Specialty.seed_specialties
+specialty_records = Specialty.all
 puts "✅ Created #{specialty_records.count} specialties"
 
 # Create doctors
@@ -134,12 +127,27 @@ users_data.each do |user_data|
 end
 
 puts "\n" + "="*70
+puts "👤 Creating admin user..."
+puts "="*70
+
+admin_user = User.find_or_create_by(email: 'admin@healthreport.com') do |u|
+  u.name = 'Admin User'
+  u.password = 'Admin@123456'
+  u.role = 1  # admin role
+end
+
+if admin_user.persisted?
+  puts "✅ Admin user created: admin@healthreport.com"
+end
+
+puts "\n" + "="*70
 puts "📊 SEEDING COMPLETE!"
 puts "="*70
 puts "\n🔐 Test Login Credentials:"
-puts "  Email: rajesh.sharma@email.com | Password: Test@123456"
-puts "  Email: anita.patel@email.com | Password: Test@123456"
-puts "  Email: suresh.kumar@email.com | Password: Test@123456"
+puts "  👤 User: rajesh.sharma@email.com | Password: Test@123456"
+puts "  👤 User: anita.patel@email.com | Password: Test@123456"
+puts "  👤 User: suresh.kumar@email.com | Password: Test@123456"
+puts "  👨‍💼 Admin: admin@healthreport.com | Password: Admin@123456"
 puts "\n✨ Try these features:"
 puts "  ✅ Login and visit /family to see family members"
 puts "  ✅ Go to /reports/upload to upload a report for a family member"
@@ -228,5 +236,14 @@ puts "   Coverage: #{MedicalKnowledge.group(:category).count.map { |cat, count| 
 puts "💰 Cost: $0 (all public domain content)"
 
 
+# Seed doctors database (Phase 6 - Doctor Discovery)
+puts "\n" + "="*70
+puts "🏥 PHASE 6: Doctor Discovery - Seeding 1000+ verified doctors"
+puts "="*70
+load(Rails.root.join('db/seeds/doctors_seed.rb'))
+
 # Seed foods database
+puts "\n" + "="*70
+puts "🥗 Phase 5: Diet Guidance - Seeding foods database"
+puts "="*70
 load(Rails.root.join('db/seeds/foods_seed.rb'))

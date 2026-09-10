@@ -21,6 +21,8 @@ class AIService
       GeminiClientFactory.api_key
     when 'claude'
       ClaudeClientFactory.client
+    when 'ollama'
+      ENV['OLLAMA_URL'] || 'http://localhost:11434'
     else
       raise "Unknown AI provider: #{provider}"
     end

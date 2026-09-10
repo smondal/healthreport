@@ -12,7 +12,12 @@ class ApplicationController < ActionController::API
   def authenticate_request!
     token = extract_token_from_headers
 
+    # Allow share token for downloads without requiring auth token
     if token.nil?
+      # Check if this is a download request with share token
+      if action_name == 'download' && params[:share_token].present?
+        return  # Skip auth, let check_share_token_for_download handle it
+      end
       return render json: { error: 'Missing authorization token' }, status: :unauthorized
     end
 

@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import Header from '@/app/components/Header';
 import PrescriptionsByDoctor from '@/app/components/PrescriptionsByDoctor';
+import ReportUploadModal from '@/app/components/ReportUploadModal';
 import { FileText, Plus } from 'lucide-react';
-import Link from 'next/link';
 
 export default function PrescriptionsPage() {
   const { token, isAuthenticated, isInitialized } = useAuth();
   const router = useRouter();
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   useEffect(() => {
     // Wait for auth to initialize, then check if authenticated
@@ -43,13 +44,13 @@ export default function PrescriptionsPage() {
               <FileText className="h-8 w-8 text-blue-600" />
               <h1 className="text-3xl font-bold text-gray-900">Prescriptions</h1>
             </div>
-            <Link
-              href="/reports/upload"
+            <button
+              onClick={() => setShowUploadModal(true)}
               className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
             >
               <Plus className="h-5 w-5" />
               Upload Prescription
-            </Link>
+            </button>
           </div>
           <p className="text-gray-600">
             View all your prescriptions organized by doctor
@@ -58,6 +59,17 @@ export default function PrescriptionsPage() {
 
         {/* Prescriptions Component */}
         <PrescriptionsByDoctor token={token} />
+
+        {/* Upload Modal */}
+        <ReportUploadModal
+          isOpen={showUploadModal}
+          onClose={() => setShowUploadModal(false)}
+          onSuccess={() => {
+            setShowUploadModal(false);
+            // Optionally refresh the prescriptions list
+            window.location.reload();
+          }}
+        />
       </div>
     </div>
   );

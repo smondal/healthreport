@@ -1,0 +1,49 @@
+{
+  "cli": {
+    "version": ">= 5.0.0"
+  },
+  "build": {
+    "production": {
+      "ios": {
+        "simulator": false,
+        "distribution": "app-store"
+      },
+      "android": {
+        "distribution": "play-store",
+        "withoutCredentials": false
+      },
+      "env": {
+        "ENVIRONMENT": "production"
+      }
+    },
+    "preview": {
+      "ios": {
+        "simulator": false,
+        "distribution": "ad-hoc"
+      },
+      "android": {
+        "distribution": "internal",
+        "withCredentials": true
+      },
+      "env": {
+        "ENVIRONMENT": "preview"
+      }
+    },
+    "development": {
+      "ios": {
+        "simulator": true
+      },
+      "android": {
+        "emulator": true
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccount": "google-play-service-account.json",
+        "track": "internal"
+      }
+    }
+  }
+}

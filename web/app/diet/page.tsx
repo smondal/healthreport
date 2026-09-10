@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { ChefHat, Plus, Upload, Leaf, ArrowRight } from 'lucide-react';
 import Header from '@/app/components/Header';
 import DietPlanCard from '@/app/components/DietPlanCard';
 import NutritionTracker from '@/app/components/NutritionTracker';
 import MealPlanView from '@/app/components/MealPlanView';
 import FoodsSearch from '@/app/components/FoodsSearch';
+import ReportUploadModal from '@/app/components/ReportUploadModal';
 
 interface DietPlan {
   id: string;
@@ -29,6 +29,7 @@ export default function DietPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'plans' | 'tracker' | 'weekly' | 'foods'>('plans');
   const [error, setError] = useState<string | null>(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -123,14 +124,14 @@ export default function DietPage() {
                 <div className="bg-white rounded-lg shadow-md p-12 text-center">
                   <Leaf className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 mb-4">No diet plans yet</p>
-                  <Link
-                    href="/reports/upload"
+                  <button
+                    onClick={() => setShowUploadModal(true)}
                     className="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
                   >
                     <Upload className="h-5 w-5" />
                     Upload Report to Create Plan
                     <ArrowRight className="h-5 w-5" />
-                  </Link>
+                  </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -178,6 +179,17 @@ export default function DietPage() {
           {/* Foods Database Tab */}
           {activeTab === 'foods' && <FoodsSearch token={token} />}
         </div>
+
+        {/* Upload Modal */}
+        <ReportUploadModal
+          isOpen={showUploadModal}
+          onClose={() => setShowUploadModal(false)}
+          onSuccess={() => {
+            setShowUploadModal(false);
+            // Refresh diet plans
+            window.location.reload();
+          }}
+        />
       </div>
     </div>
   );

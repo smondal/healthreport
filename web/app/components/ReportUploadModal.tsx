@@ -28,6 +28,9 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
   const [selectedFamilyMemberId, setSelectedFamilyMemberId] = useState<string>('');
   const [selectedReportType, setSelectedReportType] = useState<string>('');
   const [enableAiAnalysis, setEnableAiAnalysis] = useState(false);
+  const [doctorName, setDoctorName] = useState<string>('');
+  const [doctorPhone, setDoctorPhone] = useState<string>('');
+  const [doctorClinic, setDoctorClinic] = useState<string>('');
   const [status, setStatus] = useState<UploadStatus>({ state: 'idle' });
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -38,6 +41,9 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       setSelectedFile(null);
       setSelectedReportType('');
       setEnableAiAnalysis(false);
+      setDoctorName('');
+      setDoctorPhone('');
+      setDoctorClinic('');
       setStatus({ state: 'idle' });
       // Reset file input
       if (fileInputRef.current) {
@@ -161,6 +167,17 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
       formData.append('family_member_id', selectedFamilyMemberId);
       if (selectedReportType) {
         formData.append('report_type', selectedReportType);
+      }
+
+      // Add doctor information (for prescriptions)
+      if (doctorName) {
+        formData.append('doctor_name', doctorName);
+      }
+      if (doctorPhone) {
+        formData.append('doctor_phone', doctorPhone);
+      }
+      if (doctorClinic) {
+        formData.append('doctor_clinic', doctorClinic);
       }
 
       // Add skip_ai_analysis flag
@@ -364,6 +381,40 @@ export default function ReportUploadModal({ isOpen, onClose, onSuccess }: Report
                   </p>
                 </div>
               )}
+
+              {/* Doctor Information - Available for all report types */}
+              <div className="space-y-2 p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg">
+                <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-400 mb-2">
+                  👨‍⚕️ Doctor/Lab Information (Optional)
+                </p>
+                <p className="text-xs text-indigo-700 dark:text-indigo-300 mb-2">
+                  💡 Save doctor/lab details to easily search and share with other doctors
+                </p>
+
+                <input
+                  type="text"
+                  placeholder="Doctor/Lab Name (e.g., Dr. Rajesh Kumar / Apollo Diagnostics)"
+                  value={doctorName}
+                  onChange={(e) => setDoctorName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-indigo-200 dark:border-indigo-700 rounded bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400"
+                />
+
+                <input
+                  type="tel"
+                  placeholder="Phone Number (e.g., +91-9876543210)"
+                  value={doctorPhone}
+                  onChange={(e) => setDoctorPhone(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-indigo-200 dark:border-indigo-700 rounded bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400"
+                />
+
+                <input
+                  type="text"
+                  placeholder="Clinic/Hospital/Lab Name"
+                  value={doctorClinic}
+                  onChange={(e) => setDoctorClinic(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-indigo-200 dark:border-indigo-700 rounded bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400"
+                />
+              </div>
 
               {/* Supported Formats */}
               <div className="p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">

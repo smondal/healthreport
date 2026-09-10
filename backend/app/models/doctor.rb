@@ -11,6 +11,8 @@ class Doctor < ApplicationRecord
   scope :available_today, -> { where('availability_status IS NULL OR availability_status = ?', 'available') }
   scope :available_this_week, -> { where('availability_status IS NULL OR availability_status != ?', 'on_leave') }
 
+  alias_attribute :phone_number, :encrypted_phone
+
   # Search by city and specialty
   def self.search(city:, specialty_id: nil)
     results = by_city(city).verified
