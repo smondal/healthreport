@@ -1,17 +1,6 @@
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
-import { initSentry } from '../lib/sentry';
-import { userEvents } from '../lib/analytics';
-
-// Initialize Sentry at app startup
-initSentry();
 
 export default function RootLayout() {
-  useEffect(() => {
-    // Log home screen view
-    userEvents.screenViewed('home');
-  }, []);
-
   return (
     <Stack
       screenOptions={{
@@ -19,14 +8,6 @@ export default function RootLayout() {
         headerTintColor: '#0066cc',
         headerTitleStyle: {
           fontWeight: '600',
-        },
-      }}
-      screenListeners={{
-        state: (e) => {
-          const routeName = e.data.state?.routes[e.data.state.index]?.name;
-          if (routeName) {
-            userEvents.screenViewed(routeName);
-          }
         },
       }}
     >
