@@ -1,0 +1,125 @@
+=== MedLens Load Testing ===
+API URL: http://localhost:3000
+Test Date: Mon Sep 14 21:50:45 IST 2026
+
+Testing: 10 concurrent users, 10 requests each (Total: 100)
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+Test aborted after 10 failures
+
+apr_socket_connect(): Invalid argument (22)
+
+---
+
+Testing: 50 concurrent users, 10 requests each (Total: 500)
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+Completed 5000 requests
+Finished 7263 requests
+
+
+Server Software:        
+Server Hostname:        localhost
+Server Port:            3000
+
+Document Path:          /health
+Document Length:        8121 bytes
+
+Concurrency Level:      50
+Time taken for tests:   30.002 seconds
+Complete requests:      7263
+Failed requests:        4689
+   (Connect: 0, Receive: 0, Length: 4689, Exceptions: 0)
+Non-2xx responses:      7263
+Total transferred:      60700122 bytes
+HTML transferred:       59254785 bytes
+Requests per second:    242.09 [#/sec] (mean)
+Time per request:       206.538 [ms] (mean)
+Time per request:       4.131 [ms] (mean, across all concurrent requests)
+Transfer rate:          1975.80 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       2
+Processing:    10  205  44.2    196     428
+Waiting:        7  205  44.2    196     428
+Total:         10  206  44.2    196     428
+
+Percentage of the requests served within a certain time (ms)
+  50%    196
+  66%    206
+  75%    212
+  80%    218
+  90%    245
+  95%    304
+  98%    371
+  99%    402
+ 100%    428 (longest request)
+
+---
+
+Testing: 100 concurrent users, 5 requests each (Total: 500)
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+Completed 5000 requests
+Finished 7259 requests
+
+
+Server Software:        
+Server Hostname:        localhost
+Server Port:            3000
+
+Document Path:          /health
+Document Length:        8179 bytes
+
+Concurrency Level:      100
+Time taken for tests:   30.000 seconds
+Complete requests:      7259
+Failed requests:        0
+Non-2xx responses:      7259
+Total transferred:      60815902 bytes
+HTML transferred:       59371361 bytes
+Requests per second:    241.97 [#/sec] (mean)
+Time per request:       413.281 [ms] (mean)
+Time per request:       4.133 [ms] (mean, across all concurrent requests)
+Transfer rate:          1979.68 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.2      0       3
+Processing:    14  404  86.9    397    1087
+Waiting:       14  404  86.9    397    1087
+Total:         17  404  86.9    397    1087
+
+Percentage of the requests served within a certain time (ms)
+  50%    397
+  66%    420
+  75%    432
+  80%    437
+  90%    460
+  95%    625
+  98%    722
+  99%    745
+ 100%   1087 (longest request)
+
+---
+
+Testing: 200 concurrent users, 5 requests each (Total: 1000)
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking localhost (be patient)
+
+---
+

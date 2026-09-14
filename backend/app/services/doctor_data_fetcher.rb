@@ -191,10 +191,11 @@ class DoctorDataFetcher
   private
 
   def self.parse_osm_result(place)
+    address_parts = place['address']&.split(',') || []
     {
-      name: "Dr. #{place['address']&.split(',')&.first}",
+      name: "Dr. #{address_parts.first}",
       clinic_name: place['name'],
-      city: place['address']&.split(',')&.[-2]&.strip,
+      city: address_parts.length >= 2 ? address_parts[-2].strip : nil,
       latitude: place['lat'].to_f,
       longitude: place['lon'].to_f,
       address: place['address'],
