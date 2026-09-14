@@ -12,6 +12,7 @@
     "prebuild": "expo prebuild"
   },
   "dependencies": {
+    "@react-navigation/native": "^7.3.18",
     "axios": "^1.6.0",
     "date-fns": "^2.30.0",
     "expo": "^57.0.0",

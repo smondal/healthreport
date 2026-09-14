@@ -9,7 +9,6 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { apiClient } from '../lib/api-client';
 
@@ -27,12 +26,10 @@ export default function ReportsScreen() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  // Fetch reports when screen is focused
-  useFocusEffect(
-    React.useCallback(() => {
-      loadReports();
-    }, [])
-  );
+  // Fetch reports when component mounts
+  useEffect(() => {
+    loadReports();
+  }, []);
 
   const loadReports = async () => {
     setIsLoading(true);
