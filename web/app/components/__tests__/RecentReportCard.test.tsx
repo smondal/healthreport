@@ -1,8 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { RecentReportCard } from '../RecentReportCard';
 
-global.fetch = jest.fn();
-
 describe('RecentReportCard', () => {
   beforeEach(() => {
     jest.clearAllMocks();

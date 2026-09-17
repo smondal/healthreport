@@ -1,7 +1,6 @@
 module Api
   module V1
-    class AuthController < ApplicationController
-      skip_before_action :authenticate_request!, only: %i[signup login google refresh forgot_password reset_password verify_email]
+    class AuthController < PublicController
       before_action :authenticate_request!, only: %i[change_password]
 
       def signup

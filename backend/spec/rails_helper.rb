@@ -9,4 +9,13 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
+
+  # FactoryBot integration
+  config.include FactoryBot::Syntax::Methods
+
+  # Reset sequences between tests to avoid duplicate email errors
+  config.before(:each, type: :request) do
+    # Truncate tables to ensure clean state
+    ActiveRecord::Base.connection.execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE")
+  end
 end

@@ -1,9 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { DashboardStats } from '../DashboardStats';
 
-// Mock fetch
-global.fetch = jest.fn();
-
 describe('DashboardStats', () => {
   beforeEach(() => {
     jest.clearAllMocks();

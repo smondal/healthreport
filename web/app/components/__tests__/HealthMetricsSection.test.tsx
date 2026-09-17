@@ -1,9 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { HealthMetricsSection } from '../HealthMetricsSection';
 
-// Mock fetch
-global.fetch = jest.fn();
-
 describe('HealthMetricsSection', () => {
   beforeEach(() => {
     jest.clearAllMocks();
