@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { apiClient } from '../lib/api-client';
 
 export default function ScanReportScreen() {
@@ -18,7 +18,6 @@ export default function ScanReportScreen() {
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const cameraRef = useRef<CameraView>(null);
-  const router = useRouter();
 
   // Request camera permission
   React.useEffect(() => {

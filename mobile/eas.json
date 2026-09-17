@@ -10,7 +10,7 @@
     },
     "production": {
       "android": {
-        "distribution": "store"
+        "distribution": "internal"
       }
     }
   },

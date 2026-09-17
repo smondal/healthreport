@@ -64,7 +64,7 @@ Copy `.env.example` to `.env.local` in each directory and add your credentials:
 
 ```bash
 # Backend
-SUPABASE_DATABASE_URL=
+DATABASE_URL=postgresql://user:password@localhost:5432/healthreport_development
 CLAUDE_API_KEY=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
