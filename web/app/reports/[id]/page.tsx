@@ -222,7 +222,7 @@ export default function ReportDetailPage() {
       <nav className="bg-white shadow-lg sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <Link href="/dashboard" className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
-            {t('medlens')}
+            {t('rxanalyze')}
           </Link>
           <div className="flex gap-6 items-center">
             <Link href="/dashboard" className="text-slate-600 hover:text-indigo-600 font-medium transition">Dashboard</Link>

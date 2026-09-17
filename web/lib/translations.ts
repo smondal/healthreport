@@ -1,7 +1,7 @@
 export const translations = {
   english: {
     // Navigation & Auth
-    medlens: 'HealthReport',
+    rxanalyze: 'RxAnalyze',
     login: 'Login',
     logout: 'Logout',
     signup: 'Sign Up',
@@ -89,7 +89,7 @@ export const translations = {
   },
   hindi: {
     // Navigation & Auth
-    medlens: 'HealthReport',
+    rxanalyze: 'RxAnalyze',
     login: 'लॉगिन',
     logout: 'लॉगआउट',
     signup: 'साइन अप',
@@ -176,7 +176,7 @@ export const translations = {
   },
   bengali: {
     // Navigation & Auth
-    medlens: 'HealthReport',
+    rxanalyze: 'RxAnalyze',
     login: 'লগইন',
     logout: 'লগআউট',
     signup: 'সাইন আপ',

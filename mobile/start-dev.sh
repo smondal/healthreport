@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# MedLens Mobile App - Development Start Script
+# RxAnalyze Mobile App - Development Start Script
 # Usage: ./start-dev.sh [option]
 
 set -e
 
-echo "🚀 MedLens Mobile App - Development Server"
+echo "🚀 RxAnalyze Mobile App - Development Server"
 echo "=========================================="
 echo ""
 

@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :user do
-    sequence(:email) { |n| "user#{n}@medlens.test" }
+    sequence(:email) { |n| "user#{n}@rxanalyze.test" }
     name { Faker::Name.name }
     password { 'password123' }
     password_confirmation { 'password123' }

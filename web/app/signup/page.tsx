@@ -52,7 +52,7 @@ export default function SignupPage() {
       <div className="w-full max-w-md">
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">{t("medlens")}</h1>
+            <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">{t("rxanalyze")}</h1>
             <p className="text-slate-600 dark:text-slate-400 mt-2">Create Your Account</p>
           </div>
 

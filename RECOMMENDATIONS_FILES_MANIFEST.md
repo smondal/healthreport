@@ -342,7 +342,7 @@ For understanding the project:
 - Uses existing `useTranslations()` hook
 - Supports multiple languages
 - Has translation keys for:
-  - 'medlens'
+  - 'rxanalyze'
   - 'yourReports'
   - 'profile'
   - 'back'

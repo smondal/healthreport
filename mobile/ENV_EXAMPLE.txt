@@ -1,4 +1,4 @@
-# MedLens Mobile - Environment Variables Template
+# RxAnalyze Mobile - Environment Variables Template
 # Copy content to .env.local file
 # NEVER commit .env.local to git
 

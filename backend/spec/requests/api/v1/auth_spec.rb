@@ -4,7 +4,7 @@ RSpec.describe 'Api::V1::Auth', type: :request do
   let(:valid_user_params) do
     {
       user: {
-        email: 'test@medlens.test',
+        email: 'test@rxanalyze.test',
         password: 'password123',
         password_confirmation: 'password123',
         name: 'Test User'
@@ -34,13 +34,13 @@ RSpec.describe 'Api::V1::Auth', type: :request do
   end
 
   describe 'POST /api/v1/auth/login' do
-    let!(:user) { create(:user, email: 'test@medlens.test', password: 'password123') }
+    let!(:user) { create(:user, email: 'test@rxanalyze.test', password: 'password123') }
 
     context 'with valid credentials' do
       it 'returns JWT tokens' do
         post '/api/v1/auth/login', params: {
           auth: {
-            email: 'test@medlens.test',
+            email: 'test@rxanalyze.test',
             password: 'password123'
           }
         }
@@ -55,7 +55,7 @@ RSpec.describe 'Api::V1::Auth', type: :request do
       it 'returns unauthorized' do
         post '/api/v1/auth/login', params: {
           auth: {
-            email: 'test@medlens.test',
+            email: 'test@rxanalyze.test',
             password: 'wrongpassword'
           }
         }

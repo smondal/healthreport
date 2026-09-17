@@ -187,7 +187,7 @@ export default function ReportDoctorRecommendationsPage() {
             href="/dashboard"
             className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent"
           >
-            {t('medlens')}
+            {t('rxanalyze')}
           </Link>
           <div className="flex gap-6 items-center">
             <Link

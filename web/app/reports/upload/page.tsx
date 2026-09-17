@@ -205,7 +205,7 @@ export default function ReportUploadPage() {
       <nav className="bg-white dark:bg-slate-800 shadow">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <Link href="/dashboard" className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-            {t('medlens')}
+            {t('rxanalyze')}
           </Link>
         </div>
       </nav>

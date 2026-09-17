@@ -1,4 +1,4 @@
-=== MedLens Load Testing ===
+=== RxAnalyze Load Testing ===
 API URL: http://localhost:3000
 Test Date: Mon Sep 14 21:50:45 IST 2026
 

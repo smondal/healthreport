@@ -151,7 +151,7 @@ For backend:
 
 For frontend:
 1. Same process as backend
-2. Use primary domain (e.g., medlens.app)
+2. Use primary domain (e.g., rxanalyze.app)
 
 ### 5.2 SSL/TLS
 

@@ -1,4 +1,4 @@
-# MedLens Web - Environment Variables Template
+# RxAnalyze Web - Environment Variables Template
 # Copy content to .env.local file
 # NEVER commit .env.local to git
 

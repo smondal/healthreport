@@ -177,9 +177,9 @@ export default function TermsPage() {
               If you have any questions about these Terms of Service, please contact us at:
             </p>
             <div className="bg-gray-50 p-4 rounded-lg space-y-2 text-gray-700">
-              <p><strong>Email:</strong> legal@medlens.app</p>
-              <p><strong>Support:</strong> support@medlens.app</p>
-              <p><strong>Website:</strong> www.medlens.app</p>
+              <p><strong>Email:</strong> legal@rxanalyze.app</p>
+              <p><strong>Support:</strong> support@rxanalyze.app</p>
+              <p><strong>Website:</strong> www.rxanalyze.app</p>
             </div>
           </section>
         </div>

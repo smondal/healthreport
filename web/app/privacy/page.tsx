@@ -158,9 +158,9 @@ export default function PrivacyPage() {
               If you have questions about this Privacy Policy or our privacy practices, please contact us at:
             </p>
             <div className="bg-gray-50 p-4 rounded-lg space-y-2 text-gray-700">
-              <p><strong>Email:</strong> privacy@medlens.app</p>
+              <p><strong>Email:</strong> privacy@rxanalyze.app</p>
               <p><strong>Mailing Address:</strong> RxAnalyze Privacy Team, [Your Address]</p>
-              <p><strong>Data Protection Officer:</strong> dpo@medlens.app</p>
+              <p><strong>Data Protection Officer:</strong> dpo@rxanalyze.app</p>
             </div>
           </section>
 

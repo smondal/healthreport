@@ -192,7 +192,7 @@ export default function MedicalDisclaimerScreen() {
       </Section>
 
       <View style={styles.acknowledgmentBox}>
-        <Text style={styles.acknowledgmentTitle}>BY USING MEDLENS, YOU ACKNOWLEDGE:</Text>
+        <Text style={styles.acknowledgmentTitle}>BY USING RXANALYZE, YOU ACKNOWLEDGE:</Text>
         <Text style={styles.acknowledgmentText}>
           ✓ I understand this is NOT medical advice{'\n'}
           ✓ I will consult healthcare professionals for medical decisions{'\n'}

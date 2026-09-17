@@ -566,7 +566,7 @@ export default function PricingPage() {
                 Do you offer team/enterprise plans?
               </h3>
               <p className="text-slate-600 dark:text-slate-400">
-                Contact us at support@medlens.com for custom enterprise plans with advanced features.
+                Contact us at support@rxanalyze.com for custom enterprise plans with advanced features.
               </p>
             </div>
           </div>

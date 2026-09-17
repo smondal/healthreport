@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "╔════════════════════════════════════════════════════════╗"
-echo "║         MedLens - Complete Application Startup         ║"
+echo "║         RxAnalyze - Complete Application Startup         ║"
 echo "╚════════════════════════════════════════════════════════╝"
 echo ""
 
@@ -14,7 +14,7 @@ echo ""
 
 # Start Mock API Server
 echo "Starting Mock API Server on port 3000..."
-cd /Users/sandip/sandip/project/medlens
+cd /Users/sandip/sandip/project/healthreport
 node mock-api.js &
 API_PID=$!
 sleep 2
@@ -23,7 +23,7 @@ echo ""
 
 # Start Web App on port 3001
 echo "Starting Web App on port 3001..."
-cd /Users/sandip/sandip/project/medlens/web
+cd /Users/sandip/sandip/project/healthreport/web
 PORT=3001 npm run dev &
 WEB_PID=$!
 sleep 5
