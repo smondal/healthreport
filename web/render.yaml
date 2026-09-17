@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: healthreport-web
+    runtime: node
+    runtimeVersion: 25.2.1
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        value: https://healthreport-backend.onrender.com
+    plan: starter
+    healthCheckPath: /
+    healthCheckPollingInterval: 10
+    healthCheckTimeout: 10
+    autoDeploy: true
+    scaling:
+      minInstances: 1
+      maxInstances: 3
+      targetMemoryPercent: 70
+      targetCPUPercent: 70

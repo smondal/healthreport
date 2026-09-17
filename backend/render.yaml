@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: healthreport-backend
+    runtime: ruby
+    runtimeVersion: 3.3.4
+    buildCommand: |
+      bundle install --without development test
+      bundle exec rails db:migrate
+    startCommand: bundle exec puma -t 5:5 -p 3000 -e production
+    envVars:
+      - key: DATABASE_URL
+        scope: build
+        value: ${DATABASE_URL}
+      - key: DATABASE_URL
+        scope: runtime
+        value: ${DATABASE_URL}
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "true"
+      - key: JWT_SECRET_KEY
+        scope: build
+        value: ${JWT_SECRET_KEY}
+      - key: JWT_SECRET_KEY
+        scope: runtime
+        value: ${JWT_SECRET_KEY}
+      - key: CLAUDE_API_KEY
+        scope: runtime
+        value: ${CLAUDE_API_KEY}
+      - key: ANTHROPIC_API_KEY
+        scope: runtime
+        value: ${ANTHROPIC_API_KEY}
+    healthCheckPath: /up
+    healthCheckPollingInterval: 10
+    healthCheckTimeout: 10
+    disk:
+      name: rails-tmp
+      mountPath: /app/tmp
+      sizeGB: 1
+    plan: starter
+    scaling:
+      minInstances: 1
+      maxInstances: 3
+      targetMemoryPercent: 70
+      targetCPUPercent: 70
+
+databases:
+  - name: healthreport-db
+    databaseName: healthreport_prod
+    plan: starter
+    region: oregon
