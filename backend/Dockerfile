@@ -1,5 +1,5 @@
 # Ruby on Rails Production Dockerfile
-FROM ruby:3.3.0-slim
+FROM ruby:3.3.4-slim
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -18,19 +18,23 @@ WORKDIR /app
 COPY Gemfile Gemfile.lock ./
 
 # Install Ruby gems
-RUN bundle install --without development test
+RUN bundle install --without development test --jobs 4
 
 # Copy application code
 COPY . .
 
-# Precompile assets (if any)
-RUN mkdir -p /app/tmp/pids
+# Create required directories
+RUN mkdir -p /app/tmp/pids /app/log
+
+# Create non-root user for security
+RUN useradd -m -u 1000 rails && chown -R rails:rails /app
+USER rails
 
 # Expose port
 EXPOSE 3000
 
 # Health check
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD curl -f http://localhost:3000/up || exit 1
 
 # Start the Rails server
