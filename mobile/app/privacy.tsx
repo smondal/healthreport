@@ -8,7 +8,7 @@ export default function PrivacyPolicyScreen() {
 
       <Section title="1. Overview">
         <Text style={styles.text}>
-          MedLens ("App") is committed to protecting your privacy and ensuring you have a positive experience on our platform. This Privacy Policy explains how we collect, use, disclose, and safeguard your information, especially sensitive medical data.
+          RxAnalyze ("App") is committed to protecting your privacy and ensuring you have a positive experience on our platform. This Privacy Policy explains how we collect, use, disclose, and safeguard your information, especially sensitive medical data.
         </Text>
       </Section>
 
@@ -110,7 +110,7 @@ export default function PrivacyPolicyScreen() {
 
       <Section title="9. Children's Privacy">
         <Text style={styles.text}>
-          MedLens is not intended for users under 18. We do not knowingly collect information from minors. If we discover such data, we will delete it immediately.
+          RxAnalyze is not intended for users under 18. We do not knowingly collect information from minors. If we discover such data, we will delete it immediately.
         </Text>
       </Section>
 
@@ -132,7 +132,7 @@ export default function PrivacyPolicyScreen() {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          By using MedLens, you acknowledge you have read and understood this Privacy Policy.
+          By using RxAnalyze, you acknowledge you have read and understood this Privacy Policy.
         </Text>
       </View>
     </ScrollView>

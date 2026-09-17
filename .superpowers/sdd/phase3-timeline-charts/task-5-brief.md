@@ -2,7 +2,7 @@
 
 **Context:** You're building the main page for health trend visualization. This page integrates TrendChart (Task 2), TimeRangeSelector (Task 3), and the trends API client (Task 4) into a full-featured dashboard where users can explore their health trends.
 
-**Location in project:** Frontend of MedLens - Next.js 16 running on port 3001
+**Location in project:** Frontend of RxAnalyze - Next.js 16 running on port 3001
 
 ---
 

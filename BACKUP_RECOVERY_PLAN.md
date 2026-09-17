@@ -1,4 +1,4 @@
-# MedLens: Backup & Disaster Recovery Plan
+# RxAnalyze: Backup & Disaster Recovery Plan
 
 ## Executive Summary
 
@@ -292,9 +292,9 @@ Before production launch:
 
 **Template Message:**
 ```
-Subject: MedLens Maintenance - Expected [Duration]
+Subject: RxAnalyze Maintenance - Expected [Duration]
 
-We're experiencing technical difficulties with MedLens.
+We're experiencing technical difficulties with RxAnalyze.
 Our team is actively working on resolution.
 
 What you can do:
@@ -303,7 +303,7 @@ What you can do:
 
 We apologize for the inconvenience.
 
-— MedLens Engineering
+— RxAnalyze Engineering
 ```
 
 ### Post-Incident Review

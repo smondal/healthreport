@@ -1,4 +1,4 @@
-# 🎉 MedLens - Ready to Use!
+# 🎉 RxAnalyze - Ready to Use!
 
 **Status:** ✅ **COMPLETE AND RUNNING**
 
@@ -366,7 +366,7 @@ When you're ready to connect the real Rails backend:
 
 ## 🎉 You're All Set!
 
-The complete MedLens application is ready to use:
+The complete RxAnalyze application is ready to use:
 
 ✅ **Web Application** - Fully functional with beautiful UI  
 ✅ **Authentication** - Working sign up, login, token management  

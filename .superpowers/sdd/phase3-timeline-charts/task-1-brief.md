@@ -2,7 +2,7 @@
 
 **Context:** You're building the backend for a health timeline feature. This task creates the service layer and API that aggregates lab values across multiple medical reports, enabling frontend charts to show trends over time.
 
-**Location in project:** Backend of MedLens - Rails 8.1 API running on port 3000
+**Location in project:** Backend of RxAnalyze - Rails 8.1 API running on port 3000
 
 ---
 

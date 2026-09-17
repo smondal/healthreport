@@ -1,7 +1,7 @@
 # 📱 Quick Start - Test on Android (5 minutes)
 
 ## 🎯 Goal
-See the MedLens app running on your Android phone RIGHT NOW
+See the RxAnalyze app running on your Android phone RIGHT NOW
 
 ## ✅ Prerequisites Check
 - [ ] Android phone (any Android 9+)
@@ -71,7 +71,7 @@ Once app is running on your phone:
 
 ### ✅ Home Screen
 - [ ] Logo visible
-- [ ] "MedLens" title centered
+- [ ] "RxAnalyze" title centered
 - [ ] Three cards visible (Privacy, Terms, Medical Disclaimer)
 - [ ] App doesn't crash
 
@@ -165,7 +165,7 @@ npm install --legacy-peer-deps
 ### "Permission denied on Android"
 **Problem**: App needs permissions
 **Solution**: Grant when app asks, or:
-- Settings → Apps → MedLens → Permissions
+- Settings → Apps → RxAnalyze → Permissions
 - Enable all permissions
 
 ### "Port already in use"

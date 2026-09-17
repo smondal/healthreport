@@ -2,7 +2,7 @@
 
 ## 🎯 What Was Built
 
-A complete **Health Recommendations page** for MedLens showing AI-generated personalized health advice organized by category and urgency level.
+A complete **Health Recommendations page** for RxAnalyze showing AI-generated personalized health advice organized by category and urgency level.
 
 **Route:** `/reports/:id/recommendations`
 

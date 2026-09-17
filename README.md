@@ -1,10 +1,10 @@
-# MedLens
+# RxAnalyze
 
 AI-powered medical report understanding and health guidance platform for India.
 
 ## Overview
 
-MedLens helps users understand their medical reports, receive personalized health guidance, discover specialists, and track health trends over time.
+RxAnalyze helps users understand their medical reports, receive personalized health guidance, discover specialists, and track health trends over time.
 
 **Important Disclaimer:** This is an AI-powered assistant tool and does NOT replace professional medical diagnosis or advice. Always consult qualified healthcare professionals for medical decisions.
 
@@ -170,4 +170,4 @@ For questions or issues, please create a GitHub issue or contact the development
 
 ## License
 
-Copyright © 2026 MedLens. All rights reserved.
+Copyright © 2026 RxAnalyze. All rights reserved.

@@ -947,7 +947,7 @@ export default function ProfilePage() {
                           {
                             key: 'aiAnalysisConsent',
                             label: 'AI Analysis Consent',
-                            description: 'Allow MedLens to analyze your medical reports using AI',
+                            description: 'Allow RxAnalyze to analyze your medical reports using AI',
                           },
                           {
                             key: 'dataStorageConsent',

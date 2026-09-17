@@ -11,7 +11,7 @@ export default function PrivacyPage() {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-gray-900">1. Introduction</h2>
             <p className="text-gray-700">
-              MedLens ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we
+              RxAnalyze ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we
               collect, use, disclose, and safeguard your information when you visit our website and use our services.
             </p>
           </section>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
           <section className="space-y-4">
             <h2 className="text-2xl font-semibold text-gray-900">11. Children's Privacy</h2>
             <p className="text-gray-700">
-              MedLens is not intended for users under 18 years of age. We do not knowingly collect personal information
+              RxAnalyze is not intended for users under 18 years of age. We do not knowingly collect personal information
               from children. If we become aware of such collection, we will take steps to delete such information promptly.
             </p>
           </section>
@@ -148,7 +148,7 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-semibold text-gray-900">13. Changes to This Policy</h2>
             <p className="text-gray-700">
               We may update this Privacy Policy periodically. Changes are effective upon posting to our website.
-              Your continued use of MedLens constitutes acceptance of the updated policy.
+              Your continued use of RxAnalyze constitutes acceptance of the updated policy.
             </p>
           </section>
 
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
             </p>
             <div className="bg-gray-50 p-4 rounded-lg space-y-2 text-gray-700">
               <p><strong>Email:</strong> privacy@medlens.app</p>
-              <p><strong>Mailing Address:</strong> MedLens Privacy Team, [Your Address]</p>
+              <p><strong>Mailing Address:</strong> RxAnalyze Privacy Team, [Your Address]</p>
               <p><strong>Data Protection Officer:</strong> dpo@medlens.app</p>
             </div>
           </section>
@@ -167,7 +167,7 @@ export default function PrivacyPage() {
           <section className="space-y-4 bg-blue-50 p-6 rounded-lg">
             <h2 className="text-lg font-semibold text-gray-900">Your Consent</h2>
             <p className="text-gray-700">
-              By using MedLens, you consent to our collection, use, and disclosure of your information as described in
+              By using RxAnalyze, you consent to our collection, use, and disclosure of your information as described in
               this Privacy Policy. If you do not agree, please do not use our services.
             </p>
           </section>

@@ -8,21 +8,21 @@ export default function TermsOfServiceScreen() {
 
       <Section title="1. Acceptance of Terms">
         <Text style={styles.text}>
-          By downloading, installing, or using MedLens, you agree to these Terms of Service. If you do not agree, please do not use the app. We reserve the right to modify these terms at any time.
+          By downloading, installing, or using RxAnalyze, you agree to these Terms of Service. If you do not agree, please do not use the app. We reserve the right to modify these terms at any time.
         </Text>
       </Section>
 
       <Section title="2. Eligibility">
         <Text style={styles.text}>
           • You must be at least 18 years old to use this app{'\n'}
-          • By using MedLens, you represent and warrant that you are of legal age{'\n'}
+          • By using RxAnalyze, you represent and warrant that you are of legal age{'\n'}
           • You are responsible for maintaining the confidentiality of your account
         </Text>
       </Section>
 
       <Section title="3. License Grant">
         <Text style={styles.text}>
-          We grant you a limited, non-exclusive, non-transferable license to use MedLens for personal, non-commercial purposes. You agree not to:{'\n'}
+          We grant you a limited, non-exclusive, non-transferable license to use RxAnalyze for personal, non-commercial purposes. You agree not to:{'\n'}
           {'\n'}
           • Reverse engineer or decompile the app{'\n'}
           • Sell or redistribute the app{'\n'}
@@ -46,7 +46,7 @@ export default function TermsOfServiceScreen() {
 
       <Section title="5. Content Ownership">
         <Text style={styles.text}>
-          <Text style={styles.bold}>Your Medical Data:</Text> You retain all rights to your medical information. By using MedLens, you grant us a license to process and analyze your data to provide services.{'\n'}
+          <Text style={styles.bold}>Your Medical Data:</Text> You retain all rights to your medical information. By using RxAnalyze, you grant us a license to process and analyze your data to provide services.{'\n'}
           {'\n'}
           <Text style={styles.bold}>App Content:</Text> All app content, logos, and features are our intellectual property. You may not copy or reproduce without permission.
         </Text>
@@ -54,7 +54,7 @@ export default function TermsOfServiceScreen() {
 
       <Section title="6. Medical Disclaimer">
         <Text style={styles.text}>
-          <Text style={styles.bold}>IMPORTANT:</Text> MedLens is NOT a substitute for professional medical advice. The AI-generated insights are informational only. Always consult a licensed healthcare provider for medical decisions.{'\n'}
+          <Text style={styles.bold}>IMPORTANT:</Text> RxAnalyze is NOT a substitute for professional medical advice. The AI-generated insights are informational only. Always consult a licensed healthcare provider for medical decisions.{'\n'}
           {'\n'}
           See our Medical Disclaimer section for complete details.
         </Text>
@@ -62,7 +62,7 @@ export default function TermsOfServiceScreen() {
 
       <Section title="7. Prohibited Activities">
         <Text style={styles.text}>
-          You agree not to use MedLens to:{'\n'}
+          You agree not to use RxAnalyze to:{'\n'}
           {'\n'}
           • Upload false or misleading medical information{'\n'}
           • Harass or defame other users{'\n'}
@@ -75,7 +75,7 @@ export default function TermsOfServiceScreen() {
 
       <Section title="8. Third-Party Links & Services">
         <Text style={styles.text}>
-          MedLens may contain links to third-party services (doctor directories, medical websites). We are not responsible for:{'\n'}
+          RxAnalyze may contain links to third-party services (doctor directories, medical websites). We are not responsible for:{'\n'}
           {'\n'}
           • Third-party content or services{'\n'}
           • External website availability{'\n'}
@@ -88,7 +88,7 @@ export default function TermsOfServiceScreen() {
         <Text style={styles.text}>
           <Text style={styles.bold}>TO THE EXTENT PERMITTED BY LAW:</Text>{'\n'}
           {'\n'}
-          • MedLens is provided "as-is" without warranties{'\n'}
+          • RxAnalyze is provided "as-is" without warranties{'\n'}
           • We are not liable for medical decisions based on app insights{'\n'}
           • We are not liable for data loss or unauthorized access{'\n'}
           • Maximum liability is limited to amounts paid for the app{'\n'}
@@ -151,7 +151,7 @@ export default function TermsOfServiceScreen() {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          By continuing to use MedLens, you accept these Terms of Service.
+          By continuing to use RxAnalyze, you accept these Terms of Service.
         </Text>
       </View>
     </ScrollView>

@@ -1,4 +1,4 @@
-# MedLens: Legal & Policy Review Checklist
+# RxAnalyze: Legal & Policy Review Checklist
 
 Pre-launch legal and compliance verification.
 
@@ -174,11 +174,11 @@ Access to analysis features
 
 ## 6. Intellectual Property
 
-### MedLens IP
+### RxAnalyze IP
 ```
-✓ Code: MedLens ownership
-✓ UI Design: MedLens ownership
-✓ User-generated content: User ownership (but MedLens has license)
+✓ Code: RxAnalyze ownership
+✓ UI Design: RxAnalyze ownership
+✓ User-generated content: User ownership (but RxAnalyze has license)
 ✓ Medical knowledge base: Attributed to sources
 ```
 
@@ -322,7 +322,7 @@ Infrastructure:
 ✓ No liability for medical decisions
 ✓ User responsible for accuracy of health data
 ✓ Limitation of liability clause
-✓ Indemnification of MedLens
+✓ Indemnification of RxAnalyze
 ```
 
 ### Verification
@@ -357,7 +357,7 @@ Infrastructure:
 ```
 ✓ HIPAA (Health Insurance Portability)
   └─ Only if handling protected health information
-  └─ MedLens: HIPAA-compatible but not certified
+  └─ RxAnalyze: HIPAA-compatible but not certified
   
 ✓ GDPR (if EU users)
   └─ Encryption, consent, data rights
@@ -416,7 +416,7 @@ Within 30 days:
 
 ### Notification Template
 ```
-Subject: Security Notice - MedLens Data Incident
+Subject: Security Notice - RxAnalyze Data Incident
 
 We're notifying you of a security incident affecting your account.
 

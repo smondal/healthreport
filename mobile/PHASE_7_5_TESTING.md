@@ -80,7 +80,7 @@ Once app appears on your phone, test:
 
 **Home Screen**
 - [ ] App launches without crash
-- [ ] MedLens logo visible
+- [ ] RxAnalyze logo visible
 - [ ] Three navigation cards visible
 - [ ] App version shows "1.0.0"
 

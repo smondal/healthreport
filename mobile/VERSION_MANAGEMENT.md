@@ -1,4 +1,4 @@
-# MedLens Version Management Guide
+# RxAnalyze Version Management Guide
 
 ## 📦 Current Version: 1.0.0
 
@@ -77,7 +77,7 @@ git tag -a "v1.0.0" -m "Release version 1.0.0"
 When updating version, create `RELEASE_NOTES_vX.Y.Z.md`:
 
 ```markdown
-# MedLens v1.0.0 Release Notes
+# RxAnalyze v1.0.0 Release Notes
 
 ## 🎉 New Features
 - Feature 1

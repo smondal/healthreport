@@ -1,4 +1,4 @@
-# MedLens: Operational Runbook
+# RxAnalyze: Operational Runbook
 
 Quick reference for common issues and how to resolve them.
 

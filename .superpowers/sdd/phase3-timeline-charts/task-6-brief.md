@@ -2,7 +2,7 @@
 
 **Context:** You're adding PDF export functionality to the TrendChart component. Users can click an "Export PDF" button to download a snapshot of the chart as a PDF file.
 
-**Location in project:** Frontend of MedLens - Next.js 16, modifying existing TrendChart component
+**Location in project:** Frontend of RxAnalyze - Next.js 16, modifying existing TrendChart component
 
 ---
 

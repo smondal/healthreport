@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MedLens",
+    "name": "RxAnalyze",
     "slug": "healthreport",
     "version": "1.0.0",
     "runtimeVersion": "1.0.0",
@@ -11,16 +11,16 @@
     ],
     "description": "AI-powered medical report understanding platform. Analyze lab tests, scans, and prescriptions with personalized health insights and doctor recommendations.",
     "ios": {
-      "bundleIdentifier": "com.healthreport.app",
+      "bundleIdentifier": "com.rxanalyze.app",
       "buildNumber": "1",
       "infoPlist": {
-        "NSCameraUsageDescription": "Allow MedLens to access your camera to photograph medical reports.",
-        "NSPhotoLibraryUsageDescription": "Allow MedLens to access your photos.",
-        "NSLocationWhenInUseUsageDescription": "Allow MedLens to use your location to find nearby doctors."
+        "NSCameraUsageDescription": "Allow RxAnalyze to access your camera to photograph medical reports.",
+        "NSPhotoLibraryUsageDescription": "Allow RxAnalyze to access your photos.",
+        "NSLocationWhenInUseUsageDescription": "Allow RxAnalyze to use your location to find nearby doctors."
       }
     },
     "android": {
-      "package": "com.healthreport.app",
+      "package": "com.rxanalyze.app",
       "versionCode": 1,
       "permissions": [
         "android.permission.CAMERA",
@@ -38,20 +38,20 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow MedLens to access your camera to photograph medical reports."
+          "cameraPermission": "Allow RxAnalyze to access your camera to photograph medical reports."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow MedLens to access your photos.",
-          "cameraPermission": "Allow MedLens to access your camera."
+          "photosPermission": "Allow RxAnalyze to access your photos.",
+          "cameraPermission": "Allow RxAnalyze to access your camera."
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow MedLens to use your location to find nearby doctors.",
+          "locationAlwaysAndWhenInUsePermission": "Allow RxAnalyze to use your location to find nearby doctors.",
           "locationBackground": false
         }
       ]

@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
 
 export default function App() {
-  return <Text>Hello MedLens</Text>;
+  return <Text>Hello RxAnalyze</Text>;
 }

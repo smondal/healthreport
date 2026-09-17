@@ -1,6 +1,6 @@
 # Render Deployment Guide
 
-This guide walks through deploying MedLens to Render.com for staging and production environments.
+This guide walks through deploying RxAnalyze to Render.com for staging and production environments.
 
 ## Prerequisites
 

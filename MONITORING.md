@@ -1,4 +1,4 @@
-# MedLens: Monitoring & Observability Setup
+# RxAnalyze: Monitoring & Observability Setup
 
 ## Overview
 

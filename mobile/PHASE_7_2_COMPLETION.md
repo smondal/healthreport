@@ -11,7 +11,7 @@
 - Organized routing for all legal pages
 
 ### 2. **Home Screen** ✅
-- Created `app/index.tsx` with MedLens branding
+- Created `app/index.tsx` with RxAnalyze branding
 - Added navigation links to all legal pages
 - Displays app version and last updated info
 - Professional UI with section organization
@@ -106,7 +106,7 @@
 ## 🔗 Navigation Structure
 
 ```
-MedLens (home)
+RxAnalyze (home)
 ├── Privacy Policy
 ├── Terms of Service
 └── Medical Disclaimer

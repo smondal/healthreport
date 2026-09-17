@@ -109,7 +109,7 @@ export default function ScanReportScreen() {
           <View style={styles.permissionBox}>
             <Text style={styles.permissionTitle}>Camera Access Needed</Text>
             <Text style={styles.permissionText}>
-              MedLens needs camera access to scan medical reports
+              RxAnalyze needs camera access to scan medical reports
             </Text>
             <TouchableOpacity
               style={styles.primaryButton}

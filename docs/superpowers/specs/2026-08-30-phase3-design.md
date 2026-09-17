@@ -9,7 +9,7 @@
 
 ## Overview
 
-Phase 3 transforms MedLens from a basic report analyzer into a comprehensive health intelligence platform with social collaboration and predictive insights.
+Phase 3 transforms RxAnalyze from a basic report analyzer into a comprehensive health intelligence platform with social collaboration and predictive insights.
 
 **Key Features:**
 1. **Email Notifications** - Users get email alerts when reports finish processing

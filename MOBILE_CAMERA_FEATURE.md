@@ -1,4 +1,4 @@
-# MedLens Mobile: Camera & Document Scanning Feature
+# RxAnalyze Mobile: Camera & Document Scanning Feature
 
 ## Overview
 

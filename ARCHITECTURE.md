@@ -1,6 +1,6 @@
-# MedLens: Architecture & Design Specification
+# RxAnalyze: Architecture & Design Specification
 
-**Product:** MedLens - AI-powered medical report understanding platform  
+**Product:** RxAnalyze - AI-powered medical report understanding platform  
 **Version:** 1.0 (MVP)  
 **Last Updated:** 2026-08-29  
 **Status:** Design approved, ready for Phase 1 implementation  
@@ -1596,7 +1596,7 @@ At 1,000 users with 20% conversion to premium:
 
 ## Summary
 
-**MedLens** is designed as a production-ready healthcare platform with:
+**RxAnalyze** is designed as a production-ready healthcare platform with:
 
 ✅ **Strong Architecture** — Modular monolith, clear concerns, scalable design  
 ✅ **Security-First** — Encryption at rest/transit, Pundit authorization, audit logs, no PII in logs  

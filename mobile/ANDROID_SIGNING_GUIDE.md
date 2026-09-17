@@ -2,7 +2,7 @@
 
 ## 📱 Overview
 
-MedLens will be signed using **Expo EAS Build**, which handles all Android signing automatically. You do NOT need to create a keystore manually.
+RxAnalyze will be signed using **Expo EAS Build**, which handles all Android signing automatically. You do NOT need to create a keystore manually.
 
 ## 🔑 Signing Flow
 

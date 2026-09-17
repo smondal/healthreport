@@ -177,7 +177,7 @@ Monitor build at: https://expo.dev/builds
 
 ### Home Screen
 - [ ] App logo visible
-- [ ] "MedLens" title centered
+- [ ] "RxAnalyze" title centered
 - [ ] Subtitle readable
 - [ ] Three navigation cards visible:
   - [ ] Privacy Policy card
@@ -256,7 +256,7 @@ npm start
 **Problem**: App needs permissions
 **Solution**:
 - Android 6+: Grant permissions when app asks
-- Check: Settings → Apps → MedLens → Permissions
+- Check: Settings → Apps → RxAnalyze → Permissions
 
 ### "Can't find google-services.json"
 **Problem**: Firebase not yet configured

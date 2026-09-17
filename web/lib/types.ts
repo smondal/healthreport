@@ -1,5 +1,5 @@
 /**
- * TypeScript Interfaces for MedLens Application
+ * TypeScript Interfaces for RxAnalyze Application
  */
 
 // ============================================================================

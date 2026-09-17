@@ -1,4 +1,4 @@
-# MedLens: Customer Support Templates
+# RxAnalyze: Customer Support Templates
 
 Standard responses for common user inquiries.
 
@@ -25,7 +25,7 @@ Password reset links expire after 24 hours.
 
 If you still can't access the link, reply with your email and we'll help.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Can't Receive Reset Email
@@ -51,7 +51,7 @@ If the issue persists:
 
 Note: We send emails from noreply@healthreport.app — add us to contacts to ensure delivery.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Account Deletion
@@ -81,7 +81,7 @@ This action cannot be undone. If you change your mind within 7 days, contact us.
 
 Feedback welcome! Let us know why you're leaving so we can improve.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -123,7 +123,7 @@ We're having trouble uploading your file. Here are some fixes:
    - File type (PDF/JPG/PNG)
    - Device (web/Android)
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Analysis Taking Too Long
@@ -152,7 +152,7 @@ We're analyzing your report. This usually takes 30-60 seconds, but can take long
 - Update your health profile
 - Explore diet recommendations
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Can't See My Report
@@ -177,7 +177,7 @@ Let's find your report:
 
 Once you provide these details, we can locate it.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -220,7 +220,7 @@ Happy to explain! The AI analysis breaks down your lab results in simple terms:
 **Questions about specific values?**
 Reply with the lab name (e.g., "HbA1c") and we'll explain further.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Disagree With Analysis
@@ -245,7 +245,7 @@ Thanks for flagging this. AI analyses aren't perfect, and your feedback helps us
 
 Send us the details and we'll review it.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -283,7 +283,7 @@ The Health Timeline tracks your health trends over time. Here's how it helps:
 
 This works best with reports over 3+ months.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### How to Use Diet Recommendations
@@ -317,7 +317,7 @@ The Diet feature gives you personalized meal suggestions based on your reports &
 - See nutrition facts
 - Plan your own meals
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -341,11 +341,11 @@ Sorry you're experiencing crashes. Here are some quick fixes:
    - Close and reopen
 
 2. **Clear app cache**
-   - Android: Settings → Apps → MedLens → Storage → Clear Cache
-   - iPhone: Settings → General → iPhone Storage → MedLens → Offload
+   - Android: Settings → Apps → RxAnalyze → Storage → Clear Cache
+   - iPhone: Settings → General → iPhone Storage → RxAnalyze → Offload
 
 3. **Update to latest version**
-   - Play Store/App Store → MedLens → Update
+   - Play Store/App Store → RxAnalyze → Update
    - We fix bugs with each update
 
 4. **Restart your phone**
@@ -363,7 +363,7 @@ Sorry you're experiencing crashes. Here are some quick fixes:
 
 We'll investigate and fix it.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Can't Connect to Server
@@ -397,7 +397,7 @@ This usually means we can't reach the server. Let's troubleshoot:
   
 Our team will check if there's a server issue.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -439,7 +439,7 @@ Yes, your data is encrypted and protected. Here's how:
 
 Your trust is important to us.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ### Is AI Analysis Confidential?
@@ -455,7 +455,7 @@ Only you can see your analysis. Here's how privacy works:
 **Who sees your reports:**
 ✓ You (always)
 ✓ Anyone you explicitly share with (private link)
-✗ MedLens staff (except debugging issues)
+✗ RxAnalyze staff (except debugging issues)
 ✗ AI trainers (we don't use reports to train)
 ✗ Advertisers
 ✗ Other users
@@ -479,7 +479,7 @@ Only you can see your analysis. Here's how privacy works:
 
 See Privacy Policy for full details.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -494,7 +494,7 @@ See Privacy Policy for full details.
 ```
 Hi {user_name},
 
-MedLens is currently free! Here's what's included:
+RxAnalyze is currently free! Here's what's included:
 
 **Free features:**
 ✓ Unlimited report uploads
@@ -513,7 +513,7 @@ We'll notify you when premium launches. No surprises — we'll ask before chargi
 
 Questions? Reply anytime.
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -541,9 +541,9 @@ Thanks for the suggestion! We love hearing ideas.
 - Describe how you'd use it
 - Does it solve a specific problem?
 
-Your feedback shapes MedLens. Keep it coming!
+Your feedback shapes RxAnalyze. Keep it coming!
 
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---
@@ -579,7 +579,7 @@ Hi {user_name},
 - Timeline for resolution
 
 {Close warmly}
-— MedLens Support
+— RxAnalyze Support
 ```
 
 ---

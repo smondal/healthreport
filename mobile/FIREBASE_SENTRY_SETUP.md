@@ -17,7 +17,7 @@
 **Step 1: Create Firebase Project**
 1. Go to: https://console.firebase.google.com
 2. Click "Add Project"
-3. Project name: `MedLens` (or healthreport)
+3. Project name: `RxAnalyze` (or healthreport)
 4. Region: Choose closest to your users (e.g., India)
 5. Wait for project creation (2-3 minutes)
 

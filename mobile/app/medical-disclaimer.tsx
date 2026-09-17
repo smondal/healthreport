@@ -9,13 +9,13 @@ export default function MedicalDisclaimerScreen() {
       <View style={styles.warningBox}>
         <Text style={styles.warningTitle}>CRITICAL NOTICE</Text>
         <Text style={styles.warningText}>
-          MedLens is an educational tool for understanding medical reports. It is NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult with a licensed healthcare provider.
+          RxAnalyze is an educational tool for understanding medical reports. It is NOT a substitute for professional medical advice, diagnosis, or treatment. Always consult with a licensed healthcare provider.
         </Text>
       </View>
 
       <Section title="1. Not Medical Advice">
         <Text style={styles.text}>
-          The information and insights provided by MedLens, including AI-generated analysis of medical reports, are:
+          The information and insights provided by RxAnalyze, including AI-generated analysis of medical reports, are:
         </Text>
         <Text style={styles.text}>
           {'\n'}
@@ -28,7 +28,7 @@ export default function MedicalDisclaimerScreen() {
 
       <Section title="2. AI Limitations">
         <Text style={styles.text}>
-          The AI system used in MedLens:{'\n'}
+          The AI system used in RxAnalyze:{'\n'}
           {'\n'}
           • May make errors in interpretation{'\n'}
           • Cannot consider your complete medical history{'\n'}
@@ -90,7 +90,7 @@ export default function MedicalDisclaimerScreen() {
 
       <Section title="7. Report Accuracy">
         <Text style={styles.text}>
-          MedLens cannot verify the accuracy of medical reports you upload. You are responsible for:{'\n'}
+          RxAnalyze cannot verify the accuracy of medical reports you upload. You are responsible for:{'\n'}
           {'\n'}
           • Ensuring reports are from legitimate healthcare providers{'\n'}
           • Verifying report authenticity{'\n'}
@@ -182,7 +182,7 @@ export default function MedicalDisclaimerScreen() {
 
       <Section title="15. Questions or Concerns">
         <Text style={styles.text}>
-          If you have concerns about any health information in MedLens:{'\n'}
+          If you have concerns about any health information in RxAnalyze:{'\n'}
           {'\n'}
           <Text style={styles.bold}>Email:</Text> medical@healthreport.app{'\n'}
           <Text style={styles.bold}>Response Time:</Text> Within 24 hours{'\n'}

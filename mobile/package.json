@@ -1,7 +1,7 @@
 {
   "name": "healthreport-mobile",
   "version": "0.1.0",
-  "description": "MedLens mobile app for medical report understanding",
+  "description": "RxAnalyze mobile app for medical report understanding",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",

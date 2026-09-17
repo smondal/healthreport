@@ -2,7 +2,7 @@
 
 **Context:** You're building the frontend visualization for health trends. This task installs Recharts and creates a reusable chart component that displays lab values over time with reference ranges, status indicators, and interactive tooltips.
 
-**Location in project:** Frontend of MedLens - Next.js 16 running on port 3001
+**Location in project:** Frontend of RxAnalyze - Next.js 16 running on port 3001
 
 ---
 

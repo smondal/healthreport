@@ -2,7 +2,7 @@
 
 **Context:** You're building a UI component for filtering health trends by time range. This small, focused component provides quick-select buttons (3 months, 6 months, 1 year, all time) and calls a callback function when the user selects a range.
 
-**Location in project:** Frontend of MedLens - Next.js 16 running on port 3001
+**Location in project:** Frontend of RxAnalyze - Next.js 16 running on port 3001
 
 ---
 

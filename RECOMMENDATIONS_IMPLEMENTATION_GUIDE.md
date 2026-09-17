@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-The Health Recommendations page has been successfully built for the MedLens frontend. This document provides a complete overview of the implementation, architecture, and usage.
+The Health Recommendations page has been successfully built for the RxAnalyze frontend. This document provides a complete overview of the implementation, architecture, and usage.
 
 ## What Was Built
 

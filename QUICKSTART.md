@@ -1,4 +1,4 @@
-# MedLens Quick Start Guide
+# RxAnalyze Quick Start Guide
 
 ## Prerequisites
 

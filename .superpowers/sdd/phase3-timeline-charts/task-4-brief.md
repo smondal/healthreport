@@ -2,7 +2,7 @@
 
 **Context:** You're building a TypeScript API client that the frontend uses to fetch trend data from the backend API created in Task 1. This client abstracts the HTTP layer and provides typed functions for getting available tests and trend data.
 
-**Location in project:** Frontend of MedLens - Next.js 16 running on port 3001
+**Location in project:** Frontend of RxAnalyze - Next.js 16 running on port 3001
 
 ---
 
